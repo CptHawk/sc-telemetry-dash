@@ -1,0 +1,6 @@
+.venv/
+.browser/
+.old/
+__pycache__/
+panel.key
+settings.local.cmd

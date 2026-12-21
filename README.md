@@ -1,0 +1,166 @@
+# Ship dashboard for Star Citizen telemetry
+
+A second-screen ship dashboard and a phone button panel for Star Citizen, built on the game's own local telemetry feed (Alpha 4.10 and 5.0).
+
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+
+![Wide layout, hologram look](previews/holo.jpg)
+
+| Amber CRT | Green CRT | IBM 3278 |
+| --- | --- | --- |
+| ![](previews/crt-amber.jpg) | ![](previews/crt-green.jpg) | ![](previews/crt-3278.jpg) |
+
+The pictures show test data from `fake_game.py`, not a real flight.
+
+## What it does
+
+A small Python program reads the telemetry stream the game opens on your own PC (`127.0.0.1:2942`) and serves three web pages:
+
+| Page | Address | Made for |
+| --- | --- | --- |
+| Standard dashboard | `http://127.0.0.1:8750/` | Any spare monitor or tablet |
+| Wide dashboard | `http://127.0.0.1:8750/wide` | An ultrawide monitor above or below the main one |
+| Button panel | `http://<your PC>:8750/panel#<key>` | A phone or tablet |
+
+The wide dashboard shows:
+
+- Speed, altitude, g-load, heading compass, master mode, gear and lights.
+- Shields per face, hull, hydrogen, quantum fuel and boost, with estimates of time or jumps left.
+- An annunciator row for power, weapons, thrusters, shields, coolers, quantum drive, radar lock, proximity, hits and missiles.
+- A side-on landing profile below 10 km, with spoken height callouts and SINK RATE, PULL UP and CHECK GEAR warnings.
+- Quantum trip progress, current location and the tracked contract (5.0).
+
+The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
+
+## Set up
+
+You need Windows, Python 3.10 or newer, and Microsoft Edge for the wide launcher.
+
+```powershell
+git clone <this repository>
+cd <folder>
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+Then turn telemetry on in the game:
+
+- **5.0:** Options > Comms, FOIP, VR & Head Tracking > **Game Telemetry**. The game makes a passphrase, and the dashboard reads it from your game folder by itself. Turn on **Game Telemetry Actions** too if you want the button panel.
+- **4.10:** add `server.game.telemetry.enabled=1` to `user.cfg` in the channel folder (for example `LIVE`).
+
+The dashboard looks for the game in the usual install folders on every drive. If yours is somewhere else, set the `SC_ROOT` environment variable or pass `--sc-root` with the folder that holds `LIVE` and `PTU`.
+
+## Run
+
+| Launcher | What it starts |
+| --- | --- |
+| `Start-Dashboard.cmd` | The server, and the standard page in your browser |
+| `Start-Dashboard-Wide.cmd` | The server, and the wide page full screen on a second monitor |
+
+Keys on the wide page: **S** changes the look (hologram, amber CRT, green CRT, IBM 3278) and **M** turns spoken callouts on or off. Both are remembered.
+
+To try it without the game:
+
+```powershell
+.venv\Scripts\python fake_game.py --port 2952 --descent
+```
+
+```powershell
+.venv\Scripts\python server.py --game 127.0.0.1:2952 --wide
+```
+
+## Fitting your screen
+
+### Putting the wide page on the right monitor
+
+`Start-Dashboard-Wide.cmd` has four numbers near the top. Change them there, or put your own `set` lines in a file called `settings.local.cmd` beside it, which git ignores.
+
+| Setting | Meaning |
+| --- | --- |
+| `WIDE_X`, `WIDE_Y` | Where the second monitor's top-left corner is, counted in pixels from the main monitor's top-left corner |
+| `WIDE_W`, `WIDE_H` | That monitor's resolution |
+
+This PowerShell command lists every monitor with its position (`X`, `Y`) and size:
+
+```powershell
+Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens | Format-Table DeviceName, Bounds
+```
+
+Typical values, for a main monitor that is `MW` pixels wide and a second monitor that is `W` by `H`:
+
+| Second monitor is | `WIDE_X` | `WIDE_Y` |
+| --- | --- | --- |
+| Above, centred | `(MW - W) / 2` | `-H` |
+| Below, centred | `(MW - W) / 2` | height of the main monitor |
+| To the left | `-W` | `0` |
+| To the right | `MW` | `0` |
+
+For example, a 2560x1080 monitor centred above a 7680x2160 one is `WIDE_X=2560`, `WIDE_Y=-1080`.
+
+If the window still opens on the wrong monitor, drag it to the right one and press F11. Windows display scaling can shift the numbers when the monitors use different scale settings.
+
+### Other resolutions and shapes
+
+The wide page is drawn for a 21:9 screen (2560x1080). Every size in it is a share of the screen, so nothing needs changing for a different resolution of the same shape, such as 3440x1440.
+
+| Your screen | What happens | Checked at |
+| --- | --- | --- |
+| 21:9 | Fills the screen | 2560x1080, 3440x1440 |
+| Wider (32:9) | Fills the screen; panels get wider, text stays the same height | 3840x1080 |
+| Less wide (16:9, 16:10) | Keeps its 21:9 shape as a band along the bottom edge, with empty space above | 1920x1080, 1280x800 |
+| Small (about 1024 wide) | As above; two secondary captions in the top strip are cut short | 1024x600 |
+
+Two address options change this. Add them to the page address, or to the `--app=` address in the launcher:
+
+| Option | Effect |
+| --- | --- |
+| `?fill=1` | Stretch over the whole screen whatever its shape. On 16:9 and narrower some text is crowded or cut. |
+| `?shape=16:9` | Draw the layout for another shape (any `W:H`). The band then has that shape instead of 21:9. |
+
+Join options with `&`, for example `/wide?style=crt-amber&shape=2:1`.
+
+### Changing the proportions
+
+To give a panel more or less room, edit the grid lines in the `<style>` block of `wide.html`. The page reloads itself when the file is saved.
+
+| Rule | Controls |
+| --- | --- |
+| `#app { grid-template-rows: ... }` | Heights of the four bands: top strip, main panels, annunciator, bottom |
+| `#top { grid-template-columns: ... }` | Ship, location, quantum, contract and status cells |
+| `#mid { grid-template-columns: ... }` | Weapons, speed, altitude and systems panels |
+| `#ann { grid-template-columns: ... }` | Ten warning lamps, a gap, then mode, gear, VTOL and lights |
+| `#bottom { grid-template-columns: ... }` | Shields and hull, compass, fuel and boost |
+
+Sizes are written in `cqh` and `cqw`: hundredths of the layout's height and width. Raise or lower a `font-size` in `cqh` to change one item's text size. The large speed and altitude numbers and the ship name shrink by themselves when a value is too long.
+
+The standard page (`index.html`) and the button panel always fill the screen. The standard page suits 16:9 and 16:10 screens. The button panel lays its buttons out in a grid that follows the phone's or tablet's shape.
+
+## Button panel
+
+Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it prints the panel's address, which ends in a key. Open that address on a phone or tablet on the same network.
+
+- The game must have **Game Telemetry Actions** on.
+- Requests without the key are refused. The key is saved in `panel.key`; delete that file to make a new one.
+- Self-destruct, eject, emergency exit and jettison cargo are blocked in the server, whatever the page asks for.
+- Anyone on your network who has the address with its key can press the buttons, so only use it on a network you trust.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `server.py` | Reads the game's stream and serves the pages |
+| `passphrase.py` | Finds the game folder and the 5.0 passphrase |
+| `index.html`, `wide.html`, `panel.html` | The three pages |
+| `ships.json` | Ship display names and short names |
+| `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
+| `extract_schema.py` | Rebuilds the definitions from your own game install after a game update |
+| `fake_game.py` | A stand-in feed for testing without the game |
+| `scan.py`, `watch.py` | Tools for looking at the raw stream |
+
+## Credits
+
+- Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
+- CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
+- Ship names and short names: [Erkul Games](https://www.erkul.games/).
+
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Games.

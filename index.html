@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship Dashboard</title>
+<style>
+  :root {
+    --bg: #06090c; --panel: #0c1318; --line: #1b2a33; --dim: #4d6672; --text: #cfe6ee;
+    --cyan: #35d6f2; --amber: #ffb02e; --red: #ff4b3e; --green: #3fe08a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  }
+  #app { height: 100vh; display: grid; grid-template-rows: auto 1fr; gap: 1vh; padding: 1.2vh 1.2vw; }
+  header { display: flex; align-items: baseline; gap: 1.5vw; border-bottom: 1px solid var(--line); padding-bottom: .8vh; }
+  #ship { font-size: 3.4vh; font-weight: 600; color: var(--cyan); text-transform: uppercase; }
+  #sub { color: var(--dim); font-size: 1.9vh; text-transform: uppercase; }
+  #status { margin-left: auto; font-size: 1.7vh; padding: .3vh 1vw; border: 1px solid var(--dim); border-radius: 2vh; color: var(--dim); text-transform: uppercase; }
+  #status.live { color: var(--green); border-color: var(--green); }
+  #status.connected { color: var(--amber); border-color: var(--amber); }
+  main { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1vh 1vw; min-height: 0; }
+  .col { display: grid; gap: 1vh; min-height: 0; }
+  .c1 { grid-template-rows: 1.5fr 1fr; } .c2 { grid-template-rows: auto auto 1fr; } .c3 { grid-template-rows: 1fr; grid-auto-rows: auto; }
+  #faces { display: flex; gap: .6vw; }
+  #faces div { flex: 1; text-align: center; font-size: 1.4vh; color: var(--dim); }
+  #faces .track { height: 1vh; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: .8vh; padding: 1.2vh 1vw; min-height: 0; overflow: hidden; }
+  h2 { margin: 0 0 1vh; font-size: 1.5vh; font-weight: 500; color: var(--dim); text-transform: uppercase; letter-spacing: .18em; }
+  .big { font-size: 15vh; line-height: 1; font-weight: 600; color: #fff; }
+  .unit { font-size: 2.2vh; color: var(--dim); margin-left: .5vw; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1vw; margin-top: 1.5vh; }
+  .stat .v { font-size: 4.2vh; font-weight: 600; }
+  .stat .k { font-size: 1.4vh; color: var(--dim); text-transform: uppercase; letter-spacing: .12em; }
+  .bar { margin-bottom: 1.3vh; }
+  .bar .top { display: flex; justify-content: space-between; font-size: 1.7vh; text-transform: uppercase; }
+  .bar .top b { font-weight: 600; }
+  .track { height: 1.6vh; background: #101b22; border-radius: .3vh; margin-top: .4vh; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--cyan); transition: width .15s linear; }
+  .fill.warn { background: var(--amber); } .fill.crit { background: var(--red); }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7vh; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7vh; }
+  .lamp, .chip { text-align: center; padding: 1vh 0; border: 1px solid var(--line); border-radius: .5vh; font-size: 1.7vh; font-weight: 600; color: #2c3f49; background: #0a1014; text-transform: uppercase; }
+  .chip { font-size: 1.45vh; font-weight: 500; padding: .8vh 0; }
+  .chip.on { color: var(--green); border-color: #1f6b45; }
+  .chip.avail { color: var(--dim); }
+  .chip.move { color: var(--amber); border-color: var(--amber); }
+  .lamp.nominal { color: var(--green); border-color: #1f6b45; }
+  .lamp.minor { color: #1a1200; background: var(--amber); border-color: var(--amber); }
+  .lamp.major { color: #fff; background: var(--red); border-color: var(--red); }
+  .lamp.flash { animation: blink .5s steps(2, start) infinite; }
+  @keyframes blink { to { opacity: .25; } }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 1.8vh; }
+  li { display: flex; justify-content: space-between; padding: .55vh 0; border-bottom: 1px solid var(--line); }
+  li span:last-child { color: var(--dim); }
+  li span.ok { color: var(--green); } li span.off { color: var(--red); }
+  #cm { display: flex; gap: 2vw; margin-top: 1.2vh; font-size: 1.8vh; text-transform: uppercase; color: var(--dim); }
+  #cm b { color: var(--text); font-size: 3vh; margin-left: .5vw; }
+  .none { color: var(--dim); font-size: 1.8vh; }
+  #idle { position: fixed; inset: 0; display: none; place-items: center; background: rgba(6,9,12,.92); text-align: center; font-size: 2.6vh; color: var(--dim); line-height: 1.7; }
+  #idle b { color: var(--cyan); display: block; font-size: 4vh; }
+  body.idle #idle { display: grid; }
+</style>
+</head>
+<body class="idle">
+<div id="app">
+  <header>
+    <div id="ship">—</div><div id="sub"></div><div id="status">waiting</div>
+  </header>
+  <main>
+    <div class="col c1">
+      <section>
+        <h2>Flight</h2>
+        <div><span class="big" id="speed">0</span><span class="unit">m/s</span></div>
+        <div class="row">
+          <div class="stat"><div class="v" id="hdg">—</div><div class="k">Heading</div></div>
+          <div class="stat"><div class="v" id="alt">—</div><div class="k">Altitude m</div></div>
+          <div class="stat"><div class="v" id="ralt">—</div><div class="k">Radar alt m</div></div>
+          <div class="stat"><div class="v" id="vsi">—</div><div class="k">Vert m/s</div></div>
+        </div>
+        <div class="row">
+          <div class="stat"><div class="v" id="g">—</div><div class="k">G load</div></div>
+          <div class="stat"><div class="v" id="gmax">—</div><div class="k">G max</div></div>
+          <div class="stat"><div class="v" id="atm">—</div><div class="k">Atmo kg/m³</div></div>
+          <div class="stat"><div class="v" id="landed">—</div><div class="k">State</div></div>
+        </div>
+      </section>
+      <section>
+        <h2>Fuel &amp; boost</h2>
+        <div id="bars-ship"></div>
+      </section>
+    </div>
+    <div class="col c2">
+      <section><h2>Warnings</h2><div class="grid5" id="lamps"></div></section>
+      <section><h2>Flight systems</h2><div class="grid5" id="flags"></div></section>
+      <section><h2>Power</h2><div class="grid3" id="power"></div></section>
+    </div>
+    <div class="col c3">
+      <section>
+        <h2>Weapons <span id="preset"></span></h2>
+        <ul id="weapons"></ul>
+        <div id="cm"></div>
+      </section>
+      <section id="defence" hidden>
+        <h2>Shields &amp; hull</h2>
+        <div id="bars-def"></div>
+        <div id="faces"></div>
+      </section>
+      <section>
+        <h2>Pilot</h2>
+        <div id="bars-pilot"></div>
+        <div class="row" style="margin-top:.5vh">
+          <div class="stat"><div class="v" id="hr">—</div><div class="k">Heart bpm</div></div>
+          <div class="stat"><div class="v" id="temp">—</div><div class="k">Outside °C</div></div>
+          <div class="stat"><div class="v" id="air">—</div><div class="k">Air</div></div>
+          <div class="stat"><div class="v" id="uec">—</div><div class="k">aUEC</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="idle"><div><b id="idle-title">Waiting for Star Citizen</b><span id="idle-msg"></span></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = (v, d = 0) => (v == null || !isFinite(v) || Math.abs(v) > 1e30) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const tail = (s, prefix) => (s || '').replace(prefix, '').replace(/_/g, ' ');
+
+// "KLWE_LaserRepeater_S5_927283177882" -> "Klaus & Werner Laser Repeater S5"
+const MAKERS = {KLWE: 'Klaus & Werner', BEHR: 'Behring', AMRS: 'Amon & Reese', GATS: 'Gallenson', HRST: 'Hurston',
+  KBAR: 'Knightbridge', MXOX: 'MaxOx', APAR: 'Apocalypse Arms', ESPR: 'Esperia', PRAR: 'Preacher', KRIG: 'Kruger',
+  VNCL: 'Vanduul', JOKR: 'Joker', BANU: 'Banu'};
+function weaponName(raw) {
+  const parts = String(raw || '').replace(/_\d{6,}$/, '').split('_').filter(Boolean);
+  if (parts.length > 1 && /^[A-Z]{3,4}$/.test(parts[0])) parts[0] = MAKERS[parts[0]] || parts[0];
+  return parts.map(p => p.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ') || 'Weapon';
+}
+
+// Smooth grade: red when empty, through amber around 40%, to green when full.
+const grade = f => `hsl(${Math.round(Math.max(0, Math.min(1, f)) * 135)} 85% 52%)`;
+
+function bars(el, items) {
+  el.innerHTML = items.map(([label, frac, text]) => {
+    const f = Math.max(0, Math.min(1, frac || 0));
+    return `<div class="bar"><div class="top"><span>${label}</span><b style="color:${grade(f)}">${text ?? Math.round(f * 100) + '%'}</b></div>` +
+           `<div class="track"><div class="fill" style="width:${f * 100}%;background:${grade(f)}"></div></div></div>`;
+  }).join('');
+}
+const gauge = g => g && g.max ? g.current / g.max : 0;
+
+const LAMPS = ['pwr','wpn','thr','shld','cool','qdrv','radr','prox','hit','misl'];
+function lampClass(s) {
+  s = s || '';
+  if (s.endsWith('NOMINAL')) return 'nominal';
+  if (s.includes('MINOR')) return 'minor' + (s.endsWith('FLASHING') ? ' flash' : '');
+  if (s.includes('MAJOR')) return 'major' + (s.endsWith('FLASHING') ? ' flash' : '');
+  return '';
+}
+const deploy = (name, s) => {
+  const v = tail(s, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_');
+  if (!v || v === 'UNSPECIFIED') return null;
+  const cls = v === 'DEPLOYED' ? 'on' : v === 'RETRACTED' ? 'avail' : 'move';
+  const words = name === 'Gear' ? ['down', 'up'] : ['on', 'off'];
+  return [name + ' ' + (v === 'DEPLOYED' ? words[0] : v === 'RETRACTED' ? words[1] : '…'), cls];
+};
+const avail = (name, a) => a && a.enabled ? [name, a.active ? 'on' : 'avail'] : null;
+const chips = (el, list) => el.innerHTML = list.filter(Boolean).map(([t, c]) => `<div class="chip ${c}">${t}</div>`).join('');
+
+function render(d) {
+  const st = $('status');
+  st.textContent = ({passphrase: 'passphrase refused', lockout: 'locked out', nopassphrase: 'no passphrase'})[d.status] || d.status; st.className = d.status;
+  const veh = d.state.vehicle && d.state.vehicle.state, actor = d.state.actor, wpn = d.state.weapons;
+  const idle = d.status !== 'live';
+  document.body.classList.toggle('idle', idle);
+  if (idle) {
+    const where = 'Options > Comms, FOIP, VR & Head Tracking';
+    const idleText = {
+      passphrase: ['The game refused the telemetry passphrase',
+        'In Star Citizen, open ' + where + ' and click Regenerate next to New Game Telemetry Passphrase. This page picks it up by itself.'],
+      lockout: ['The game is refusing connections for a moment',
+        'Too many wrong passphrases were sent to it, by this page or another telemetry app. This page tries again by itself, more slowly.'],
+      nopassphrase: ['The game has no telemetry passphrase yet',
+        'In Star Citizen, open ' + where + ' and set Game Telemetry to Yes. The game then makes one, and this page picks it up by itself.'],
+      connected: ['Connected — waiting for spawn', 'The game sends data once you are in the verse.'],
+    }[d.status] || ['Waiting for Star Citizen',
+      'No telemetry on the game port. On 4.x, start the game with GRPC_CLIENT_SERVER_ENABLED=true. On 5.0, set Game Telemetry to Yes in ' + where + '.'];
+    $('idle-title').textContent = idleText[0];
+    $('idle-msg').textContent = idleText[1];
+    return;
+  }
+
+  $('ship').textContent = veh ? (veh.class_name || veh.name || 'Vehicle').replace(/_/g, ' ') : 'On foot';
+  const as = actor && actor.state || {};
+  $('sub').textContent = [tail(as.crew_role, 'ACTOR_CREW_ROLE_'), tail(as.locomotion, 'ACTOR_LOCOMOTION_STATE_')]
+    .filter(s => s && s !== 'UNSPECIFIED').join(' · ');
+
+  const fl = veh && veh.flight || {}, ins = fl.instruments || {}, fst = fl.state || {}, set = fl.settings || {};
+  $('speed').textContent = num(ins.speed);
+  const onPlanet = ins.altitude != null && ins.altitude < 1e30;
+  $('hdg').textContent = onPlanet ? String(Math.round(ins.heading) % 360).padStart(3, '0') + '°' : '—';
+  $('alt').textContent = num(ins.altitude);
+  $('ralt').textContent = onPlanet ? num(ins.radar_altitude) : '—';
+  $('vsi').textContent = onPlanet ? (ins.vertical_speed_indicator > 0 ? '+' : '') + num(ins.vertical_speed_indicator) : '—';
+  $('g').textContent = ins.g_meter ? num(ins.g_meter.current, 1) : '—';
+  $('gmax').textContent = ins.g_meter ? num(ins.g_meter.max, 1) : '—';
+  $('atm').textContent = num(ins.atmospheric_density, 2);
+  $('landed').textContent = veh ? (fst.is_landed ? 'LANDED' : 'FLIGHT') : '—';
+  $('landed').style.color = fst.is_landed ? 'var(--amber)' : '';
+
+  const b = ins.boost || {};
+  bars($('bars-ship'), veh ? [
+    ['Hydrogen fuel', ins.hydrogen_fuel],
+    ['Boost reserves' + (b.critical ? ' · CRITICAL' : ''), b.reserves],
+    ['Boost output' + (b.engaged ? ' · ENGAGED' : ''), b.output, Math.round((b.output || 0) * 100) + '%'],
+  ] : []);
+  // boost output is "how hard", not a reserve: never colour it as low
+  const out = $('bars-ship').querySelectorAll('.fill')[2]; if (out) {
+    out.style.background = b.engaged ? 'var(--amber)' : 'var(--cyan)';
+    out.closest('.bar').querySelector('b').style.color = '';
+  }
+
+  const an = veh && veh.annunciators || {};
+  $('lamps').innerHTML = LAMPS.map(k => `<div class="lamp ${lampClass(an[k])}">${k}</div>`).join('');
+
+  // 5.0+ only: shields, hull, master mode. Absent on 4.10, where the panel stays hidden.
+  const sh = veh && veh.shields, mm = veh && veh.master_mode, five = !!(sh || mm);
+  const frac = x => x > 1.5 ? x / 100 : x;   // accept 0-1 or 0-100
+  $('defence').hidden = !five;
+  if (five) {
+    // NAV mode drops shields by design: show that as neutral "OFF (NAV)", not as an empty red bar
+    const navOff = sh && mm && mm.mode === 'VEHICLE_MASTER_MODE_NAVIGATION' && frac(sh.level) <= 0.001;
+    bars($('bars-def'), [['Shields', sh ? frac(sh.level) : 0, navOff ? 'OFF (NAV)' : sh ? null : 'N/A'], ['Hull', veh.health == null ? 0 : frac(veh.health), veh.health == null ? 'N/A' : null]]);
+    if (navOff || !sh) $('bars-def').querySelector('b').style.color = 'var(--dim)';
+    // single-bubble shields report one face, which just repeats the level
+    $('faces').innerHTML = (sh && sh.faces && sh.faces.length > 1 ? sh.faces : []).map((f, i) => {
+      const v = Math.max(0, Math.min(1, frac(f)));
+      return `<div>F${i + 1}<div class="track"><div class="fill" style="width:${v * 100}%;background:${grade(v)}"></div></div></div>`;
+    }).join('');
+  }
+  const mode = mm && tail(mm.mode, 'VEHICLE_MASTER_MODE_');
+  // spooled=false while a mode change is still in progress (about 7 s into NAV, under 1 s into SCM)
+  const modeName = mode === 'NAVIGATION' ? 'NAV' : mode;
+  const modeChip = mode && mode !== 'UNSPECIFIED' ? (mm.spooled ? [modeName + ' mode', 'on'] : [modeName + ' spooling', 'move']) : null;
+
+  chips($('flags'), veh ? [
+    modeChip,
+    deploy('Gear', fst.gear), deploy('VTOL', fst.vtol),
+    avail('Coupled', set.ifcs_coupled), avail('Cruise', set.ifcs_cruise_mode), avail('Limiter', set.ifcs_speed_limiter),
+    avail('G-safe', set.ifcs_g_safe), avail('ESP', set.ifcs_esp), avail('Grav comp', set.ifcs_gravity_compensation),
+    avail('Prox', set.ifcs_proximity_assist), ['Lights', veh.lights_enabled ? 'on' : 'avail'],
+  ] : []);
+
+  const pw = veh && veh.power;
+  chips($('power'), pw ? [['Power plant','powerplants'],['Engines','engines'],['Weapons','weapons'],['Coolers','coolers'],
+    ['Life support','life_support'],['Gravity','gravity_generators'],['Sensors','sensors'],['Shield gen','shield_generators'],
+    ['Shield emit','shield_emitters']].map(([t, k]) => [t, pw[k] ? 'on' : '']) : []);
+
+  $('preset').textContent = wpn && wpn.preset_name ? '· ' + wpn.preset_name : '';
+  const ws = wpn && wpn.weapons || [];
+  $('weapons').innerHTML = ws.length ? ws.map(w =>
+    `<li><span>${esc(weaponName(w.name))}</span><span class="${w.ready_to_fire ? 'ok' : w.is_powered ? '' : 'off'}">${w.ready_to_fire ? 'READY' : w.is_powered ? 'POWERED' : 'OFF'}</span></li>`).join('')
+    : '<li class="none">No weapons on this seat</li>';
+  $('cm').innerHTML = (wpn && wpn.countermeasures || []).map(c =>
+    `<span>${esc(tail(c.type, 'COUNTERMEASURE_TYPE_'))}<b>${c.amount || 0}</b></span>`).join('');
+
+  const v = actor && actor.vitals || {}, env = actor && actor.environment || {};
+  bars($('bars-pilot'), actor ? [
+    ['Health', gauge(v.health)], ['Hunger', gauge(v.hunger)], ['Thirst', gauge(v.thirst)],
+  ] : []);
+  $('hr').textContent = num(v.heart_rate);
+  $('temp').textContent = actor ? num(env.external_temperature) : '—';
+  $('air').textContent = actor ? (env.breathable_atmosphere ? 'OK' : 'NO') : '—';
+  $('air').style.color = actor ? (env.breathable_atmosphere ? 'var(--green)' : 'var(--amber)') : '';
+  const bal = Number(as.uec_balance);
+  $('uec').textContent = as.uec_balance == null ? '—' : bal >= 1e6 ? (bal / 1e6).toFixed(2) + 'M' : num(bal);
+}
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = e => render(JSON.parse(e.data));
+  es.onerror = () => {
+    es.close();
+    render({status: 'waiting', state: {}});
+    $('idle-title').textContent = 'Dashboard server not running';
+    $('idle-msg').textContent = 'Start it again with Start-Dashboard.cmd';
+    setTimeout(connect, 2000);
+  };
+}
+connect();
+</script>
+</body>
+</html>

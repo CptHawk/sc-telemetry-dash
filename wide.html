@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship Dashboard — wide</title>
+<!-- Layout for a 2560x1080 display that sits above the main monitor: the bottom edge is nearest the eye,
+     so ship status and the compass run along it, warnings sit just above, slower information is at the top. -->
+<style>
+  /* Holographic look: no solid panels, thin light lines, soft glow. Cyan is "normal"; amber and red are kept for warnings. */
+  :root {
+    --p: 90 222 255; --bg: #02060a; --glass: rgb(var(--p) / .035); --line: rgb(var(--p) / .22); --edge: rgb(var(--p) / .85);
+    --dim: rgb(var(--p) / .55); --off: rgb(var(--p) / .22); --text: #c9f4ff;
+    --cyan: #5fe3ff; --amber: #ffb84a; --red: #ff5a4d; --green: #5dffb0;
+    --glow: 0 0 1.1cqh rgb(var(--p) / .55); --glow-soft: 0 0 .7cqh rgb(var(--p) / .35);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    color: var(--text); overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 110%, #062233 0%, #030d15 45%, var(--bg) 100%);
+    font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif; font-weight: 300;
+    font-variant-numeric: tabular-nums; letter-spacing: .04em;
+  }
+  /* faint projection lines over everything */
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(to bottom, rgb(var(--p) / .035) 0 1px, transparent 1px 4px); }
+  /* The layout is drawn for a 2560x1080 screen and every size inside it is a share of #fit (cqh / cqw units).
+     On a screen that is less wide for its height, #fit keeps that shape along the bottom edge instead of squeezing.
+     ?fill=1 stretches it over the whole screen; ?shape=16:9 (any W:H) draws it for another shape. */
+  #fit { position: fixed; left: 0; right: 0; bottom: 0; height: min(100vh, calc(100vw / var(--shape, 2.37037))); container-type: size; }
+  body.fill #fit { height: 100vh; }
+  #app { height: 100cqh; display: grid; grid-template-rows: 7cqh minmax(0, 1fr) 10cqh 26cqh; gap: 1.2cqh; padding: 1.2cqh .7cqw; }
+  section, .cell { position: relative; background: var(--glass); border: 1px solid var(--line); min-height: 0; min-width: 0; overflow: hidden; }
+  /* bright corner brackets instead of a full bright border */
+  section::before, section::after, .cell::before, .cell::after { content: ""; position: absolute; width: 1.6cqh; height: 1.6cqh; pointer-events: none; }
+  section::before, .cell::before { top: -1px; left: -1px; border-top: 2px solid var(--edge); border-left: 2px solid var(--edge); }
+  section::after, .cell::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--edge); border-right: 2px solid var(--edge); }
+  section { padding: 1.2cqh .8cqw; }
+  h2 { margin: 0 0 .8cqh; font-size: 1.55cqh; font-weight: 400; color: var(--dim); text-transform: uppercase; letter-spacing: .26em; }
+
+  /* top strip: slow information */
+  #top { display: grid; grid-template-columns: .7fr .77fr 1.83fr 1.5fr auto; gap: .5cqw; }
+  .cell { padding: .7cqh .8cqw; display: flex; flex-direction: column; justify-content: center; }
+  .cell .k { font-size: 1.3cqh; color: var(--dim); text-transform: uppercase; letter-spacing: .22em; }
+  .cell .v { font-size: 2.7cqh; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; text-shadow: var(--glow-soft); }
+  .cell .v small { font-size: 1.9cqh; font-weight: 300; color: var(--dim); margin-left: .6cqw; text-shadow: none; }
+  .cell .v.na { color: var(--off); text-shadow: none; }
+  #ship { color: var(--cyan); text-shadow: var(--glow); }
+  #status { align-self: center; font-size: 1.6cqh; padding: .5cqh .9cqw; border: 1px solid var(--line); color: var(--dim); text-transform: uppercase; letter-spacing: .2em; white-space: nowrap; }
+  #status.live { color: var(--cyan); border-color: var(--cyan); box-shadow: var(--glow-soft), inset var(--glow-soft); text-shadow: var(--glow); }
+  #status.connected { color: var(--amber); border-color: var(--amber); }
+
+  /* middle row */
+  #mid { display: grid; grid-template-columns: 1.05fr 1fr 1.15fr 1.2fr; gap: .5cqw; }
+  .stack { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.2cqh; min-height: 0; }
+  .bigline { white-space: nowrap; }
+  /* side-on profile: fills what is left of the altitude panel */
+  #altbox { display: flex; flex-direction: column; }
+  #profile-box { position: relative; flex: 1 1 0; min-height: 0; margin-top: 1.4cqh; border-top: 1px solid var(--line); }
+  #profile { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* landing alert: PULL UP / SINK RATE / CHECK GEAR, over the profile */
+  #gpws { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: none; padding: .6cqh 1.4cqw; font-size: 6cqh; font-weight: 600; letter-spacing: .08em; white-space: nowrap; z-index: 2; }
+  #gpws.caution { display: block; color: #1a1200; background: var(--amber); box-shadow: 0 0 3cqh var(--amber); }
+  #gpws.warning { display: block; color: #fff; background: var(--red); box-shadow: 0 0 4cqh var(--red); animation: blink .4s steps(2, start) infinite; }
+  body[data-style^="crt"] #gpws.caution, body[data-style^="crt"] #gpws.warning { color: #000; font-weight: 700; text-shadow: none; }
+  /* quantum cell: thin progress line along its bottom edge */
+  #qt-bar { position: absolute; left: 0; bottom: 0; height: .55cqh; width: 0; background: var(--cyan); box-shadow: 0 0 1cqh var(--cyan); transition: width .3s linear; }
+  #qt-bar.cal { background: var(--amber); box-shadow: 0 0 1cqh var(--amber); }
+  /* a lamp's small second line says what a lit lamp means (LOCKED, LAUNCH, NAV...) */
+  .lamp > span { text-align: center; line-height: 1.05; }
+  .lamp small { display: block; font-size: 1.45cqh; letter-spacing: .14em; margin-top: .35cqh; }
+  .bar .top span i { font-style: normal; color: var(--dim); margin-left: .5cqw; letter-spacing: .06em; }
+  .big { font-size: 25cqh; line-height: .95; font-weight: 200; color: #eafcff; text-shadow: 0 0 2.2cqh rgb(var(--p) / .6), 0 0 .5cqh rgb(var(--p) / .5); }
+  .big.alt { font-size: 15cqh; }
+  .unit { font-size: 2.6cqh; color: var(--dim); margin-left: .4cqw; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6cqw; margin-top: 1.6cqh; }
+  .stat .v { font-size: 4.6cqh; font-weight: 300; white-space: nowrap; text-shadow: var(--glow-soft); }
+  .stat .k { font-size: 1.4cqh; color: var(--dim); text-transform: uppercase; letter-spacing: .16em; }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 2.2cqh; }
+  li { display: flex; justify-content: space-between; gap: .6cqw; padding: .7cqh 0; border-bottom: 1px solid var(--line); }
+  li span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li span:last-child { color: var(--dim); letter-spacing: .14em; }
+  li span.ok { color: var(--cyan); text-shadow: var(--glow); } li span.off { color: var(--red); text-shadow: 0 0 1cqh rgba(255, 90, 77, .6); }
+  #cm { display: flex; gap: 1.5cqw; margin-top: 1.4cqh; font-size: 2cqh; text-transform: uppercase; color: var(--dim); letter-spacing: .14em; }
+  #cm b { color: var(--text); font-size: 4cqh; font-weight: 300; margin-left: .4cqw; text-shadow: var(--glow-soft); }
+  .none { color: var(--dim); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8cqh; }
+  .chip { text-align: center; padding: 1cqh 0; border: 1px solid rgb(var(--p) / .1); font-size: 1.7cqh; font-weight: 400; color: var(--off); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; overflow: hidden; }
+  .chip.on { color: var(--cyan); border-color: rgb(var(--p) / .6); background: rgb(var(--p) / .08); text-shadow: var(--glow); box-shadow: inset var(--glow-soft); }
+  .chip.avail { color: var(--dim); border-color: var(--line); }
+
+  /* annunciator row: every lamp keeps its place, lit or not. Calm = thin cyan outline; a warning fills with light. */
+  #ann { display: grid; grid-template-columns: repeat(10, 1fr) .25fr repeat(4, 1.25fr); gap: .35cqw; }
+  .lamp { display: grid; place-items: center; border: 1px solid rgb(var(--p) / .1); font-size: 3cqh; font-weight: 400; color: var(--off); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
+  .lamp.nominal, .lamp.on { color: var(--cyan); border-color: rgb(var(--p) / .5); background: rgb(var(--p) / .05); text-shadow: var(--glow); }
+  .lamp.avail { color: var(--dim); border-color: var(--line); }
+  .lamp.minor, .lamp.move { color: var(--amber); border-color: var(--amber); background: rgba(255, 184, 74, .2); text-shadow: 0 0 1.2cqh rgba(255, 184, 74, .9); box-shadow: 0 0 1.6cqh rgba(255, 184, 74, .35), inset 0 0 1.6cqh rgba(255, 184, 74, .25); }
+  .lamp.major { color: #fff; border-color: var(--red); background: rgba(255, 90, 77, .38); text-shadow: 0 0 1.2cqh rgba(255, 90, 77, 1); box-shadow: 0 0 2cqh rgba(255, 90, 77, .55), inset 0 0 2cqh rgba(255, 90, 77, .35); }
+  .lamp.flash { animation: blink .5s steps(2, start) infinite; }
+  @keyframes blink { to { opacity: .25; } }
+
+  /* bottom band: status | compass | fuel */
+  #bottom { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: .5cqw; }
+  .bar { margin-bottom: 1cqh; }
+  .bar .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 2.1cqh; text-transform: uppercase; letter-spacing: .12em; }
+  .bar .top b { font-size: 2.9cqh; font-weight: 400; line-height: 1; text-shadow: 0 0 1cqh currentColor; }
+  .track { height: 2.2cqh; border: 1px solid var(--line); margin-top: .4cqh; padding: 2px; }
+  /* the fill is cut into segments, like a projected gauge */
+  .fill { height: 100%; width: 0; background: var(--cyan); box-shadow: 0 0 1.2cqh currentColor; transition: width .15s linear;
+    -webkit-mask-image: repeating-linear-gradient(to right, #000 0 .5cqw, transparent .5cqw .62cqw); mask-image: repeating-linear-gradient(to right, #000 0 .5cqw, transparent .5cqw .62cqw); }
+  #bars-def .track { height: 3cqh; }
+  #faces { display: flex; gap: .4cqw; }
+  #faces div { flex: 1; text-align: center; font-size: 1.5cqh; color: var(--dim); letter-spacing: .1em; }
+  #faces .track { height: 1.3cqh; padding: 1px; }
+  #compass-box { padding: 0; }
+  #compass { width: 100%; height: 100%; display: block; }
+
+  #idle { position: fixed; inset: 0; display: none; place-items: center; background: rgba(2, 6, 10, .9); text-align: center; font-size: 3cqh; color: var(--dim); line-height: 1.7; padding: 0 12cqw; z-index: 4; }
+  #idle b { color: var(--cyan); display: block; font-size: 5cqh; font-weight: 300; letter-spacing: .12em; text-transform: uppercase; text-shadow: var(--glow); }
+  body.idle #idle { display: grid; }
+
+  /* ---- CRT styles (press S to cycle, or add ?style=crt-amber to the address).
+     Colours, fonts and effect strengths follow the built-in profiles of cool-retro-term
+     ("Default Amber", "Monochrome Green", "IBM 3278 Reborn"); the effects are redone in CSS.
+     One phosphor colour only, so warnings use inverse video and blinking instead of amber and red. */
+  @font-face { font-family: "Terminess"; src: url(/fonts/terminess.ttf); }
+  @font-face { font-family: "Departure Mono"; src: url(/fonts/departure-mono.otf); }
+  @font-face { font-family: "IBM 3270"; src: url(/fonts/3270.ttf); }
+  body[data-style^="crt"] {
+    --bg: #000; --glass: transparent; --line: rgb(var(--p) / .38); --edge: rgb(var(--p) / .9);
+    --dim: rgb(var(--p) / .62); --off: rgb(var(--p) / .2); --text: rgb(var(--p));
+    --cyan: rgb(var(--p)); --amber: rgb(var(--p)); --red: rgb(var(--p)); --green: rgb(var(--p));
+    --glow: 0 0 calc(var(--bloom) * 2cqh) rgb(var(--p) / .75); --glow-soft: 0 0 calc(var(--bloom) * 1.4cqh) rgb(var(--p) / .55);
+    background: radial-gradient(90% 90% at 50% 50%, rgb(var(--p) / calc(var(--ambient) * .09)) 0%, var(--tube, #000) 100%);
+    font-family: var(--font), "Consolas", monospace; font-weight: 400; letter-spacing: 0;
+    text-shadow: var(--glow-soft);
+  }
+  body[data-style="crt-amber"] { --p: 255 129 0; --bloom: .6; --ambient: .3; --noise: .1; --scan: .28; --flicker: .1; --sweep: .2; --font: "Terminess"; }
+  body[data-style="crt-green"] { --p: 12 204 104; --bloom: .5; --ambient: .3; --noise: .1; --scan: .28; --flicker: .1; --sweep: .2; --font: "Departure Mono"; }
+  body[data-style="crt-3278"] { --p: 60 255 122; --bloom: .2; --ambient: .2; --noise: 0; --scan: .12; --flicker: 0; --sweep: 0; --font: "IBM 3270"; }
+  /* scan lines, tube vignette and rounded corners over everything */
+  body[data-style^="crt"]::after {
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / var(--scan)) 0 1px, transparent 1px 3px),
+                radial-gradient(115% 115% at 50% 50%, transparent 58%, rgb(0 0 0 / .55) 100%);
+    box-shadow: inset 0 0 9cqh rgb(0 0 0 / .85); border-radius: 3.5cqh; }
+  body[data-style^="crt"] #app { animation: crt-flicker 6s steps(60) infinite; }
+  @keyframes crt-flicker { 0%, 100% { opacity: 1; } 8% { opacity: calc(1 - var(--flicker) * .5); } 9% { opacity: 1; } 41% { opacity: calc(1 - var(--flicker) * .35); } 43% { opacity: 1; } 77% { opacity: calc(1 - var(--flicker) * .6); } 78% { opacity: 1; } }
+  #crt-sweep, #crt-noise { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+  body[data-style^="crt"] #crt-sweep { display: block; height: 16cqh; top: -16cqh; bottom: auto; opacity: var(--sweep);
+    background: linear-gradient(to bottom, transparent, rgb(var(--p) / .35)); animation: crt-sweep 7s linear infinite; }
+  @keyframes crt-sweep { to { transform: translateY(132cqh); } }
+  body[data-style^="crt"] #crt-noise { display: block; opacity: calc(var(--noise) * .6); animation: crt-noise .4s steps(4) infinite; }
+  @keyframes crt-noise { 0% { background-position: 0 0; } 25% { background-position: 37px 91px; } 50% { background-position: 113px 23px; } 75% { background-position: 71px 149px; } }
+
+  body[data-style^="crt"] section, body[data-style^="crt"] .cell { border-color: var(--line); }
+  body[data-style^="crt"] section::before, body[data-style^="crt"] section::after,
+  body[data-style^="crt"] .cell::before, body[data-style^="crt"] .cell::after { display: none; }
+  /* terminal fonts have small letters: labels and the two big readouts are set larger than in the hologram */
+  body[data-style^="crt"] h2, body[data-style^="crt"] .cell .k, body[data-style^="crt"] .stat .k { letter-spacing: .06em; font-size: 1.75cqh; }
+  body[data-style^="crt"] #faces div { font-size: 1.7cqh; }
+  body[data-style^="crt"] .cell .v { font-size: 2.9cqh; } body[data-style^="crt"] .cell .v small { font-size: 2.1cqh; }
+  body[data-style^="crt"] .chip { font-size: 1.9cqh; padding: .8cqh 0; }
+  body[data-style^="crt"] .big { font-size: 30cqh; line-height: .82; } body[data-style^="crt"] .big.alt { font-size: 19cqh; line-height: .9; }
+  /* Departure Mono is a wide face */
+  body[data-style="crt-green"] .big { font-size: 25cqh; line-height: 1; } body[data-style="crt-green"] .big.alt { font-size: 16cqh; line-height: 1; }
+  body[data-style="crt-green"] .stat .v { font-size: 3.7cqh; } body[data-style="crt-green"] .stat .k { font-size: 1.45cqh; }
+  body[data-style="crt-green"] .lamp { font-size: 2.5cqh; } body[data-style="crt-green"] .cell .v { font-size: 2.6cqh; }
+  body[data-style="crt-green"] .chip { font-size: 1.6cqh; } body[data-style="crt-green"] ul { font-size: 2cqh; }
+  body[data-style^="crt"] .big { font-weight: 400; color: rgb(var(--p)); text-shadow: 0 0 calc(var(--bloom) * 4cqh) rgb(var(--p) / .7), 0 0 .4cqh rgb(var(--p) / .6); }
+  body[data-style^="crt"] .cell .v, body[data-style^="crt"] .stat .v, body[data-style^="crt"] #cm b { font-weight: 400; }
+  body[data-style^="crt"] #status.live { box-shadow: none; }
+  body[data-style^="crt"] li span.off { text-shadow: var(--glow-soft); animation: blink 1s steps(2, start) infinite; }
+  body[data-style^="crt"] .chip, body[data-style^="crt"] .lamp { letter-spacing: 0; border-color: rgb(var(--p) / .14); }
+  body[data-style^="crt"] .chip.on { background: rgb(var(--p) / .12); border-color: rgb(var(--p) / .7); box-shadow: none; }
+  body[data-style^="crt"] .chip.avail, body[data-style^="crt"] .lamp.avail { border-color: var(--line); }
+  body[data-style^="crt"] .lamp.nominal, body[data-style^="crt"] .lamp.on { background: none; border-color: rgb(var(--p) / .6); }
+  /* caution = half-bright inverse video; warning = full inverse video, blooming */
+  body[data-style^="crt"] .lamp.minor, body[data-style^="crt"] .lamp.move { color: #000; background: rgb(var(--p) / .6); border-color: rgb(var(--p)); text-shadow: none; box-shadow: 0 0 calc(var(--bloom) * 2cqh) rgb(var(--p) / .4); }
+  body[data-style^="crt"] .lamp.major { color: #000; background: rgb(var(--p)); border-color: rgb(var(--p)); text-shadow: none; box-shadow: 0 0 calc(var(--bloom) * 5cqh) rgb(var(--p) / .85); font-weight: 700; }
+  body[data-style^="crt"] .bar .top b.low { animation: blink 1s steps(2, start) infinite; }
+  body[data-style^="crt"] .fill { box-shadow: 0 0 calc(var(--bloom) * 2cqh) currentColor; }
+  body[data-style^="crt"] #idle { background: rgb(0 0 0 / .92); }
+  body[data-style^="crt"] #idle b { font-weight: 400; letter-spacing: .04em; }
+  #toast { position: fixed; left: 50%; top: 9cqh; transform: translateX(-50%); z-index: 7; padding: 1cqh 1.4cqw; font-size: 2.2cqh; text-transform: uppercase; letter-spacing: .14em;
+    color: var(--cyan); background: rgb(0 0 0 / .8); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body class="idle">
+<div id="fit"><div id="app">
+  <div id="top">
+    <div class="cell"><div class="k" id="sub">Ship</div><div class="v" id="ship">—</div></div>
+    <div class="cell"><div class="k" id="loc-k">Location</div><div class="v na" id="loc">—</div></div>
+    <div class="cell"><div class="k">Quantum</div><div class="v na" id="qt">—</div><i id="qt-bar"></i></div>
+    <div class="cell"><div class="k" id="con-k">Contract</div><div class="v na" id="con">—</div></div>
+    <div id="status">waiting</div>
+  </div>
+
+  <div id="mid">
+    <section>
+      <h2>Weapons <span id="preset"></span></h2>
+      <ul id="weapons"></ul>
+      <div id="cm"></div>
+    </section>
+    <section>
+      <h2>Speed</h2>
+      <div class="bigline"><span class="big" id="speed">0</span><span class="unit">m/s</span></div>
+      <div class="row">
+        <div class="stat"><div class="v" id="g">—</div><div class="k">G load</div></div>
+        <div class="stat"><div class="v" id="gmax">—</div><div class="k">G max</div></div>
+        <div class="stat"><div class="v" id="boost">—</div><div class="k">Boost out</div></div>
+        <div class="stat"><div class="v" id="landed">—</div><div class="k">State</div></div>
+      </div>
+    </section>
+    <section id="altbox">
+      <h2>Altitude</h2>
+      <div class="bigline"><span class="big alt" id="alt">—</span><span class="unit">m</span></div>
+      <div class="row" style="grid-template-columns: repeat(3, 1fr)">
+        <div class="stat"><div class="v" id="ralt">—</div><div class="k">Above ground m</div></div>
+        <div class="stat"><div class="v" id="vsi">—</div><div class="k">Vert m/s</div></div>
+        <div class="stat"><div class="v" id="atm">—</div><div class="k">Atmo kg/m³</div></div>
+      </div>
+      <div id="profile-box"><canvas id="profile"></canvas><div id="gpws"></div></div>
+    </section>
+    <div class="stack">
+      <section><h2>Flight systems</h2><div class="grid3" id="flags"></div></section>
+      <section><h2>Power</h2><div class="grid3" id="power"></div></section>
+    </div>
+  </div>
+
+  <div id="ann"></div>
+
+  <div id="bottom">
+    <section>
+      <h2>Shields &amp; hull</h2>
+      <div id="bars-def"></div>
+      <div id="faces"></div>
+    </section>
+    <section id="compass-box"><canvas id="compass"></canvas></section>
+    <section>
+      <h2>Fuel &amp; boost</h2>
+      <div id="bars-fuel"></div>
+    </section>
+  </div>
+</div></div>
+<div id="crt-sweep"></div><div id="crt-noise"></div><div id="toast"></div>
+<div id="idle"><div><b id="idle-title">Waiting for Star Citizen</b><span id="idle-msg"></span></div></div>
+<script>
+{ // screen shape options, see the note on #fit
+  const q = new URLSearchParams(location.search), m = /^(\d+(?:\.\d+)?)[:x/](\d+(?:\.\d+)?)$/.exec(q.get('shape') || '');
+  if (q.has('fill') && q.get('fill') !== '0') document.body.classList.add('fill');
+  if (m && +m[2]) document.documentElement.style.setProperty('--shape', +m[1] / +m[2]);
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = (v, d = 0) => (v == null || !isFinite(v) || Math.abs(v) > 1e30) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const tail = (s, prefix) => (s || '').replace(prefix, '').replace(/_/g, ' ');
+const clamp = f => Math.max(0, Math.min(1, f || 0));
+const frac = x => x > 1.5 ? x / 100 : x;   // accept 0-1 or 0-100
+
+// "KLWE_LaserRepeater_S5_927283177882" -> "Klaus & Werner Laser Repeater S5"
+const MAKERS = {KLWE: 'Klaus & Werner', BEHR: 'Behring', AMRS: 'Amon & Reese', GATS: 'Gallenson', HRST: 'Hurston',
+  KBAR: 'Knightbridge', MXOX: 'MaxOx', APAR: 'Apocalypse Arms', ESPR: 'Esperia', PRAR: 'Preacher', KRIG: 'Kruger',
+  VNCL: 'Vanduul', JOKR: 'Joker', BANU: 'Banu'};
+function weaponName(raw) {
+  const parts = String(raw || '').replace(/_\d{6,}$/, '').split('_').filter(Boolean);
+  if (parts.length > 1 && /^[A-Z]{3,4}$/.test(parts[0])) parts[0] = MAKERS[parts[0]] || parts[0];
+  return parts.map(p => p.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ') || 'Weapon';
+}
+
+// ---- look: hologram, or one of three CRT phosphors. S cycles; ?style=crt-amber in the address sets it; the choice is remembered.
+const STYLES = {holo: 'Hologram', 'crt-amber': 'CRT amber', 'crt-green': 'CRT green', 'crt-3278': 'CRT IBM 3278'};
+const look = {name: 'holo', mono: false, p: '90 222 255'};
+function setStyle(name, announce) {
+  if (!STYLES[name]) name = 'holo';
+  document.body.dataset.style = name;
+  look.name = name; look.mono = name !== 'holo';
+  const cs = getComputedStyle(document.body);
+  look.p = cs.getPropertyValue('--p').trim() || '90 222 255';
+  look.amber = cs.getPropertyValue('--amber').trim(); look.red = cs.getPropertyValue('--red').trim();
+  try { localStorage.setItem('wide-style', name); } catch (e) {}
+  if (announce) { const el = $('toast'); el.textContent = STYLES[name] + ' — S changes the look'; el.classList.add('show'); clearTimeout(setStyle.t); setStyle.t = setTimeout(() => el.classList.remove('show'), 2200); }
+}
+const ink = a => `rgb(${look.p} / ${a})`;
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 's' || e.ctrlKey || e.altKey || e.metaKey) return;
+  const names = Object.keys(STYLES); setStyle(names[(names.indexOf(look.name) + 1) % names.length], true);
+});
+(function () {   // film grain for the CRT styles: one small random tile, shifted about by CSS
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d'), img = g.createImageData(160, 160);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  $('crt-noise').style.backgroundImage = `url(${c.toDataURL()})`; $('crt-noise').style.mixBlendMode = 'screen';
+})();
+{ let saved = null; try { saved = localStorage.getItem('wide-style'); } catch (e) {}
+  setStyle(new URLSearchParams(location.search).get('style') || saved || 'holo'); }
+
+// Smooth grade: red when empty, amber around 40%, green around 70%, cyan (the normal colour) when full.
+// A CRT has one colour, so there the level shows as brightness and a low value blinks instead.
+const grade = f => { f = clamp(f); return look.mono ? ink(.55 + .45 * f) : `hsl(${Math.round(f < .5 ? f * 90 : 45 + (f - .5) * 290)} 95% 62%)`; };
+
+// items: [label, fraction or null (not reported), text override, neutral colour, dim note after the label]
+function bars(el, items) {
+  el.innerHTML = items.map(([label, value, text, neutral, note]) => {
+    const na = value == null, f = clamp(value);
+    const colour = na || neutral ? 'var(--dim)' : grade(f);
+    return `<div class="bar"><div class="top"><span>${label}${note ? `<i>${note}</i>` : ''}</span><b class="${!na && !neutral && f < .2 ? 'low' : ''}" style="color:${colour}">${text ?? (na ? 'N/A' : Math.round(f * 100) + '%')}</b></div>` +
+           `<div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div></div>`;
+  }).join('');
+}
+
+const LAMPS = ['pwr','wpn','thr','shld','cool','qdrv','radr','prox','hit','misl'];
+function lampClass(s) {
+  s = s || '';
+  if (s.endsWith('NOMINAL')) return 'nominal';
+  if (s.includes('MINOR')) return 'minor' + (s.endsWith('FLASHING') ? ' flash' : '');
+  if (s.includes('MAJOR')) return 'major' + (s.endsWith('FLASHING') ? ' flash' : '');
+  return '';
+}
+// Gear and VTOL keep their lamp even on a ship that does not report them (it stays dark).
+function deploy(name, s) {
+  const v = tail(s, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_');
+  if (!v || v === 'UNSPECIFIED') return [name, ''];
+  const words = name === 'Gear' ? ['down', 'up'] : ['on', 'off'];
+  return [name + ' ' + (v === 'DEPLOYED' ? words[0] : v === 'RETRACTED' ? words[1] : '…'), v === 'DEPLOYED' ? 'on' : v === 'RETRACTED' ? 'avail' : 'move'];
+}
+const avail = (name, a) => a && a.enabled ? [name, a.active ? 'on' : 'avail'] : null;
+const chips = (el, list) => el.innerHTML = list.filter(Boolean).map(([t, c]) => `<div class="chip ${c}">${t}</div>`).join('');
+function cell(id, text, small) {
+  const el = $(id);
+  el.classList.toggle('na', !text);
+  el.innerHTML = text ? esc(text) + (small ? `<small>${esc(small)}</small>` : '') : '—';
+}
+// The two big readouts shrink when the number is too long for its panel (1,200 m/s in NAV, 120,000 m up).
+function fitBig(id) {
+  const el = $(id), key = el.textContent.length + look.name + innerWidth;
+  if (el.dataset.fit === key) return;
+  el.dataset.fit = key; el.style.fontSize = '';
+  const room = el.parentElement.clientWidth - el.nextElementSibling.offsetWidth - 12, w = el.offsetWidth;
+  if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w + 'px';
+}
+// a terminal font that finishes loading changes the widths: measure again
+document.fonts.addEventListener('loadingdone', () => ['speed', 'alt'].forEach(id => delete $(id).dataset.fit));
+const clock = s => { s = Math.max(0, Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
+const dist = m => m >= 1e9 ? (m / 1e9).toFixed(1) + ' Gm' : m >= 1e6 ? (m / 1e6).toFixed(1) + ' Mm' : m >= 1e3 ? (m / 1e3).toFixed(1) + ' km' : Math.round(m) + ' m';
+
+// ---- compass tape: heading eases toward the latest value between updates
+const tape = {target: null, shown: 0};
+function drawCompass() {
+  const cv = $('compass'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'), u = H / 100, on = tape.target != null;
+  c.clearRect(0, 0, W, H);
+  if (on) {
+    const d = ((tape.target - tape.shown + 540) % 360) - 180;   // shortest way round
+    tape.shown = (tape.shown + (Math.abs(d) < .05 ? d : d * .25) + 360) % 360;
+  }
+  const span = 100, pxPerDeg = W / span, mid = W / 2, base = H - 6 * u;
+  const dim = ink(.6), text = on ? ink(look.mono ? 1 : .92) : ink(.22), line = on ? ink(.6) : ink(.15);
+  const face = look.mono ? getComputedStyle(document.body).fontFamily : 'Bahnschrift, "Segoe UI", sans-serif', thin = look.mono ? 400 : 300;
+  c.shadowColor = ink(.8); c.shadowBlur = on ? 1.6 * u : 0;
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (let deg = Math.floor(tape.shown - span / 2) - 1; deg <= tape.shown + span / 2 + 1; deg++) {
+    if (deg % 5) continue;
+    const x = mid + (deg - tape.shown) * pxPerDeg, n = ((deg % 360) + 360) % 360;
+    const major = n % 15 === 0, card = {0: 'N', 90: 'E', 180: 'S', 270: 'W'}[n];
+    c.strokeStyle = line; c.lineWidth = (major ? 2 : 1) * dpr;
+    c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - (major ? 16 : 8) * u); c.stroke();
+    if (major) {
+      c.fillStyle = card && on ? ink(1) : text;
+      c.font = `${card ? 400 : thin} ${(card ? 17 : 12) * u}px ${face}`;
+      c.fillText(card || String(n).padStart(3, '0'), x, base - 21 * u);
+    }
+  }
+  c.strokeStyle = line; c.lineWidth = dpr; c.beginPath(); c.moveTo(0, base); c.lineTo(W, base); c.stroke();
+  // fixed centre marker and boxed heading
+  const bw = 24 * u, bh = 30 * u, by = 5 * u;
+  c.fillStyle = 'rgba(2,10,16,.9)'; c.fillRect(mid - bw / 2, by, bw, bh);
+  c.strokeStyle = on ? ink(1) : line; c.lineWidth = 2 * dpr; c.strokeRect(mid - bw / 2, by, bw, bh);
+  c.beginPath(); c.moveTo(mid, by + bh); c.lineTo(mid, base); c.stroke();
+  c.fillStyle = on ? (look.mono ? ink(1) : '#eafcff') : ink(.22); c.font = `${thin} ${22 * u}px ${face}`;
+  c.fillText(on ? String(Math.round(tape.shown) % 360).padStart(3, '0') : '---', mid, by + bh - 7 * u);
+  c.shadowBlur = 0; c.fillStyle = dim; c.font = `400 ${6.2 * u}px ${face}`; c.textAlign = 'left';
+  c.fillText(on ? 'HEADING' : 'HEADING — NO PLANET REFERENCE', 3 * u, 11 * u);
+  requestAnimationFrame(drawCompass);
+}
+requestAnimationFrame(drawCompass);
+
+// ---- side-on profile, shown below 10 km above the ground: the ship over the terrain it has just flown over.
+// The game gives height above sea level and above the ground, so their difference is the terrain height;
+// it does not give pitch, so the ship symbol is tilted along its flight path (climb or descent angle) instead.
+const PROFILE_MAX = 10000, RANGES = [100, 250, 500, 1000, 2500, 5000, 10000];
+const prof = {on: false, sea: false, ralt: 0, shown: 0, vs: 0, hs: 0, gear: false, dist: 0, t: 0, range: 1000, trail: []};
+// agl: height above ground, or null when the game gives no usable one (see groundHeight); then the
+// picture is drawn against sea level instead, says so, and leaves out the terrain and the time to ground.
+// rawAgl: the same before the landed reading is taken off; with the altitude it gives the terrain height.
+// Where the game sends no altitude, one is kept up from the vertical speed, which is enough to tell the
+// ship's own movement from the ground's.
+function feedProfile(on, ins, gearDown, agl, rawAgl) {
+  const now = performance.now() / 1000, dt = prof.t ? Math.min(1, now - prof.t) : 0;
+  prof.t = now; prof.on = on;
+  if (!on) { prof.trail.length = 0; return; }
+  const vs = ins.vertical_speed_indicator || 0, sp = ins.speed || 0, sea = agl == null;
+  const hasAlt = ins.altitude != null && ins.altitude < 1e30;
+  prof.pseudo = hasAlt ? ins.altitude : (prof.pseudo || 0) + vs * dt;
+  const alt = prof.pseudo, h = Math.max(0, sea ? alt : agl);
+  if (sea !== prof.sea) { prof.sea = sea; prof.trail.length = 0; }
+  if (!prof.trail.length) prof.shown = h;
+  prof.vs = vs; prof.hs = Math.sqrt(Math.max(0, sp * sp - vs * vs)); prof.ralt = h; prof.gear = gearDown;
+  prof.dist += prof.hs * dt;
+  prof.trail.push([prof.dist, sea ? 0 : alt - rawAgl]);
+  while (prof.trail.length > 3000 || (prof.trail.length > 2 && prof.dist - prof.trail[1][0] > 80000)) prof.trail.shift();
+}
+function drawProfile() {
+  requestAnimationFrame(drawProfile);
+  const cv = $('profile'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'), u = H / 100, m = look.mono ? 1.35 : 1;   // terminal fonts read small: larger lettering in the CRT styles
+  const face = look.mono ? getComputedStyle(document.body).fontFamily : 'Bahnschrift, "Segoe UI", sans-serif';
+  c.clearRect(0, 0, W, H); c.setLineDash([]); c.shadowBlur = 0; c.textBaseline = 'alphabetic';
+  if (!prof.on) {
+    c.fillStyle = ink(.25); c.textAlign = 'center'; c.font = `400 ${8 * m * u}px ${face}`;
+    c.fillText('PROFILE VIEW BELOW 10 KM ABOVE GROUND', W / 2, H / 2 + 3 * u);
+    return;
+  }
+  prof.shown += (prof.ralt - prof.shown) * .2;
+  const want = RANGES.find(r => prof.ralt <= r * .8) || PROFILE_MAX;
+  prof.range = Math.abs(want - prof.range) < 1 ? want : prof.range + (want - prof.range) * .08;
+  const gy = H * .84, top = H * .12, k = (gy - top) / prof.range;        // k: pixels per metre, same both ways
+  const sx = W * .3, sy = gy - prof.shown * k, here = prof.trail[prof.trail.length - 1][1];
+
+  // height lines
+  c.font = `400 ${6.5 * m * u}px ${face}`; c.textAlign = 'right'; c.lineWidth = dpr;
+  const gap = want * .25 * k;
+  for (const f of gap > 9 * m * u ? [.25, .5, .75, 1] : gap > 4.5 * m * u ? [.5, 1] : [1]) {
+    const y = gy - want * f * k;
+    if (y < top - 2 * u) continue;
+    c.strokeStyle = ink(.13); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    if (y > 20 * u) { c.fillStyle = ink(.5); c.fillText(num(want * f) + ' m', W - 1.5 * u, y - 1.5 * u); }   // the top corner is kept for "ground in"
+  }
+  // terrain already flown over (behind the ship), then level and dashed ahead, where nothing is known yet
+  c.beginPath(); let first = true;
+  for (const [d, elev] of prof.trail) {
+    const x = sx - (prof.dist - d) * k;
+    if (x < -50) continue;
+    const y = Math.min(H, Math.max(top, gy - (elev - here) * k));
+    first ? c.moveTo(x, y) : c.lineTo(x, y); first = false;
+  }
+  c.lineTo(sx, gy);
+  if (prof.sea) c.setLineDash([2 * u, 2 * u]);
+  c.strokeStyle = ink(prof.sea ? .45 : .9); c.lineWidth = 2 * dpr; c.shadowColor = ink(.8); c.shadowBlur = prof.sea ? 0 : 1.5 * u; c.stroke(); c.shadowBlur = 0;
+  c.lineTo(sx, H); c.lineTo(0, H); c.closePath(); c.fillStyle = ink(prof.sea ? .04 : .1); c.fill();
+  c.setLineDash([2 * u, 2 * u]); c.strokeStyle = ink(.45); c.beginPath(); c.moveTo(sx, gy); c.lineTo(W, gy); c.stroke();
+  // height above ground: dashed drop line with the figure beside it
+  c.strokeStyle = ink(.5); c.lineWidth = dpr; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx, gy); c.stroke(); c.setLineDash([]);
+  // where the ship will be in 5 seconds at this rate
+  const gamma = Math.atan2(prof.vs, Math.max(prof.hs, .01)), sinking = prof.vs < -1;
+  const tGround = sinking && !prof.sea ? prof.ralt / -prof.vs : Infinity;
+  const alarm = tGround < 10 ? look.red : tGround < 30 ? look.amber : null;
+  c.strokeStyle = alarm || ink(.8); c.lineWidth = 1.5 * dpr;
+  c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + prof.hs * 5 * k, Math.min(gy, sy - prof.vs * 5 * k)); c.stroke();
+  // the ship, nose to the right, tilted along its flight path
+  const s = 4.2 * u;
+  c.save(); c.translate(sx, sy - .6 * s); c.rotate(-Math.max(-1, Math.min(1, gamma)));
+  c.beginPath(); c.moveTo(2.6 * s, .1 * s); c.lineTo(.9 * s, -.55 * s); c.lineTo(-1.1 * s, -.6 * s); c.lineTo(-1.9 * s, -1.5 * s);
+  c.lineTo(-2.3 * s, -1.5 * s); c.lineTo(-2.1 * s, .35 * s); c.lineTo(.7 * s, .55 * s); c.closePath();
+  c.fillStyle = look.mono ? ink(1) : '#eafcff'; c.shadowColor = ink(.9); c.shadowBlur = 2.5 * u; c.fill(); c.shadowBlur = 0;
+  if (prof.gear) { c.strokeStyle = ink(1); c.lineWidth = 1.5 * dpr; c.beginPath(); c.moveTo(1.2 * s, .5 * s); c.lineTo(1.2 * s, 1.05 * s); c.moveTo(-1.4 * s, .4 * s); c.lineTo(-1.4 * s, 1.05 * s); c.stroke(); }
+  c.restore();
+  // figures
+  c.textAlign = 'left'; c.font = `400 ${9 * m * u}px ${face}`; c.fillStyle = look.mono ? ink(1) : '#eafcff';
+  if (gy - sy > 14 * u) c.fillText(num(prof.shown) + ' m', sx + 2 * u, (sy + gy) / 2 + 3 * u);
+  c.font = `400 ${6.5 * m * u}px ${face}`; c.fillStyle = ink(.55);
+  c.fillText(prof.sea ? 'ABOVE SEA LEVEL — NO GROUND READING' : (look.mono ? '' : 'ABOVE GROUND · ') + 'SCALE ' + num(want) + ' m', 1.5 * u, 8 * u);
+  if (tGround < 120) {
+    c.textAlign = 'right'; c.font = `400 ${9 * m * u}px ${face}`; c.fillStyle = alarm || ink(.8);
+    if (!(alarm === look.red && look.mono && Math.floor(performance.now() / 300) % 2)) c.fillText('GROUND IN ' + Math.ceil(tGround) + ' s', W - 1.5 * u, 9 * u);
+  }
+}
+requestAnimationFrame(drawProfile);
+
+// ===================== derived readouts =====================
+// Ideas taken from community telemetry projects and from CIG's Telemetry Viewer; the thresholds below are
+// starting points taken from them, not values checked against the game.
+const secs = () => performance.now() / 1000;
+const span = s => s >= 5400 ? (s / 3600).toFixed(1) + ' h' : s >= 90 ? Math.round(s / 60) + ' min' : Math.max(1, Math.round(s)) + ' s';
+
+// ---- height above ground. One project's captures show the game only gives a real one below about 500 m and
+// repeats the sea-level altitude above that, so a reading over 600 m that equals the altitude counts as unknown.
+// Seen on live 5.0: at an asteroid base (Levski) there is no sea-level altitude at all, yet the height above
+// the hangar floor is given, so the reading is used on its own there; an exact 0 without an altitude is
+// taken as "nothing below" (open space).
+function groundHeight(ins) {
+  const r = ins.radar_altitude, a = ins.altitude, hasAlt = a != null && a < 1e30;
+  if (!(r >= 0) || r > 1e30) return null;
+  if (hasAlt ? r > 600 && Math.abs(r - a) < 10 : r === 0) return null;
+  return r;
+}
+// A landed ship does not read 0: the sensor sits some way up the hull (12.3 m on a landed RSI Galaxy).
+// The reading while landed is remembered per ship type and taken off, so heights and callouts are "above
+// the gear" and "10" still means ten metres to go.
+const gearHeights = (() => { try { return JSON.parse(localStorage.getItem('wide-gear-heights')) || {}; } catch (e) { return {}; } })();
+function aboveGear(raw, landed, ship) {
+  if (raw == null) return null;
+  if (landed && raw < 60 && Math.abs((gearHeights[ship] || 0) - raw) > .05) {
+    gearHeights[ship] = Math.round(raw * 100) / 100;
+    try { localStorage.setItem('wide-gear-heights', JSON.stringify(gearHeights)); } catch (e) {}
+  }
+  return Math.max(0, raw - (gearHeights[ship] || 0));
+}
+
+// ---- sound: spoken landing callouts. M switches it off and on.
+const snd = {on: true};
+try { snd.on = localStorage.getItem('wide-sound') !== 'off'; } catch (e) {}
+function say(text, urgent) {
+  if (!snd.on || !window.speechSynthesis) return;
+  if (urgent || speechSynthesis.speaking) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.2; u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+function note(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(setStyle.t); setStyle.t = setTimeout(() => el.classList.remove('show'), 2200); }
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.altKey || e.metaKey) return;
+  snd.on = !snd.on; try { localStorage.setItem('wide-sound', snd.on ? 'on' : 'off'); } catch (err) {}
+  note('Sound ' + (snd.on ? 'on' : 'off') + ' — M changes it'); if (snd.on) say('Sound on'); else if (window.speechSynthesis) speechSynthesis.cancel();
+});
+
+// ---- landing alerts. The ship is "too low for its sink rate" when the ground is nearer than the height it
+// needs to stop: 5/3 s of reaction plus braking at BRAKE_G. Caution at that height, warning at half of it.
+// The rate used is the smaller of the sink rate and how fast the ground is closing, so descending alongside
+// a slope does not set it off.
+const BRAKE_G = 2.5, CALLOUTS = [100, 50, 40, 30, 20, 10];
+const ALERTS = {'PULL UP': ['warning', 1.6, 'Pull up'], 'SINK RATE': ['caution', 3.5, 'Sink rate'], 'CHECK GEAR': ['caution', 4, 'Check gear']};
+const gp = {t: 0, prev: null, closing: 0, want: null, wantT: 0, shown: null, saidT: 0};
+function landingAlerts(veh, ins, fst, agl) {
+  const t = secs(), dt = t - gp.t; gp.t = t;
+  let want = null;
+  if (!veh || agl == null || fst.is_landed) { gp.prev = null; gp.closing = 0; }
+  else {
+    if (gp.prev != null && dt > 0 && dt < 1) gp.closing = gp.closing * .7 + (gp.prev - agl) / dt * .3;
+    const gear = fst.gear || '';
+    if (gp.prev != null && /DEPLOYED$/.test(gear)) for (const h of CALLOUTS) if (gp.prev > h && agl <= h) say(String(h));
+    gp.prev = agl;
+    const rate = Math.min(-(ins.vertical_speed_indicator || 0), gp.closing);
+    const need = rate > 3 ? rate * 5 / 3 + rate * rate / (2 * BRAKE_G * 9.81) : 0;
+    want = agl < 1 ? null : agl < need / 2 ? 'PULL UP' : agl < need ? 'SINK RATE'
+      : agl < 60 && rate > 1 && (ins.speed || 0) < 60 && /RETRACTED$/.test(gear) ? 'CHECK GEAR' : null;
+  }
+  if (want !== gp.want) { gp.want = want; gp.wantT = t; }
+  // an alert must hold for a moment before it shows, and stay gone for a second before it clears
+  if (want !== gp.shown && t - gp.wantT >= (want ? (want === 'PULL UP' ? .15 : .4) : 1)) { gp.shown = want; gp.saidT = 0; }
+  const el = $('gpws'), a = ALERTS[gp.shown];
+  el.className = a ? a[0] : ''; el.textContent = gp.shown || '';
+  if (a && t - gp.saidT >= a[1]) { gp.saidT = t; say(a[2], true); }
+}
+
+// ---- per-ship memory for the estimates below; cleared when the ship changes
+const mem = {};
+function resetMem(ship) {
+  Object.assign(mem, {ship, h2: [], h2T: 0, qStart: null, qUse: null, qFirst: null, wasTravel: false,
+    boost: null, boostRate: 0, boostT: 0, sh: [], hull: null, hit: null, lamps: {}});
+}
+resetMem(null);
+
+// Hydrogen time left: straight-line fit through the last 90 s of readings (at least 20 of them over 15 s).
+function hydrogenLeft(h) {
+  const t = secs();
+  if (t - mem.h2T >= 1) {
+    mem.h2T = t;
+    const last = mem.h2[mem.h2.length - 1];
+    if (last && h > last[1] + .02) mem.h2.length = 0;   // refuelled
+    mem.h2.push([t, h]);
+    while (mem.h2.length && t - mem.h2[0][0] > 90) mem.h2.shift();
+  }
+  const s = mem.h2, n = s.length;
+  if (n < 20 || s[n - 1][0] - s[0][0] < 15) return null;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const [x, y] of s) { const dx = x - s[0][0]; sx += dx; sy += y; sxx += dx * dx; sxy += dx * y; }
+  const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  return slope < -1e-6 ? h / -slope : null;   // seconds; null while the level is not falling
+}
+// Quantum jumps left, from what the last jump used.
+function jumpsLeft(q, travelling) {
+  if (q == null) return null;
+  if (travelling && !mem.wasTravel) mem.qStart = q;
+  if (!travelling && mem.wasTravel && mem.qStart != null && mem.qStart - q > .002) mem.qUse = mem.qStart - q;
+  mem.wasTravel = travelling;
+  return mem.qUse ? Math.floor(q / mem.qUse) : null;
+}
+// Boost: time to full while it recharges, time left while it drains.
+function boostNote(res) {
+  const t = secs(), dt = t - mem.boostT;
+  if (mem.boost != null && dt > 0 && dt < 1) mem.boostRate = mem.boostRate * .8 + (res - mem.boost) / dt * .2;
+  mem.boost = res; mem.boostT = t;
+  const r = mem.boostRate;
+  const up = (1 - res) / r, down = res / -r;
+  return r > .005 && res < .995 && up < 120 ? 'full in ' + span(up) : r < -.005 && res > .005 && down < 120 ? span(down) + ' left' : '';
+}
+// Shields: which way they are going over the last 3 s, and how long until empty or full.
+function shieldNote(level) {
+  const t = secs(); mem.sh.push([t, level]);
+  while (t - mem.sh[0][0] > 3) mem.sh.shift();
+  const dt = t - mem.sh[0][0], r = dt >= 1.5 ? (level - mem.sh[0][1]) / dt : 0;
+  const up = (1 - level) / r, down = level / -r;
+  return r > .004 && level < .995 ? '▲' + (up < 120 ? ' full in ' + span(up) : '') : r < -.004 && level > .005 ? '▼' + (down < 120 ? ' empty in ' + span(down) : '') : '';
+}
+// Hull: when it was last hit and how much that took (drops less than 1.5 s apart count as one hit).
+function hullNote(health) {
+  const t = secs();
+  if (mem.hull != null && mem.hull - health > .002) {
+    if (mem.hit && t - mem.hit.t < 1.5) { mem.hit.lost += mem.hull - health; mem.hit.t = t; }
+    else mem.hit = {t, lost: mem.hull - health};
+  }
+  mem.hull = health;
+  if (!mem.hit || t - mem.hit.t > 30) return '';
+  const pct = mem.hit.lost * 100;
+  return 'hit ' + span(t - mem.hit.t) + ' ago −' + (pct < 1 ? '<1' : Math.round(pct)) + '%';
+}
+
+// ---- warning lamps. A lamp must hold a new state for half a second before it shows (power-up flicker), and
+// stays lit a second after it clears; HIT and MISL show at once and stay two seconds. The second line says
+// what the lit lamp means, as worked out in game by the authors of other telemetry projects:
+//   RADR lit = you are radar-locked; MISL steady = missile lock, flashing = launch; WPN steady amber = weapons
+//   powered, not a fault; in NAV mode the shields are down and THR is lit by design.
+function lampView(k, raw, nav) {
+  const t = secs(), fast = k === 'hit' || k === 'misl', L = mem.lamps[k] || (mem.lamps[k] = {shown: raw, cand: raw, since: t});
+  if (raw !== L.cand) { L.cand = raw; L.since = t; }
+  const calm = !raw || /NOMINAL$|OFF$|UNSPECIFIED$/.test(raw);
+  if (t - L.since >= (calm ? (fast ? 2 : 1) : (fast ? 0 : .5))) L.shown = raw;
+  const s = L.shown || '', lit = /MINOR|MAJOR/.test(s);
+  let cls = lampClass(s), cap = s.endsWith('OFF') ? 'off' : '';
+  if (k === 'radr' && lit) cap = 'locked';
+  if (k === 'misl' && lit) cap = s.endsWith('FLASHING') ? 'launch' : 'lock';
+  if (k === 'wpn' && s.endsWith('MINOR_ON')) { cls = 'nominal'; cap = 'powered'; }
+  // seen on live 5.0 (RSI Galaxy, shields at 100% in SCM): SHLD steady amber just means the shields are up
+  if (k === 'shld' && s.endsWith('MINOR_ON') && !nav) { cls = 'nominal'; cap = 'up'; }
+  if (nav && k === 'shld' && (s.endsWith('OFF') || s.includes('MINOR'))) { cls = 'avail'; cap = 'nav'; }
+  if (nav && k === 'thr' && s.includes('MINOR')) { cls = 'nominal'; cap = 'nav'; }
+  return `<div class="lamp ${cls}"><span>${k}${cap ? `<small>${cap}</small>` : ''}</span></div>`;
+}
+
+// ---- ship names. The game sends a class name ("ANVL_Hornet_F7CM_Heartseeker_Mk2") and a display name that can
+// be long. ships.json (from Erkul's catalogue: class name -> [short name, model name, maker]) gives a model
+// name without the maker and an abbreviated one. The longest that fits the cell is shown; if even the short
+// one is too wide the type is set smaller, down to 70%, before it is cut with "…".
+let SHIPS = {};
+fetch('/ships.json').then(r => r.json()).then(j => { SHIPS = j; }).catch(() => {});
+function shipNames(veh) {
+  const rec = SHIPS[String(veh.class_name || '').toLowerCase()];
+  if (rec) return rec[1] === rec[0] ? [rec[0]] : [rec[1], rec[0]];
+  const shown = String(veh.name || '').trim();
+  // not in the table (a new ship): the game's own name, then the same without its first word (the maker)
+  const own = shown && !/_\d{6,}$/.test(shown) ? shown : (veh.class_name || 'Vehicle').replace(/_/g, ' ');
+  return own.includes(' ') ? [own, own.slice(own.indexOf(' ') + 1)] : [own];
+}
+function setShip(names) {
+  const el = $('ship'), key = names.join('|') + look.name + innerWidth + Object.keys(SHIPS).length;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key; el.style.fontSize = '';
+  for (const n of names) { el.textContent = n; if (el.scrollWidth <= el.clientWidth) return; }
+  const full = parseFloat(getComputedStyle(el).fontSize);
+  for (let size = full, i = 0; i < 4 && el.scrollWidth > el.clientWidth && size > full * .7; i++) {
+    size = Math.max(full * .7, size * el.clientWidth / el.scrollWidth * .98);
+    el.style.fontSize = size + 'px';
+  }
+}
+document.fonts.addEventListener('loadingdone', () => delete $('ship').dataset.key);
+
+function render(d) {
+  const st = $('status');
+  st.textContent = ({passphrase: 'passphrase refused', lockout: 'locked out', nopassphrase: 'no passphrase'})[d.status] || d.status; st.className = d.status;
+  const veh = d.state.vehicle && d.state.vehicle.state, actor = d.state.actor, wpn = d.state.weapons;
+  const idle = d.status !== 'live';
+  document.body.classList.toggle('idle', idle);
+  if (idle) {
+    tape.target = null; feedProfile(false); landingAlerts(null);
+    const where = 'Options > Comms, FOIP, VR & Head Tracking';
+    const idleText = {
+      passphrase: ['The game refused the telemetry passphrase',
+        'In Star Citizen, open ' + where + ' and click Regenerate next to New Game Telemetry Passphrase. This page picks it up by itself.'],
+      lockout: ['The game is refusing connections for a moment',
+        'Too many wrong passphrases were sent to it, by this page or another telemetry app. This page tries again by itself, more slowly.'],
+      nopassphrase: ['The game has no telemetry passphrase yet',
+        'In Star Citizen, open ' + where + ' and set Game Telemetry to Yes. The game then makes one, and this page picks it up by itself.'],
+      connected: ['Connected — waiting for spawn', 'The game sends data once you are in the verse.'],
+    }[d.status] || ['Waiting for Star Citizen',
+      'No telemetry on the game port. On 4.x, start the game with GRPC_CLIENT_SERVER_ENABLED=true. On 5.0, set Game Telemetry to Yes in ' + where + '.'];
+    $('idle-title').textContent = idleText[0];
+    $('idle-msg').textContent = idleText[1];
+    return;
+  }
+
+  const as = actor && actor.state || {};
+  const fl = veh && veh.flight || {}, ins = fl.instruments || {}, fst = fl.state || {}, set = fl.settings || {};
+  const sh = veh && veh.shields, mm = veh && veh.master_mode;
+  const shipKey = veh ? veh.class_name || veh.name || 'vehicle' : null;
+  if (shipKey !== mem.ship) resetMem(shipKey);
+
+  // ---- top strip
+  setShip(veh ? shipNames(veh) : ['On foot']);
+  $('sub').textContent = [tail(as.crew_role, 'ACTOR_CREW_ROLE_'), tail(as.locomotion, 'ACTOR_LOCOMOTION_STATE_')]
+    .filter(s => s && s !== 'UNSPECIFIED').join(' · ') || 'Ship';
+
+  const loc = as.location, names = (loc && loc.hierarchy || []).map(h => h.display_name || h.id).filter(Boolean);
+  cell('loc', names.length ? names[names.length - 1] : '', names.slice(-3, -1).join(' › '));
+  $('loc-k').textContent = 'Location' + (loc && loc.armistice_zone ? ' · armistice' : '') + (as.crime_stat ? ' · CrimeStat ' + as.crime_stat : '');
+
+  const q = veh && veh.quantum_travel, qs = q && tail(q.state, 'QUANTUM_TRAVEL_STATE_');
+  const dest = q && q.destination && (q.destination.display_name || q.destination.id);
+  // Trip progress: the game gives the distance left but not the whole distance, so the first figure of a
+  // trip is kept as the whole. The last quarter reads APPROACHING and the last tenth ARRIVING.
+  let trip = null;
+  if (qs === 'TRAVELING' && q.remaining_distance_m != null) {
+    if (mem.qFirst == null || q.remaining_distance_m > mem.qFirst) mem.qFirst = q.remaining_distance_m;
+    trip = mem.qFirst > 0 ? clamp(1 - q.remaining_distance_m / mem.qFirst) : null;
+  } else if (qs !== 'TRAVELING') mem.qFirst = null;
+  const qWord = qs === 'TRAVELING' && trip != null ? (trip >= .9 ? 'ARRIVING' : trip >= .75 ? 'APPROACHING' : 'TRAVELING') : qs;
+  cell('qt', !qs || qs === 'UNSPECIFIED' ? '' : qs === 'IDLE' ? 'Ready' : qWord, !q ? '' :
+    qs === 'ALIGNING' ? [dest, 'spool ' + Math.round(clamp(q.spool_ratio) * 100) + '%', 'cal ' + Math.round(clamp(q.calibration_ratio) * 100) + '%'].filter(Boolean).join(' · ') :
+    qs === 'TRAVELING' ? [dest, q.eta_seconds != null ? clock(q.eta_seconds) : '', q.remaining_distance_m != null ? dist(q.remaining_distance_m) : '', trip != null ? Math.round(trip * 100) + '%' : ''].filter(Boolean).join(' · ') : '');
+  $('qt').style.color = qs === 'TRAVELING' ? 'var(--cyan)' : qs === 'ALIGNING' || qs === 'COOLDOWN' ? 'var(--amber)' : '';
+  const qbar = $('qt-bar');
+  qbar.className = qs === 'ALIGNING' ? 'cal' : '';
+  qbar.style.width = (qs === 'ALIGNING' ? clamp(q.calibration_ratio) : qs === 'TRAVELING' && trip != null ? trip : 0) * 100 + '%';
+
+  const con = as.tracked_contract && as.tracked_contract.details;
+  const obj = con && con.current_objective && con.current_objective.text;
+  cell('con', con ? (con.title || 'Contract') : '', obj || '');
+  const left = con && con.ends_at_unix_ms ? (Number(con.ends_at_unix_ms) - Date.now()) / 1000 : null;
+  $('con-k').textContent = 'Contract' + (con && con.objectives_total ? ` · ${con.objectives_completed || 0}/${con.objectives_total}` : '') + (left != null ? ' · ' + clock(left) + ' left' : '');
+
+  // ---- weapons
+  $('preset').textContent = wpn && wpn.preset_name ? '· ' + wpn.preset_name : '';
+  const ws = wpn && wpn.weapons || [];
+  $('weapons').innerHTML = ws.length ? ws.map(w =>
+    `<li><span>${esc(weaponName(w.name))}</span><span class="${w.ready_to_fire ? 'ok' : w.is_powered ? '' : 'off'}">${w.ready_to_fire ? 'READY' : w.is_powered ? 'POWERED' : 'OFF'}</span></li>`).join('')
+    : '<li class="none"><span>No weapons on this seat</span></li>';
+  $('cm').innerHTML = (wpn && wpn.countermeasures || []).map(c =>
+    `<span>${esc(tail(c.type, 'COUNTERMEASURE_TYPE_'))}<b>${c.amount || 0}</b></span>`).join('');
+
+  // ---- speed and altitude
+  const b = ins.boost || {};
+  $('speed').textContent = num(ins.speed); fitBig('speed');
+  $('g').textContent = ins.g_meter ? num(ins.g_meter.current, 1) : '—';
+  $('gmax').textContent = ins.g_meter ? num(ins.g_meter.max, 1) : '—';
+  $('boost').textContent = veh ? Math.round(clamp(b.output) * 100) + '%' : '—';
+  $('boost').style.color = b.engaged ? 'var(--amber)' : '';
+  $('landed').textContent = veh ? (fst.is_landed ? 'LANDED' : 'FLIGHT') : '—';
+  $('landed').style.color = fst.is_landed ? 'var(--amber)' : '';
+  const onPlanet = ins.altitude != null && ins.altitude < 1e30;
+  $('alt').textContent = num(ins.altitude); fitBig('alt');
+  const rawAgl = veh ? groundHeight(ins) : null, agl = aboveGear(rawAgl, fst.is_landed, shipKey);
+  $('ralt').textContent = agl != null ? num(agl, agl < 20 ? 1 : 0) : '—';
+  const vs = ins.vertical_speed_indicator;
+  const hasVs = onPlanet || agl != null;
+  $('vsi').textContent = hasVs ? (vs > .5 ? '+' : '') + num(vs) : '—';
+  $('vsi').style.color = hasVs && vs < -50 ? 'var(--amber)' : '';
+  $('atm').textContent = veh ? num(ins.atmospheric_density, 2) : '—';
+  feedProfile(!!veh && (agl != null ? agl < PROFILE_MAX : onPlanet && ins.altitude < PROFILE_MAX), ins, /DEPLOYED$/.test(fst.gear || ''), agl, rawAgl);
+  landingAlerts(veh, ins, fst, agl);
+  tape.target = veh && onPlanet && isFinite(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null;
+
+  // ---- flight systems and power
+  chips($('flags'), veh ? [
+    avail('Coupled', set.ifcs_coupled), avail('Cruise', set.ifcs_cruise_mode), avail('Limiter', set.ifcs_speed_limiter),
+    avail('G-safe', set.ifcs_g_safe), avail('ESP', set.ifcs_esp), avail('Grav comp', set.ifcs_gravity_compensation),
+    avail('Prox', set.ifcs_proximity_assist),
+  ] : []);
+  const pw = veh && veh.power;
+  chips($('power'), pw ? [['Power plant','powerplants'],['Engines','engines'],['Weapons','weapons'],['Coolers','coolers'],
+    ['Life support','life_support'],['Gravity','gravity_generators'],['Sensors','sensors'],['Shield gen','shield_generators'],
+    ['Shield emit','shield_emitters']].map(([t, k]) => [t, pw[k] ? 'on' : '']) : []);
+
+  // ---- annunciator row: ten warning lamps, a gap, then mode, gear, VTOL, lights
+  const an = veh && veh.annunciators || {};
+  const mode = mm && tail(mm.mode, 'VEHICLE_MASTER_MODE_'), modeName = mode === 'NAVIGATION' ? 'NAV' : mode;
+  // spooled=false while a mode change is still in progress (about 7 s into NAV, under 1 s into SCM)
+  const modeLamp = mode && mode !== 'UNSPECIFIED' ? (mm.spooled ? [modeName + ' mode', 'on'] : [modeName + ' spool', 'move']) : ['Mode', ''];
+  const nav = mode === 'NAVIGATION';
+  $('ann').innerHTML = LAMPS.map(k => lampView(k, an[k], nav)).join('') + '<div></div>' +
+    [modeLamp, deploy('Gear', fst.gear), deploy('VTOL', fst.vtol), ['Lights', veh ? (veh.lights_enabled ? 'on' : 'avail') : '']]
+      .map(([t, c]) => `<div class="lamp ${c}">${t}</div>`).join('');
+
+  // ---- bottom band. Shields, hull and quantum fuel only exist on 5.0: "N/A" until then.
+  // NAV mode drops shields by design: show that as neutral "OFF (NAV)", not as an empty red bar
+  // ...and the same when the shield generators are simply switched off (seen on live 5.0: level 0 in SCM, parked)
+  const down = sh && frac(sh.level) <= 0.001;
+  const navOff = down && ((mm && mm.mode === 'VEHICLE_MASTER_MODE_NAVIGATION') || (pw && !pw.shield_generators));
+  bars($('bars-def'), [
+    ['Shields', sh ? frac(sh.level) : null, navOff ? (pw && !pw.shield_generators ? 'OFF' : 'OFF (NAV)') : null, navOff, sh && !navOff ? shieldNote(clamp(frac(sh.level))) : ''],
+    ['Hull', veh && veh.health != null ? frac(veh.health) : null, null, false, veh && veh.health != null ? hullNote(clamp(frac(veh.health))) : ''],
+  ]);
+  // single-bubble shields report one face, which just repeats the level
+  $('faces').innerHTML = (sh && sh.faces && sh.faces.length > 1 ? sh.faces : []).map((f, i) => {
+    const v = clamp(frac(f));
+    return `<div>${['Front', 'Back', 'Left', 'Right'][i] || 'F' + (i + 1)}<div class="track"><div class="fill" style="width:${v * 100}%;background:${grade(v)};color:${grade(v)}"></div></div></div>`;
+  }).join('');
+  bars($('bars-fuel'), [
+    // the game sends hydrogen as 0 while the engines or power plant are off: that is "unknown", not "empty"
+    ...(veh && !ins.hydrogen_fuel && pw && (!pw.engines || !pw.powerplants) ? [['Hydrogen', null, 'ENGINES OFF']] : (() => {
+      const left = veh ? hydrogenLeft(ins.hydrogen_fuel || 0) : null;
+      return [['Hydrogen', veh ? ins.hydrogen_fuel || 0 : null, null, false, left != null && left < 6 * 3600 ? span(left) + ' left' : '']];
+    })()),
+    (() => {
+      const jumps = veh ? jumpsLeft(ins.quantum_fuel, qs === 'TRAVELING') : null;
+      return ['Quantum fuel', veh && ins.quantum_fuel != null ? ins.quantum_fuel : null, null, false, jumps != null ? jumps + (jumps === 1 ? ' jump left' : ' jumps left') : ''];
+    })(),
+    ['Boost reserve' + (b.critical ? ' · CRITICAL' : ''), veh ? b.reserves || 0 : null, null, false, veh ? boostNote(b.reserves || 0) : ''],
+  ]);
+}
+
+function connect() {
+  const es = new EventSource('/events');
+  // the page reloads itself when its file on the PC has been changed
+  es.onmessage = e => { const d = JSON.parse(e.data); { if (d.build && connect.build && d.build !== connect.build) return location.reload(); connect.build = d.build || connect.build; } render(d); };
+  es.onerror = () => {
+    es.close();
+    render({status: 'waiting', state: {}});
+    $('idle-title').textContent = 'Dashboard server not running';
+    $('idle-msg').textContent = 'Start it again with Start-Dashboard-Wide.cmd';
+    setTimeout(connect, 2000);
+  };
+}
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#02060a">
+<title>Ship Panel</title>
+<!-- Touch button panel for a phone or tablet (made for the inner screen of a Pixel Fold, which is nearly square).
+     A press asks the dashboard server to send one game action to Star Citizen 5.0 (TriggerGameAction).
+     Buttons light up from the same live telemetry the dashboard shows. Open it with the link the server
+     prints: the part after # is the panel key, without which the server refuses every press. -->
+<style>
+  :root {
+    --p: 90 222 255; --bg: #02060a; --line: rgb(var(--p) / .22); --dim: rgb(var(--p) / .55); --off: rgb(var(--p) / .28);
+    --text: #c9f4ff; --cyan: #5fe3ff; --amber: #ffb84a; --red: #ff5a4d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; overscroll-behavior: none; }
+  body {
+    color: var(--text); background: radial-gradient(120% 90% at 50% 110%, #062233 0%, #030d15 45%, var(--bg) 100%) fixed;
+    font-family: "Bahnschrift", "Roboto Condensed", "Roboto", system-ui, sans-serif; letter-spacing: .04em;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow: hidden;
+  }
+  #app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #ship { font-size: 20px; color: var(--cyan); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 10px rgb(var(--p) / .5); }
+  #info { flex: 1; font-size: 14px; color: var(--dim); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status, #full { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); color: var(--dim); background: none; text-transform: uppercase; letter-spacing: .16em; white-space: nowrap; }
+  #status.live { color: var(--cyan); border-color: var(--cyan); }
+  #status.bad { color: var(--amber); border-color: var(--amber); }
+
+  #pages { min-height: 0; position: relative; }
+  .page { position: absolute; inset: 0; display: none; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+  .page.show { display: grid; }
+  .page.many { --cols: 6; }
+  .page.many button.b { letter-spacing: 0; font-size: clamp(12px, 2vmin, 19px); }
+  button.b {
+    font: inherit; color: var(--dim); background: rgb(var(--p) / .04); border: 1px solid var(--line); padding: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; position: relative;
+    font-size: clamp(13px, 2.3vmin, 22px); font-weight: 500; text-transform: uppercase; line-height: 1.1; text-align: center; overflow: hidden;
+  }
+  button.b::before { content: ""; position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 2px solid rgb(var(--p) / .7); border-left: 2px solid rgb(var(--p) / .7); }
+  button.b small { font-size: .62em; font-weight: 400; letter-spacing: .14em; color: var(--off); }
+  button.b.on { color: var(--cyan); border-color: rgb(var(--p) / .7); background: rgb(var(--p) / .14); text-shadow: 0 0 10px rgb(var(--p) / .6); box-shadow: inset 0 0 18px rgb(var(--p) / .25); }
+  button.b.on small { color: var(--cyan); }
+  button.b.na { color: var(--off); border-color: rgb(var(--p) / .1); }       /* needs a ship, or the ship does not have it */
+  button.b.move { color: var(--amber); border-color: var(--amber); }
+  button.b.gone { display: none; }                                             /* the game does not offer this action */
+  button.b:active, button.b.down { background: rgb(var(--p) / .3); color: #fff; }
+  button.b.ok { animation: ok .45s ease-out; }
+  button.b.fail { animation: fail .6s ease-out; }
+  @keyframes ok { from { background: rgb(var(--p) / .55); } }
+  @keyframes fail { from { background: rgb(255 90 77 / .6); border-color: var(--red); } }
+  button.b.wide { grid-column: span 2; }
+  .gap { grid-column: 1 / -1; height: 0; }
+
+  nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  nav button { font: inherit; font-size: clamp(12px, 2vmin, 17px); text-transform: uppercase; letter-spacing: .12em; padding: 14px 2px; color: var(--dim); background: none; border: 1px solid var(--line); }
+  nav button.show { color: var(--cyan); border-color: var(--cyan); background: rgb(var(--p) / .12); text-shadow: 0 0 10px rgb(var(--p) / .6); }
+
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 10px 18px; font-size: 16px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--amber); background: rgb(0 0 0 / .85); border: 1px solid var(--amber); opacity: 0; transition: opacity .25s; pointer-events: none; text-align: center; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="ship">—</div><div id="info"></div>
+    <div id="status">waiting</div><button id="full">Full screen</button>
+  </header>
+  <div id="pages"></div>
+  <nav id="tabs"></nav>
+</div>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const tail = (s, prefix) => (s || '').replace(prefix, '').replace(/_/g, ' ');
+
+// ---- the panel key: taken from the link (the part after #) and remembered on this device
+let KEY = location.hash.slice(1);
+try { if (KEY) localStorage.setItem('panel-key', KEY); else KEY = localStorage.getItem('panel-key') || ''; } catch (e) {}
+
+// ---- what a button can read from the live telemetry to light itself
+let S = {};                                    // latest state, set by render()
+const flag = name => () => { const a = S.set && S.set[name]; return !a || !a.enabled ? null : !!a.active; };   // null = ship has no such system
+const dep = name => () => { const v = tail(S.fst && S.fst[name], 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'); return !v || v === 'UNSPECIFIED' ? null : v === 'DEPLOYED' ? true : v === 'RETRACTED' ? false : 'move'; };
+const power = name => () => S.pw ? !!S.pw[name] : null;
+const mode = name => () => S.mm ? S.mm.mode === 'VEHICLE_MASTER_MODE_' + name : null;
+const oper = name => () => S.as && S.as.operator_mode ? S.as.operator_mode === 'ACTOR_OPERATOR_MODE_' + name : null;
+const door = (field, value) => () => S.veh && S.veh.doors ? S.veh.doors[field] === value : null;
+
+// [label, game action, state (true = lit, false = dark, null = not on this ship, 'move' = in transit), options]
+//   options: hold = milliseconds to hold the action; foot = works on foot (the rest need a ship); wide = double width
+const PAGES = {
+  Flight: [
+    ['Power', 'v_power_toggle', power('powerplants')],
+    ['Engines', 'v_power_toggle_thrusters', power('engines')],
+    ['Landing gear', 'v_toggle_landing_system', dep('gear')],
+    ['VTOL', 'v_vtol_toggle', dep('vtol')],
+    ['Lights', 'v_lights', () => S.veh ? !!S.veh.lights_enabled : null],
+    ['Doors', 'v_toggle_all_doors', door('open_state', 'DOOR_OPEN_STATE_OPENED')],
+    ['Door locks', 'v_toggle_all_doorlocks', door('lock_state', 'DOOR_LOCK_STATE_LOCKED')],
+    ['Port locks', 'v_toggle_all_portlocks'],
+    ['ATC landing', 'v_atc_request'],
+    ['ATC loading', 'v_atc_loading_area_request'],
+    ['Docking', 'v_toggle_docking_request'],
+    ['Quantum engage', 'v_toggle_qdrive_engagement', () => S.qt ? /ALIGNING|TRAVELING/.test(S.qt.state) : null],
+    ['NAV mode', 'v_master_mode_set_nav', mode('NAVIGATION')],
+    ['SCM mode', 'v_master_mode_set_scm', mode('SCM')],
+    ['Transform', 'v_transform_cycle', dep('transformation')],
+    ['Hail target', 'v_target_hail'],
+    ['Ping', 'v_invoke_ping', null, {hold: 900}],
+    ['Star map', 'v_starmap', null, {foot: 1}],
+  ],
+  Modes: [
+    ['Flight', 'v_set_flight_mode', oper('FLIGHT')],
+    ['Guns', 'v_set_guns_mode', oper('COMBAT')],
+    ['Quantum', 'v_set_quantum_mode', oper('QUANTUM_NAVIGATION')],
+    ['Scan', 'v_set_scan_mode', oper('SCANNING')],
+    ['Mining', 'v_set_mining_mode', oper('MINING')],
+    ['Salvage', 'v_set_salvage_mode', oper('SALVAGE')],
+    ['Refuel', 'v_set_refuel_mode', oper('REFUEL')],
+    ['Mode ◀', 'v_operator_mode_cycle_back'],
+    ['Mode ▶', 'v_operator_mode_cycle_forward'],
+    ['Master mode', 'v_master_mode_cycle', () => S.mm ? (S.mm.spooled ? true : 'move') : null],
+    ['Turret 1', 'v_enter_remote_turret_1'],
+    ['Turret 2', 'v_enter_remote_turret_2'],
+    ['Turret 3', 'v_enter_remote_turret_3'],
+    ['Night vision', 'v_light_amplification_toggle'],
+  ],
+  IFCS: [
+    ['Decouple', 'v_ifcs_vector_decoupling_toggle', () => { const c = flag('ifcs_coupled')(); return c == null ? null : !c; }],
+    ['Speed limiter', 'v_ifcs_speed_limiter_toggle', flag('ifcs_speed_limiter')],
+    ['Limit −', 'v_ifcs_speed_limiter_down', null, {hold: 350}],
+    ['Limit +', 'v_ifcs_speed_limiter_up', null, {hold: 350}],
+    ['G-safe', 'v_ifcs_toggle_gforce_safety', flag('ifcs_g_safe')],
+    ['ESP', 'v_ifcs_toggle_esp', flag('ifcs_esp')],
+    ['Gravity comp', 'v_ifcs_gravity_compensation_toggle', flag('ifcs_gravity_compensation')],
+    ['Prox assist', 'v_ifcs_proximity_assist_toggle', flag('ifcs_proximity_assist')],
+    ['Stability', 'v_ifcs_stability_toggle', flag('ifcs_stability')],
+    ['Wind comp', 'v_ifcs_wind_compensation_toggle', flag('ifcs_wind_compensation')],
+    ['IFCS core', 'v_ifcs_core_toggle', flag('ifcs_core')],
+    ['Command', 'v_ifcs_command_toggle', flag('ifcs_command_behaviour')],
+    ['Throttle mode', 'v_ifcs_throttle_swap_mode'],
+    ['Advanced HUD', 'v_flight_advanced_hud_toggle'],
+    ['Reset G max', 'v_ifcs_reset_gmeter_max'],
+  ],
+  Power: [
+    ['All power', 'v_power_toggle', power('powerplants'), {wide: 1}],
+    ['Thrusters', 'v_power_toggle_thrusters', power('engines'), {wide: 1}],
+    ['Shields', 'v_power_toggle_shields', power('shield_generators'), {wide: 1}],
+    ['Weapons', 'v_power_toggle_weapons', power('weapons'), {wide: 1}],
+  ],
+  Weapons: [
+    ['Gimbal lock', 'v_weapon_gimbals_state_toggle', () => S.wpn && S.wpn.settings ? !!S.wpn.settings.gimbals_locked : null],
+    ['Staggered fire', 'v_weapon_staggered_fire_toggle', () => S.wpn && S.wpn.settings && S.wpn.settings.staggered_fire != null ? !!S.wpn.settings.staggered_fire : null],
+    ['Lead / lag pip', 'v_weapon_pip_toggle_lead_lag'],
+    ['Pip combine', 'v_weapon_pip_combination_type_toggle'],
+    ['Precision line', 'v_weapon_pip_prec_line_toggle'],
+    ['Pip fade', 'v_weapon_pip_fade_toggle'],
+    ['UI scale', 'v_weapon_ui_scale_toggle'],
+  ],
+  Work: [
+    ['Scan', 'v_scanning_trigger_scan', null, {hold: 1500, wide: 1}],
+    ['Focus −', 'v_dec_scan_focus_level'],
+    ['Focus +', 'v_inc_scan_focus_level'],
+    ['Laser type', 'v_toggle_mining_laser_type'],
+    ['Module 1', 'v_mining_use_consumable1'],
+    ['Module 2', 'v_mining_use_consumable2'],
+    ['Module 3', 'v_mining_use_consumable3'],
+    ['Salvage gimbal', 'v_salvage_toggle_gimbal_mode'],
+    ['Reset gimbal', 'v_salvage_reset_gimbal'],
+    ['Focus all', 'v_salvage_focus_all_heads'],
+    ['Fracture', 'v_salvage_focus_fracture'],
+    ['Disintegrate', 'v_salvage_focus_disintegrate'],
+    ['Spacing −', 'v_salvage_decrease_beam_spacing'],
+    ['Spacing +', 'v_salvage_increase_beam_spacing'],
+    ['Spacing axis', 'v_salvage_toggle_beam_spacing_axis'],
+    ['Modifier', 'v_salvage_cycle_modifiers_focused'],
+    ['Tractor −', 'tractor_beam_vehicle_decrease_distance'],
+    ['Tractor +', 'tractor_beam_vehicle_increase_distance'],
+  ],
+  Pilot: [
+    ['Helmet', 'toggleEquipHelmet', null, {foot: 1}],
+    ['Flashlight', 'toggle_flashlight', null, {foot: 1}],
+    ['Wipe visor', 'visor_wipe', null, {foot: 1}],
+    ['mobiGlas', 'mobiglas', null, {foot: 1}],
+    ['Inventory', 'pc_pit_inventory', null, {foot: 1}],
+    ['Recentre head', 'headtrack_recenter_device', null, {foot: 1}],
+    ['Head tracking', 'headtrack_enabled', null, {foot: 1}],
+    ['Wave', 'emote_wave', null, {foot: 1}],
+    ['Salute', 'emote_salute', null, {foot: 1}],
+    ['Agree', 'emote_agree', null, {foot: 1}],
+    ['Disagree', 'emote_disagree', null, {foot: 1}],
+    ['Point', 'emote_point', null, {foot: 1}],
+    ['Come', 'emote_come', null, {foot: 1}],
+    ['Wait', 'emote_wait', null, {foot: 1}],
+    ['Cheer', 'emote_cheer', null, {foot: 1}],
+    ['Dance', 'emote_dance', null, {foot: 1}],
+    ['Sit', 'emote_sit', null, {foot: 1}],
+    ['Clap', 'emote_clap', null, {foot: 1}],
+    ['Laugh', 'emote_laugh', null, {foot: 1}],
+    ['Rude', 'emote_rude', null, {foot: 1}],
+  ],
+};
+
+// ---- build the pages and tabs
+const buttons = [];
+let current = 'Flight';
+try { current = localStorage.getItem('panel-page') || current; } catch (e) {}
+if (!PAGES[current]) current = 'Flight';
+for (const [name, items] of Object.entries(PAGES)) {
+  const page = document.createElement('div');
+  page.className = 'page' + (items.length > 16 ? ' many' : ''); page.dataset.page = name;
+  for (const [label, action, state, opt = {}] of items) {
+    const b = document.createElement('button');
+    b.className = 'b' + (opt.wide ? ' wide' : '');
+    b.innerHTML = `<span></span><small></small>`;
+    b.firstChild.textContent = label;
+    b.addEventListener('click', () => press(b, action, opt.hold || 0));
+    page.appendChild(b);
+    buttons.push({b, action, state, foot: !!opt.foot, hold: opt.hold || 0});
+  }
+  $('pages').appendChild(page);
+  const tab = document.createElement('button');
+  tab.textContent = name; tab.dataset.page = name;
+  tab.addEventListener('click', () => show(name));
+  $('tabs').appendChild(tab);
+}
+function show(name) {
+  current = name; try { localStorage.setItem('panel-page', name); } catch (e) {}
+  document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('show', el.dataset.page === name));
+}
+show(current);
+
+// ---- pressing a button
+function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+const WHY = {
+  MAP_INACTIVE: 'Not available right now', RATE_LIMITED: 'Too fast — try again', FILTERED: 'The game is blocking actions (menu or cutscene)',
+  UNKNOWN_ACTION: 'The game does not know this action', FAILED: 'The game could not do it', HOLD_NOT_ALLOWED: 'This action cannot be held',
+  NO_GAME: 'Star Citizen is not answering', UNAUTHENTICATED: 'The game refused the telemetry passphrase', UNSPECIFIED: 'No answer from the game',
+};
+async function press(b, action, hold) {
+  if (navigator.vibrate) navigator.vibrate(12);
+  const flash = cls => { b.classList.remove('ok', 'fail'); void b.offsetWidth; b.classList.add(cls); };
+  try {
+    const r = await fetch('/action', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Panel-Key': KEY}, body: JSON.stringify({action, hold_ms: hold})});
+    if (r.status === 403) { flash('fail'); return toast(KEY ? 'Wrong panel key — open the link from the PC again' : 'No panel key — open the link the PC shows'); }
+    const status = r.ok ? (await r.json()).status : 'HTTP ' + r.status;
+    if (status === 'OK') return flash('ok');
+    flash('fail'); toast(WHY[status] || status);
+  } catch (e) { flash('fail'); toast('Cannot reach the dashboard on the PC'); }
+}
+
+// ---- live state
+let SHIPS = {};   // class name -> [short name, model name, maker], from Erkul's catalogue
+fetch('/ships.json').then(r => r.json()).then(j => { SHIPS = j; }).catch(() => {});
+function render(d) {
+  const veh = d.state.vehicle && d.state.vehicle.state, actor = d.state.actor;
+  const fl = veh && veh.flight || {};
+  S = {veh, set: fl.settings, fst: fl.state, pw: veh && veh.power, mm: veh && veh.master_mode, qt: veh && veh.quantum_travel,
+       wpn: d.state.weapons, as: actor && actor.state};
+  const st = $('status');
+  st.textContent = d.status === 'live' ? 'live' : ({passphrase: 'passphrase refused', lockout: 'locked out', nopassphrase: 'no passphrase', connected: 'connected'})[d.status] || 'no game';
+  st.className = d.status === 'live' ? 'live' : 'bad';
+  $('ship').textContent = d.status !== 'live' ? '—' : veh ? (SHIPS[String(veh.class_name || '').toLowerCase()] || [])[1] || (veh.class_name || veh.name || 'Vehicle').replace(/_/g, ' ') : 'On foot';
+  const ins = fl.instruments || {}, loc = S.as && S.as.location && S.as.location.hierarchy || [];
+  $('info').textContent = d.status !== 'live' ? '' : veh
+    ? [Math.round(ins.speed || 0) + ' m/s', veh.shields ? 'shields ' + Math.round((veh.shields.level || 0) * 100) + '%' : '', veh.health != null ? 'hull ' + Math.round(veh.health * 100) + '%' : ''].filter(Boolean).join(' · ')
+    : (loc.length ? loc[loc.length - 1].display_name || '' : '');
+  for (const x of buttons) {
+    const v = x.state ? x.state() : undefined, small = x.b.lastChild;
+    x.b.classList.toggle('on', v === true);
+    x.b.classList.toggle('move', v === 'move');
+    x.b.classList.toggle('na', d.status !== 'live' || (!veh && !x.foot) || v === null && !!x.state && !!veh);
+    small.textContent = v === true ? 'on' : v === false ? 'off' : v === 'move' ? '…' : x.hold ? 'hold' : '';
+  }
+}
+
+// The game says which actions it accepts; buttons for anything it does not offer are hidden.
+let listed = false;
+async function loadActions() {
+  try {
+    const list = await (await fetch('/actions')).json();
+    if (!list.length) return;
+    const names = new Set(list.map(a => a.name));
+    for (const x of buttons) x.b.classList.toggle('gone', !names.has(x.action));
+    listed = true;
+  } catch (e) {}
+}
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = e => { const d = JSON.parse(e.data); { if (d.build && connect.build && d.build !== connect.build) return location.reload(); connect.build = d.build || connect.build; } render(d); if (!listed && d.status === 'live') { listed = true; loadActions(); } };
+  es.onerror = () => { es.close(); listed = false; render({status: 'waiting', state: {}}); $('status').textContent = 'no PC'; setTimeout(connect, 2000); };
+}
+connect();
+
+$('full').addEventListener('click', () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Full screen is not available here'));
+});
+document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Exit full' : 'Full screen'; });
+</script>
+</body>
+</html>
