@@ -4,3 +4,5 @@
 __pycache__/
 panel.key
 settings.local.cmd
+.watcher-opened
+.watcher.log

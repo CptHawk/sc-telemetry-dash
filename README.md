@@ -61,10 +61,10 @@ On the wide page, **M** turns spoken callouts on or off, and **S** changes the t
 
 ### Start with the game
 
-`Watch-Game.ps1` waits in the background, opens the wide dashboard when `StarCitizen.exe` starts, and closes it again when the game exits. To have it start when you sign in to Windows, run this once in PowerShell from the project folder:
+`Watch-Game.ps1` waits in the background, opens the wide dashboard when `StarCitizen.exe` starts, and closes it again when the game exits. It runs with no window of its own, and only closes a dashboard it opened itself. To have it start when you sign in to Windows, run this once in PowerShell from the project folder:
 
 ```powershell
-Register-ScheduledTask -TaskName "Ship dashboard watcher" -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PWD\Watch-Game.ps1`"") -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0)
+Register-ScheduledTask -TaskName "Ship dashboard watcher" -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Action (New-ScheduledTaskAction -Execute "conhost.exe" -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$PWD\Watch-Game.ps1`"") -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1))
 ```
 
 To remove it again:
