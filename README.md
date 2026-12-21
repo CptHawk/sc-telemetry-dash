@@ -59,6 +59,20 @@ The dashboard looks for the game in the usual install folders on every drive. If
 
 Keys on the wide page: **S** changes the look (hologram, amber CRT, green CRT, IBM 3278) and **M** turns spoken callouts on or off. Both are remembered.
 
+### Start with the game
+
+`Watch-Game.ps1` waits in the background, opens the wide dashboard when `StarCitizen.exe` starts, and closes it again when the game exits. To have it start when you sign in to Windows, run this once in PowerShell from the project folder:
+
+```powershell
+Register-ScheduledTask -TaskName "Ship dashboard watcher" -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PWD\Watch-Game.ps1`"") -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0)
+```
+
+To remove it again:
+
+```powershell
+Unregister-ScheduledTask -TaskName "Ship dashboard watcher" -Confirm:$false
+```
+
 To try it without the game:
 
 ```powershell
@@ -154,8 +168,13 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `ships.json` | Ship display names and short names |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
 | `extract_schema.py` | Rebuilds the definitions from your own game install after a game update |
+| `Watch-Game.ps1` | Opens and closes the wide dashboard with the game |
 | `fake_game.py` | A stand-in feed for testing without the game |
 | `scan.py`, `watch.py` | Tools for looking at the raw stream |
+
+## Licence
+
+The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry message definitions keep their owners' terms, listed below.
 
 ## Credits
 
