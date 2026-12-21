@@ -16,6 +16,7 @@
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
+  html { background: #000; }
   body {
     color: var(--text); overflow: hidden;
     background: radial-gradient(120% 90% at 50% 110%, #062233 0%, #030d15 45%, var(--bg) 100%);
@@ -132,7 +133,7 @@
     --dim: rgb(var(--p) / .62); --off: rgb(var(--p) / .2); --text: rgb(var(--p));
     --cyan: rgb(var(--p)); --amber: rgb(var(--p)); --red: rgb(var(--p)); --green: rgb(var(--p));
     --glow: 0 0 calc(var(--bloom) * 2cqh) rgb(var(--p) / .75); --glow-soft: 0 0 calc(var(--bloom) * 1.4cqh) rgb(var(--p) / .55);
-    background: radial-gradient(90% 90% at 50% 50%, rgb(var(--p) / calc(var(--ambient) * .09)) 0%, var(--tube, #000) 100%);
+    background: radial-gradient(90% 90% at 50% 50%, rgb(var(--p) / calc(var(--ambient) * .09)) 0%, var(--tube, #000) 100%) #000;   /* solid black under the see-through centre of the glow */
     font-family: var(--font), "Consolas", monospace; font-weight: 400; letter-spacing: 0;
     text-shadow: var(--glow-soft);
   }
