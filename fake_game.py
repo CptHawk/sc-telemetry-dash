@@ -90,6 +90,9 @@ def frames(Resp):
         for typ, amt in ((1, 18), (2, 6)):
             cm = w.countermeasures.add()
             cm.type, cm.amount = typ, amt
+        on_foot = FOOT is not None and (FOOT == 0 or int(t / FOOT) % 2 == 1)
+        if on_foot:   # like the game: no vehicle or weapons frame away from a seat
+            m.ClearField("vehicle"); m.ClearField("weapons")
         a = m.actor
         v = a.vitals
         v.health.current, v.health.max = 80 + 20 * math.sin(t / 15), 100
@@ -98,8 +101,10 @@ def frames(Resp):
         v.oxygen.current, v.oxygen.max = 1, 1
         v.body_temperature.current, v.body_temperature.max = 36.6, 43
         v.heart_rate, v.gravity, v.pressure = 72 + 20 * abs(math.sin(t / 2)), 1.0, 0.98
-        a.state.locomotion, a.state.crew_role = 3, 1
-        a.state.seat_name, a.state.uec_balance = "Seat_Pilot", 1_234_567
+        a.state.locomotion, a.state.crew_role = (1, 0) if on_foot else (3, 1)
+        # the balance moves every 9 s: a sale, a purchase, a small fee
+        a.state.seat_name, a.state.uec_balance = "" if on_foot else "Seat_Pilot", 1_234_567 + sum((48_200, -15_390, -350)[k % 3] for k in range(int(t / 9)))
+        a.state.player_name = "TestPilot"
         a.environment.external_temperature, a.environment.breathable_atmosphere = -42.5, False
         if FIVE and "location" in a.state.DESCRIPTOR.fields_by_name:
             for ident, shown in (("Stanton", "Stanton"), ("Stanton2", "Crusader"), ("Stanton2_Orison", "Orison")):
@@ -108,11 +113,11 @@ def frames(Resp):
             a.state.location.armistice_zone, a.state.crime_stat = int(t / 15) % 2 == 0, 0
             tc = a.state.tracked_contract
             tc.revision = 7
-            if n % 400 == 1:  # like the game: details only once per revision, here repeated now and then
+            if n % 100 == 1:  # like the game: details only once per revision, here repeated now and then
                 tc.details.title, tc.details.giver_name = "Covalex Rush Delivery", "Covalex"
-                tc.details.current_objective.text = "Deliver 3/5 boxes to Area18"
+                tc.details.current_objective.text = "Deliver 3/5 boxes to Area18" if not on_foot else "Collect the remaining two boxes from the Covalex depot at Orison and deliver them to the Area18 freight office"
                 tc.details.objectives_completed, tc.details.objectives_total = 3, 5
-                tc.details.ends_at_unix_ms = int((t0 + 1800) * 1000)
+                tc.details.ends_at_unix_ms = int((t0 + (CONTRACT or 1800)) * 1000)
         if n % 170 == 1:
             m.events.events.add().type = 3
         yield m
@@ -130,9 +135,12 @@ def main():
     ap.add_argument("--unset", action="store_true", help="imitate 5.0 before it has made a passphrase")
     ap.add_argument("--lockout", type=int, default=0, metavar="N",
                     help="after N wrong passphrases within a second, refuse every call for a second, like 5.0")
+    ap.add_argument("--foot", type=int, metavar="N", help="alternate N seconds seated and N seconds on foot (0: always on foot)")
+    ap.add_argument("--contract", type=int, metavar="S", help="seconds the tracked contract has left at the start (default 1800)")
     args = ap.parse_args()
-    global FIVE, DESCENT, QUIRK, NOGEAR
+    global FIVE, DESCENT, QUIRK, NOGEAR, FOOT, CONTRACT
     FIVE, DESCENT, QUIRK, NOGEAR = not args.live, args.descent, args.radar_quirk, args.no_gear
+    FOOT, CONTRACT = args.foot, args.contract
     Req, Resp = load_messages()
 
     wrong, locked = [], [0.0]

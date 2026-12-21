@@ -6,3 +6,4 @@ panel.key
 settings.local.cmd
 .watcher-opened
 .watcher.log
+.cache/

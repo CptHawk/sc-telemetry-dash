@@ -183,6 +183,45 @@
   body[data-style^="crt"] .fill { box-shadow: 0 0 calc(var(--bloom) * 2cqh) currentColor; }
   body[data-style^="crt"] #idle { background: rgb(0 0 0 / .92); }
   body[data-style^="crt"] #idle b { font-weight: 400; letter-spacing: .04em; }
+  /* on-foot page: takes the place of the three ship bands when the player is not in a vehicle seat */
+  #foot { display: none; grid-row: 2 / 5; grid-template-columns: .85fr 1.45fr 1.1fr 1.6fr; gap: .5cqw; min-height: 0; }
+  body.foot #foot { display: grid; }
+  body.foot #mid, body.foot #ann, body.foot #bottom { display: none; }
+  #foot section { display: flex; flex-direction: column; }
+  #foot .bar { margin-bottom: 1.6cqh; }
+  #foot .row { margin-top: 1.2cqh; }
+  #foot .stat .v { font-size: 4.2cqh; }
+  #env { margin-top: auto; font-size: 2cqh; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; line-height: 1.7; display: grid; grid-template-columns: 1fr auto; }
+  #env b { text-align: right; }
+  #env b { color: var(--text); font-weight: 400; } #env b.bad { color: var(--amber); }
+  #c-title { font-size: 5cqh; line-height: 1.1; color: var(--text); text-shadow: var(--glow-soft); }
+  #c-giver { font-size: 2cqh; color: var(--dim); text-transform: uppercase; letter-spacing: .16em; margin-top: .6cqh; }
+  #c-obj { font-size: 3.6cqh; line-height: 1.25; margin-top: 2.4cqh; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+  #c-foot { margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 1.5cqw; align-items: end; }
+  #c-time { font-size: 11cqh; line-height: .9; font-weight: 200; text-shadow: var(--glow); }
+  #c-time small { display: block; font-size: 1.7cqh; color: var(--dim); letter-spacing: .2em; text-transform: uppercase; font-weight: 400; margin-top: .8cqh; text-shadow: none; }
+  #c-steps { display: flex; gap: .4cqw; margin-bottom: .8cqh; } #c-steps i { flex: 1; height: 1.4cqh; border: 1px solid var(--line); }
+  #c-steps i.done { background: var(--cyan); box-shadow: var(--glow-soft); }
+  #c-count { font-size: 2cqh; color: var(--dim); letter-spacing: .14em; text-transform: uppercase; }
+  .empty { color: var(--off); font-size: 2.4cqh; text-transform: uppercase; letter-spacing: .14em; margin: auto; text-align: center; line-height: 1.6; }
+  #w-bal { font-size: 8cqh; line-height: 1; font-weight: 200; text-shadow: var(--glow); white-space: nowrap; }
+  #w-bal small { font-size: 2.2cqh; color: var(--dim); margin-left: .5cqw; letter-spacing: .1em; text-shadow: none; }
+  .gain { color: var(--green); } .loss { color: var(--red); }
+  table.list { width: 100%; border-collapse: collapse; font-size: 2.25cqh; margin-top: 1.4cqh; }
+  table.list td { padding: .75cqh .3cqw; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+  table.list td.n { text-align: right; width: 22%; max-width: none; } table.list td.t { width: 17%; color: var(--dim); max-width: none; }
+  table.list small { color: var(--dim); font-size: 1.7cqh; margin-left: .4cqw; }
+  .route { padding: 1.15cqh .3cqw; border-top: 1px solid var(--line); }
+  .route div { display: flex; justify-content: space-between; gap: 1cqw; white-space: nowrap; }
+  .route span { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .route span:last-child { flex: none; }
+  .route .r1 { font-size: 3.1cqh; } .route .r1 small { font-size: 1.7cqh; color: var(--dim); margin-left: .4cqw; }
+  .route .r2 { font-size: 2cqh; color: var(--dim); margin-top: .3cqh; }
+  .route.illegal .r1 span:first-child { color: var(--amber); }
+  .fine { margin-top: auto; padding-top: 1cqh; font-size: 1.5cqh; color: var(--off); letter-spacing: .1em; text-transform: uppercase; }
+  body[data-style^="crt"] #c-time, body[data-style^="crt"] #w-bal { font-weight: 400; }
+  body[data-style^="crt"] .gain, body[data-style^="crt"] .loss { color: rgb(var(--p)); }
+  body[data-style="crt-green"] #c-time { font-size: 9cqh; } body[data-style="crt-green"] #w-bal { font-size: 6cqh; }
+  body[data-style="crt-green"] table.list { font-size: 1.9cqh; } body[data-style="crt-green"] .route .r1 { font-size: 2.5cqh; } body[data-style="crt-green"] .route .r2, body[data-style="crt-green"] #env { font-size: 1.6cqh; } body[data-style="crt-green"] #c-title { font-size: 4cqh; } body[data-style="crt-green"] #c-obj { font-size: 3cqh; }
   #toast { position: fixed; left: 50%; top: 9cqh; transform: translateX(-50%); z-index: 7; padding: 1cqh 1.4cqw; font-size: 2.2cqh; text-transform: uppercase; letter-spacing: .14em;
     color: var(--cyan); background: rgb(0 0 0 / .8); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.show { opacity: 1; }
@@ -209,7 +248,7 @@
       <div class="bigline"><span class="big" id="speed">0</span><span class="unit">m/s</span></div>
       <div class="row">
         <div class="stat"><div class="v" id="g">—</div><div class="k">G load</div></div>
-        <div class="stat"><div class="v" id="gmax">—</div><div class="k">G max</div></div>
+        <div class="stat"><div class="v" id="gmax">—</div><div class="k">G peak</div></div>
         <div class="stat"><div class="v" id="boost">—</div><div class="k">Boost out</div></div>
         <div class="stat"><div class="v" id="landed">—</div><div class="k">State</div></div>
       </div>
@@ -231,6 +270,40 @@
   </div>
 
   <div id="ann"></div>
+
+  <div id="foot">
+    <section>
+      <h2>Vitals</h2>
+      <div id="bars-vital"></div>
+      <div class="row" style="grid-template-columns: repeat(2, 1fr)">
+        <div class="stat"><div class="v" id="v-temp">—</div><div class="k">Body °C</div></div>
+        <div class="stat"><div class="v" id="v-heart">—</div><div class="k">Heart bpm</div></div>
+      </div>
+      <div id="env"></div>
+    </section>
+    <section>
+      <h2>Contract <span id="c-head"></span></h2>
+      <div id="c-title"></div><div id="c-giver"></div><div id="c-obj"></div>
+      <div id="c-foot"><div><div id="c-steps"></div><div id="c-count"></div></div><div id="c-time"></div></div>
+      <div class="empty" id="c-none">No contract tracked</div>
+    </section>
+    <section>
+      <h2>Wallet <span id="w-head"></span></h2>
+      <div id="w-bal">—</div>
+      <div class="row" style="grid-template-columns: repeat(2, 1fr)">
+        <div class="stat"><div class="v" id="w-net">—</div><div class="k">This session</div></div>
+        <div class="stat"><div class="v" id="w-rate">—</div><div class="k">Per hour</div></div>
+      </div>
+      <table class="list" id="w-list"></table>
+      <div class="empty" id="w-none">No transactions yet<br>this session</div>
+    </section>
+    <section>
+      <h2>Trade <span id="t-head"></span></h2>
+      <div id="t-list"></div>
+      <div class="empty" id="t-none"></div>
+      <div class="fine" id="t-fine"></div>
+    </section>
+  </div>
 
   <div id="bottom">
     <section>
@@ -560,11 +633,129 @@ function landingAlerts(veh, ins, fst, agl) {
   if (a && t - gp.saidT >= a[1]) { gp.saidT = t; say(a[2], true); }
 }
 
+// ---- spoken announcements. Unlike the landing callouts these wait their turn instead of cutting each other off,
+// and each is also shown as a line at the top. The thresholds follow what other telemetry projects announce.
+function announce(text) {
+  note(text);
+  if (!snd.on || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.15; u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+let co = {};   // previous values, to announce a change once; emptied whenever the feed stops
+// the mark in `marks` that the value has just fallen through, or null
+function fell(k, v, marks) {
+  const p = co[k]; co[k] = v;
+  if (p == null || v == null) return null;
+  for (const m of marks) if (p > m && v <= m) return m;
+  return null;
+}
+// true when a yes/no value differs from last time (never on the first reading)
+function flipped(k, v) { const p = co[k]; co[k] = v; return p !== undefined && p !== v; }
+const WORDS = {30: 'thirty', 15: 'fifteen', 10: 'ten', 5: 'five', 1: 'one'};
+function callouts(c) {
+  const {veh, as, ins, fst, pw, sh, shieldsOff, q, qs, wpn, con, left} = c;
+  // shields at 30%, 15% and gone (not when they are off by choice)
+  if (veh && sh && !shieldsOff) {
+    const m = fell('sh', frac(sh.level) * 100, [30, 15, .5]);
+    if (m != null) announce(m === .5 ? 'Shields down' : 'Shields ' + WORDS[m] + ' percent');
+  } else co.sh = null;
+  // decoys and noise: a quarter of what the ship started with, and none. Only the pilot's seat reports them.
+  if (veh && /PILOT$/.test(as.crew_role || '')) for (const cm of (wpn && wpn.countermeasures || [])) {
+    const name = /DECOY$/.test(cm.type) ? 'Decoys' : 'Noise', k = 'cm' + cm.type, n = cm.amount || 0;
+    co[k + 'max'] = Math.max(co[k + 'max'] || 0, n);
+    const m = fell(k, n, [.5, co[k + 'max'] >= 4 ? Math.floor(co[k + 'max'] / 4) : -1]);
+    if (m != null) announce(name + (m === .5 ? ' depleted' : ' low'));
+  }
+  // gear left down at speed
+  const over = !!veh && /DEPLOYED$/.test(fst.gear || '') && !fst.is_landed && (ins.speed || 0) > (co.gearOver ? 100 : 120);
+  if (over && co.gearOver === false) announce('Gear down');
+  co.gearOver = over;
+  // quantum travel: 30 and 10 seconds to arrival
+  if (qs === 'TRAVELING' && q.eta_seconds != null) {
+    const m = fell('eta', q.eta_seconds, [30, 10]);
+    if (m != null) announce((m === 30 ? 'Thirty' : 'Ten') + ' seconds to arrival');
+  } else co.eta = null;
+  // tracked contract: 10, 5 and 1 minute left
+  if (con && left != null) {
+    if (co.conId !== con.contract_id) { co.conId = con.contract_id; co.conLeft = null; }
+    const m = fell('conLeft', left, [600, 300, 60]);
+    if (m != null) announce('Contract, ' + WORDS[m / 60] + (m === 60 ? ' minute' : ' minutes') + ' left');
+  } else co.conLeft = null;
+  // atmosphere, with a gap between "in" and "out" so a thin edge does not chatter
+  if (veh && ins.atmospheric_density != null) {
+    const d = ins.atmospheric_density, inAtmo = co.atmo ? d > .005 : d > .02;
+    if (flipped('atmo', inAtmo)) announce(inAtmo ? 'Entering atmosphere' : 'Leaving atmosphere');
+  }
+  // armistice zone
+  const loc = as.location;
+  if (loc && flipped('arm', !!loc.armistice_zone)) announce(loc.armistice_zone ? 'Armistice zone' : 'Leaving armistice');
+  // left the seat with the engines on
+  if (co.wasVeh && !veh && co.wasEngines && /ON_FOOT$/.test(as.locomotion || '')) announce('Engines still running');
+  co.wasVeh = !!veh; if (veh) co.wasEngines = !!(pw && pw.engines);
+}
+
+// ---- on-foot page: vitals, the tracked contract in full, the wallet and its changes, trade suggestions.
+const ago = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h';
+const money = v => Math.round(v).toLocaleString('en-US');
+const gauge = g => g && g.max > 0 ? clamp(g.current / g.max) : null;
+const trade = {key: null, t: 0, data: null};
+function loadTrade(names) {
+  const key = names.join('>'), t = secs();
+  if (key === trade.key && t - trade.t < 120) return;
+  if (key !== trade.key) trade.data = null;
+  trade.key = key; trade.t = t;
+  fetch('/trade').then(r => r.json()).then(j => { if (trade.key === key) { trade.data = j; if (j.status === 'loading') trade.t = t - 110; } }).catch(() => {});
+}
+function renderFoot(d, actor, as, names, con, left) {
+  const v = actor && actor.vitals || {}, env = actor && actor.environment || {};
+  // The game does not say which way hunger and thirst run; full bars are taken as "fine", as on the game's own display.
+  bars($('bars-vital'), [['Health', gauge(v.health)], ['Oxygen', gauge(v.oxygen)], ['Hunger', gauge(v.hunger)], ['Thirst', gauge(v.thirst)]]);
+  $('v-temp').textContent = v.body_temperature ? num(v.body_temperature.current, 1) : '—';
+  $('v-heart').textContent = v.heart_rate ? num(v.heart_rate) : '—';
+  $('env').innerHTML = actor ? [['Outside', num(env.external_temperature) + ' °C'], ['Gravity', num(v.gravity, 2) + ' g'], ['Pressure', num(v.pressure, 2)],
+    ['Radiation', num(env.ambient_radiation_rate, 1), env.ambient_radiation_rate > 0], ['Air', env.breathable_atmosphere ? 'breathable' : 'not breathable', !env.breathable_atmosphere]]
+    .map(([k, val, bad]) => `<span>${k}</span><b class="${bad ? 'bad' : ''}">${val}</b>`).join('') : '';
+
+  const obj = con && con.current_objective && con.current_objective.text, total = con && con.objectives_total || 0, done = con && con.objectives_completed || 0;
+  for (const id of ['c-title', 'c-giver', 'c-obj', 'c-foot']) $(id).style.display = con ? '' : 'none';
+  $('c-none').style.display = con ? 'none' : '';
+  if (con) {
+    $('c-title').textContent = con.title || 'Contract';
+    $('c-giver').textContent = con.giver_name || '';
+    $('c-obj').textContent = obj || '';
+    $('c-steps').innerHTML = total && total <= 24 ? Array.from({length: total}, (_, i) => `<i class="${i < done ? 'done' : ''}"></i>`).join('') : '';
+    $('c-count').textContent = total ? `${done} of ${total} objectives done` : '';
+    $('c-time').innerHTML = left != null ? esc(clock(left)) + '<small>time left</small>' : '';
+    $('c-time').style.color = left == null ? '' : left < 60 ? 'var(--red)' : left < 600 ? 'var(--amber)' : '';
+  }
+
+  const w = d.wallet;
+  $('w-bal').innerHTML = w ? money(w.balance) + '<small>aUEC</small>' : '—';
+  const net = w ? w.balance - w.start : 0, hours = w ? (d.now - w.since) / 3600 : 0;
+  $('w-net').textContent = w ? (net > 0 ? '+' : '') + money(net) : '—'; $('w-net').className = 'v ' + (net > 0 ? 'gain' : net < 0 ? 'loss' : '');
+  $('w-rate').textContent = w && hours > 5 / 60 ? (net > 0 ? '+' : '') + money(net / hours) : '—'; $('w-rate').className = $('w-net').className;
+  $('w-head').textContent = w ? '· session ' + ago(d.now - w.since) : '';
+  const rows = w ? w.entries.slice(-7).reverse() : [];
+  $('w-list').innerHTML = rows.map(e => `<tr><td class="t">${ago(d.now - e.t)} ago</td><td>${esc(e.where || '')}</td><td class="n ${e.delta > 0 ? 'gain' : 'loss'}">${e.delta > 0 ? '+' : '−'}${money(Math.abs(e.delta))}</td></tr>`).join('');
+  $('w-none').style.display = rows.length ? 'none' : '';
+
+  loadTrade(names);
+  const t = trade.data, routes = t && t.routes || [];
+  $('t-head').textContent = !t || !t.scope ? '' : '· ' + (t.level === 'here' ? 'from ' + t.scope : 'nearest, ' + (t.level === 'system' ? 'in ' : 'on ') + t.scope);
+  $('t-list').innerHTML = routes.map(r => `<div class="route ${r.illegal ? 'illegal' : ''}">` +
+    `<div class="r1"><span>${esc(r.commodity)}${r.illegal ? '<small>illegal</small>' : ''}</span><span class="gain">+${money(r.profit)}<small>per SCU</small></span></div>` +
+    `<div class="r2"><span>${esc(r.from)} → ${esc(r.to)}${r.to_where ? ' · ' + esc(r.to_where) : ''}</span><span>buy ${money(r.buy)} · ${money(r.stock)} SCU · +${r.margin}%</span></div></div>`).join('');
+  $('t-none').style.display = routes.length ? 'none' : '';
+  $('t-none').innerHTML = !t ? 'Looking up prices…' : t.status === 'loading' ? 'Downloading price list…' : t.status === 'unavailable' ? 'Price list not available' : 'No trade terminal found<br>for this location';
+  $('t-fine').textContent = t && t.updated ? 'Player-reported prices from UEX · list fetched ' + ago(d.now - t.updated) + ' ago' : '';
+}
+
 // ---- per-ship memory for the estimates below; cleared when the ship changes
 const mem = {};
 function resetMem(ship) {
   Object.assign(mem, {ship, h2: [], h2T: 0, qStart: null, qUse: null, qFirst: null, wasTravel: false,
-    boost: null, boostRate: 0, boostT: 0, sh: [], hull: null, hit: null, lamps: {}});
+    boost: null, boostRate: 0, boostT: 0, sh: [], hull: null, hit: null, lamps: {},
+    lvPrev: null, hpPrev: null, dmgT: -99, h2Good: null, h2GoodT: 0});
 }
 resetMem(null);
 
@@ -628,11 +819,11 @@ function hullNote(health) {
 // what the lit lamp means, as worked out in game by the authors of other telemetry projects:
 //   RADR lit = you are radar-locked; MISL steady = missile lock, flashing = launch; WPN steady amber = weapons
 //   powered, not a fault; in NAV mode the shields are down and THR is lit by design.
-function lampView(k, raw, nav) {
-  const t = secs(), fast = k === 'hit' || k === 'misl', L = mem.lamps[k] || (mem.lamps[k] = {shown: raw, cand: raw, since: t});
+function lampView(k, raw, nav, travelling) {
+  const t = secs(), fast = k === 'hit' || k === 'misl' || k === 'prox', L = mem.lamps[k] || (mem.lamps[k] = {shown: raw, cand: raw, since: t});
   if (raw !== L.cand) { L.cand = raw; L.since = t; }
   const calm = !raw || /NOMINAL$|OFF$|UNSPECIFIED$/.test(raw);
-  if (t - L.since >= (calm ? (fast ? 2 : 1) : (fast ? 0 : .5))) L.shown = raw;
+  if (t - L.since >= (calm ? (fast ? 2 : 1) : (k === 'prox' ? .15 : fast ? 0 : .5))) L.shown = raw;
   const s = L.shown || '', lit = /MINOR|MAJOR/.test(s);
   let cls = lampClass(s), cap = s.endsWith('OFF') ? 'off' : '';
   if (k === 'radr' && lit) cap = 'locked';
@@ -642,6 +833,11 @@ function lampView(k, raw, nav) {
   if (k === 'shld' && s.endsWith('MINOR_ON') && !nav) { cls = 'nominal'; cap = 'up'; }
   if (nav && k === 'shld' && (s.endsWith('OFF') || s.includes('MINOR'))) { cls = 'avail'; cap = 'nav'; }
   if (nav && k === 'thr' && s.includes('MINOR')) { cls = 'nominal'; cap = 'nav'; }
+  // reported by the SC-FFB project from recorded flights: THR is held red all through a quantum jump, and HIT
+  // lights on more than half its frames with no loss of shield or hull. So THR reads as normal while
+  // travelling, and HIT is only red when shield or hull actually dropped in the last three seconds.
+  if (travelling && k === 'thr' && lit) { cls = 'nominal'; cap = 'quantum'; }
+  if (k === 'hit' && lit) { if (t - mem.dmgT < 3) cap = 'damage'; else cls = 'minor'; }
   return `<div class="lamp ${cls}"><span>${k}${cap ? `<small>${cap}</small>` : ''}</span></div>`;
 }
 
@@ -679,7 +875,7 @@ function render(d) {
   const idle = d.status !== 'live';
   document.body.classList.toggle('idle', idle);
   if (idle) {
-    tape.target = null; feedProfile(false); landingAlerts(null);
+    tape.target = null; feedProfile(false); landingAlerts(null); co = {};
     const where = 'Options > Comms, FOIP, VR & Head Tracking';
     const idleText = {
       passphrase: ['The game refused the telemetry passphrase',
@@ -735,6 +931,10 @@ function render(d) {
   const left = con && con.ends_at_unix_ms ? (Number(con.ends_at_unix_ms) - Date.now()) / 1000 : null;
   $('con-k').textContent = 'Contract' + (con && con.objectives_total ? ` · ${con.objectives_completed || 0}/${con.objectives_total}` : '') + (left != null ? ' · ' + clock(left) + ' left' : '');
 
+  // ---- on foot (no vehicle frame): the three ship bands give way to the on-foot page
+  document.body.classList.toggle('foot', !veh);
+  if (!veh) renderFoot(d, actor, as, names, con, left);
+
   // ---- weapons
   $('preset').textContent = wpn && wpn.preset_name ? '· ' + wpn.preset_name : '';
   const ws = wpn && wpn.weapons || [];
@@ -783,9 +983,14 @@ function render(d) {
   // spooled=false while a mode change is still in progress (about 7 s into NAV, under 1 s into SCM)
   const modeLamp = mode && mode !== 'UNSPECIFIED' ? (mm.spooled ? [modeName + ' mode', 'on'] : [modeName + ' spool', 'move']) : ['Mode', ''];
   const nav = mode === 'NAVIGATION';
-  $('ann').innerHTML = LAMPS.map(k => lampView(k, an[k], nav)).join('') + '<div></div>' +
+  $('ann').innerHTML = LAMPS.map(k => lampView(k, an[k], nav, qs === 'TRAVELING')).join('') + '<div></div>' +
     [modeLamp, deploy('Gear', fst.gear), deploy('VTOL', fst.vtol), ['Lights', veh ? (veh.lights_enabled ? 'on' : 'avail') : '']]
       .map(([t, c]) => `<div class="lamp ${c}">${t}</div>`).join('');
+
+  // when shield or hull last dropped, for the HIT lamp
+  { const lv = sh ? frac(sh.level) : null, hp = veh && veh.health != null ? frac(veh.health) : null, t = secs();
+    if ((lv != null && mem.lvPrev != null && mem.lvPrev - lv > .002) || (hp != null && mem.hpPrev != null && mem.hpPrev - hp > .002)) mem.dmgT = t;
+    mem.lvPrev = lv; mem.hpPrev = hp; }
 
   // ---- bottom band. Shields, hull and quantum fuel only exist on 5.0: "N/A" until then.
   // NAV mode drops shields by design: show that as neutral "OFF (NAV)", not as an empty red bar
@@ -801,11 +1006,14 @@ function render(d) {
     const v = clamp(frac(f));
     return `<div>${['Front', 'Back', 'Left', 'Right'][i] || 'F' + (i + 1)}<div class="track"><div class="fill" style="width:${v * 100}%;background:${grade(v)};color:${grade(v)}"></div></div></div>`;
   }).join('');
+  // other projects report the hydrogen reading dropping to 0 for a single frame: the last good one is kept for 1.5 s
+  let h2 = ins.hydrogen_fuel || 0;
+  if (h2 > 0) { mem.h2Good = h2; mem.h2GoodT = secs(); } else if (mem.h2Good && secs() - mem.h2GoodT < 1.5) h2 = mem.h2Good;
   bars($('bars-fuel'), [
     // the game sends hydrogen as 0 while the engines or power plant are off: that is "unknown", not "empty"
-    ...(veh && !ins.hydrogen_fuel && pw && (!pw.engines || !pw.powerplants) ? [['Hydrogen', null, 'ENGINES OFF']] : (() => {
-      const left = veh ? hydrogenLeft(ins.hydrogen_fuel || 0) : null;
-      return [['Hydrogen', veh ? ins.hydrogen_fuel || 0 : null, null, false, left != null && left < 6 * 3600 ? span(left) + ' left' : '']];
+    ...(veh && !h2 && pw && (!pw.engines || !pw.powerplants) ? [['Hydrogen', null, 'ENGINES OFF']] : (() => {
+      const left = veh ? hydrogenLeft(h2) : null;
+      return [['Hydrogen', veh ? h2 : null, null, false, left != null && left < 6 * 3600 ? span(left) + ' left' : '']];
     })()),
     (() => {
       const jumps = veh ? jumpsLeft(ins.quantum_fuel, qs === 'TRAVELING') : null;
@@ -813,6 +1021,7 @@ function render(d) {
     })(),
     ['Boost reserve' + (b.critical ? ' · CRITICAL' : ''), veh ? b.reserves || 0 : null, null, false, veh ? boostNote(b.reserves || 0) : ''],
   ]);
+  callouts({veh, as, ins, fst, pw, sh, shieldsOff: navOff, q, qs, wpn, con, left});
 }
 
 function connect() {

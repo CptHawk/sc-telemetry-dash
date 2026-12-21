@@ -17,6 +17,7 @@ import grpc
 from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
 
 import passphrase
+import trade
 import re
 import secrets
 import socket
@@ -74,12 +75,63 @@ def panel_key():
     return f.read_text(encoding="ascii").strip()
 
 
+class Wallet:
+    """Changes in the player's aUEC balance: the game sends the balance, so each change is one entry.
+
+    Kept for the play session (and across a restart of this program within two hours, in .cache).
+    """
+    def __init__(self, path):
+        self.path = path
+        self.player = self.start = self.balance = self.since = None
+        self.entries = []
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if time.time() - old["seen"] < 2 * 3600:
+                self.player, self.start, self.balance, self.since, self.entries = (
+                    old["player"], old["start"], old["balance"], old["since"], old["entries"])
+        except (OSError, ValueError, KeyError):
+            pass
+
+    def see(self, state, now):
+        try:
+            bal = int(state.get("uec_balance"))
+        except (TypeError, ValueError):
+            return
+        player = state.get("player_name") or ""
+        if self.balance is None or player != self.player or (self.balance == 0 and not self.entries):
+            # first reading, another character, or the 0 sent before the real figure arrives
+            if player != self.player or self.balance is None:
+                self.entries, self.since = [], now
+            self.player, self.start, self.balance = player, bal, bal
+            return
+        if bal == self.balance:
+            return
+        loc = (state.get("location") or {}).get("hierarchy") or []
+        where = (loc[-1].get("display_name") or loc[-1].get("id") or "") if loc else ""
+        self.entries.append({"t": now, "delta": bal - self.balance, "balance": bal, "where": where})
+        del self.entries[:-40]
+        self.balance = bal
+        try:
+            self.path.parent.mkdir(exist_ok=True)
+            self.path.write_text(json.dumps({"seen": now, "player": self.player, "start": self.start, "balance": bal,
+                                             "since": self.since, "entries": self.entries}), encoding="utf-8")
+        except OSError:
+            pass
+
+    def view(self):
+        if self.balance is None:
+            return None
+        return {"balance": self.balance, "start": self.start, "since": self.since, "entries": self.entries[-12:]}
+
+
 class Telemetry:
     def __init__(self, address, sc_root=passphrase.DEFAULT_ROOT):
         self.address = address
         self.sc_root = sc_root
         self.accepted = None   # the passphrase that last worked (5.0); None on 4.x
         self.contract = None   # (revision, details) of the tracked contract, see keep_contract
+        self.wallet = Wallet(HERE / ".cache" / "wallet.json")
+        self.trade = trade.Trade(HERE / ".cache")
         self.channel = None    # kept open for button presses, see rpc
         self.lock = threading.Lock()
         self.state = {}        # latest sub-frame per kind (vehicle, weapons, actor, ...)
@@ -166,6 +218,7 @@ class Telemetry:
                 else:
                     if name == "actor":
                         self.keep_contract(d[name])
+                        self.wallet.see(d[name].get("state", {}), now)
                     self.state[name] = d[name]
                     self.stamp[name] = now
 
@@ -217,7 +270,13 @@ class Telemetry:
             # "build" changes when a page file is edited, and open pages then reload themselves
             build = int(max(f.stat().st_mtime for f in HERE.glob("*.html")))
             return {"status": status, "frames": self.frames, "now": now, "build": build,
-                    "state": state, "events": list(self.events)}
+                    "state": state, "events": list(self.events), "wallet": self.wallet.view()}
+
+    def place(self):
+        """Where the player is, widest first, as the game names it."""
+        with self.lock:
+            loc = self.state.get("actor", {}).get("state", {}).get("location") or {}
+            return [h.get("display_name") or h.get("id") for h in loc.get("hierarchy", []) if h.get("display_name") or h.get("id")]
 
 
 def make_handler(tel):
@@ -250,6 +309,13 @@ def make_handler(tel):
                 body = (HERE / "ships.json").read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/trade":  # trade suggestions for where the player is, from UEX's public prices
+                body = json.dumps(tel.trade.suggest(tel.place())).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)

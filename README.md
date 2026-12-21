@@ -29,6 +29,23 @@ The wide dashboard shows:
 - An annunciator row for power, weapons, thrusters, shields, coolers, quantum drive, radar lock, proximity, hits and missiles.
 - A side-on landing profile below 10 km, with spoken height callouts and SINK RATE, PULL UP and CHECK GEAR warnings.
 - Quantum trip progress, current location and the tracked contract (5.0).
+- Spoken announcements, also shown as a line at the top:
+  - shields at 30%, 15% and down;
+  - decoys or noise low and depleted;
+  - gear left down above 120 m/s;
+  - 30 and 10 seconds to quantum arrival;
+  - tracked contract at 10, 5 and 1 minute left;
+  - entering and leaving atmosphere and armistice zones;
+  - "engines still running" when you leave the seat.
+
+When you are not in a vehicle seat the three ship bands give way to an **on-foot page**:
+
+- **Vitals:** health, oxygen, hunger, thirst, body temperature, heart rate, and the air, gravity, pressure and radiation around you.
+- **Contract:** the tracked contract in full, with its objective text, steps done and time left.
+- **Wallet:** your aUEC balance, what you gained or lost this session and per hour, and each change with where it happened. The game sends only the balance, so a "transaction" is a change in it; what was bought or sold is not known.
+- **Trade:** the best things to buy where you are and where to sell them, by profit per SCU. If the place has nothing worth buying it shows the nearest terminals on the same moon, planet or system.
+
+Trade prices come from [UEX](https://uexcorp.space)'s public price lists, which players report, so treat a route as something to check. The dashboard downloads three bulk lists from UEX (terminals, commodities, prices) the first time the on-foot page shows and every 30 minutes after; it sends nothing about you or your game. The lists are kept in `.cache`.
 
 The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
 
@@ -82,6 +99,8 @@ To try it without the game:
 ```powershell
 .venv\Scripts\python server.py --game 127.0.0.1:2952 --wide
 ```
+
+`fake_game.py` has more options: `--foot 30` alternates 30 seconds in the seat and 30 on foot (`--foot 0` stays on foot), `--contract 640` sets the contract's time left, and `--no-gear` leaves the gear up on the descent.
 
 ## Themes
 
@@ -187,6 +206,7 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `passphrase.py` | Finds the game folder and the 5.0 passphrase |
 | `index.html`, `wide.html`, `panel.html` | The three pages |
 | `ships.json` | Ship display names and short names |
+| `trade.py` | Trade suggestions from UEX's public price lists |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
 | `extract_schema.py` | Rebuilds the definitions from your own game install after a game update |
 | `Watch-Game.ps1` | Opens and closes the wide dashboard with the game |
@@ -202,5 +222,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
+- Trade prices: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
+- Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).
 
 Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Games.
