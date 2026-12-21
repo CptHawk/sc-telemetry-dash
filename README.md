@@ -57,7 +57,7 @@ The dashboard looks for the game in the usual install folders on every drive. If
 | `Start-Dashboard.cmd` | The server, and the standard page in your browser |
 | `Start-Dashboard-Wide.cmd` | The server, and the wide page full screen on a second monitor |
 
-Keys on the wide page: **S** changes the look (hologram, amber CRT, green CRT, IBM 3278) and **M** turns spoken callouts on or off. Both are remembered.
+On the wide page, **M** turns spoken callouts on or off, and **S** changes the theme (see [Themes](#themes)). Both are remembered.
 
 ### Start with the game
 
@@ -82,6 +82,27 @@ To try it without the game:
 ```powershell
 .venv\Scripts\python server.py --game 127.0.0.1:2952 --wide
 ```
+
+## Themes
+
+The wide dashboard has four themes. The standard page and the button panel have one look each.
+
+| Theme | Name to use | Look |
+| --- | --- | --- |
+| Hologram | `holo` | Cyan lines and soft glow on a dark background. The default. |
+| CRT amber | `crt-amber` | Amber phosphor with scan lines, flicker and a pixel font |
+| CRT green | `crt-green` | Green phosphor with scan lines, flicker and a pixel font |
+| CRT IBM 3278 | `crt-3278` | Steady green terminal with the 3270 font, no flicker |
+
+Three ways to choose one:
+
+- **S key.** Click the dashboard window once so it has the keyboard, then press **S** to step to the next theme. A label at the top names it. The choice is remembered for next time.
+- **Launcher.** Set `STYLE` in `Start-Dashboard-Wide.cmd` or `settings.local.cmd`, for example `set STYLE=crt-amber`. The dashboard then opens in that theme every time, whatever was chosen with S before. Leave it empty to keep the remembered one.
+- **Address.** Add `?style=` and the name to the page address, for example `http://127.0.0.1:8750/wide?style=crt-3278`.
+
+The hologram theme uses amber for cautions and red for warnings. The CRT themes have one colour, so they show cautions and warnings as filled or blinking blocks instead.
+
+To change a theme's colour, edit its line in the `<style>` block of `wide.html`: `--p` is the colour as three numbers (red, green, blue), in `:root` for the hologram and in `body[data-style="crt-..."]` for each CRT theme. The CRT lines also set the strength of the glow (`--bloom`), scan lines (`--scan`), flicker (`--flicker`) and noise (`--noise`), each from 0 to 1.
 
 ## Fitting your screen
 
