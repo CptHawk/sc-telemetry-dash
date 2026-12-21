@@ -211,17 +211,23 @@
   table.list td { padding: .75cqh .3cqw; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
   table.list td.n { text-align: right; width: 22%; max-width: none; } table.list td.t { width: 17%; color: var(--dim); max-width: none; }
   table.list small { color: var(--dim); font-size: 1.7cqh; margin-left: .4cqw; }
-  .route { padding: 1.15cqh .3cqw; border-top: 1px solid var(--line); }
-  .route div { display: flex; justify-content: space-between; gap: 1cqw; white-space: nowrap; }
-  .route span { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .route span:last-child { flex: none; }
-  .route .r1 { font-size: 3.1cqh; } .route .r1 small { font-size: 1.7cqh; color: var(--dim); margin-left: .4cqw; }
-  .route .r2 { font-size: 2cqh; color: var(--dim); margin-top: .3cqh; }
-  .route.illegal .r1 span:first-child { color: var(--amber); }
+  .route { padding: 1.1cqh .3cqw 1.2cqh; border-top: 1px solid var(--line); }
+  .route div { display: flex; justify-content: space-between; align-items: baseline; gap: 1cqw; white-space: nowrap; }
+  .route span { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .route span.fix { flex: none; }
+  .route small { font-size: 1.6cqh; color: var(--dim); letter-spacing: .12em; text-transform: uppercase; }
+  .route .r1 { font-size: 2.5cqh; color: var(--dim); } .route .r1 b { font-weight: 400; color: var(--text); }
+  /* the destination is the line to read at a glance: largest, with an arrow, its moon or planet beside it */
+  .route .r2 { font-size: 3.5cqh; margin-top: .5cqh; color: var(--text); text-shadow: var(--glow-soft); justify-content: flex-start; }
+  .route .r2 i { font-style: normal; color: var(--cyan); flex: none; }
+  .route .r2 em { font-style: normal; font-size: 2.1cqh; color: var(--dim); text-shadow: none; flex: none; }
+  .route .r2 em.far { color: var(--amber); }
+  .route .r3 { font-size: 1.9cqh; color: var(--dim); margin-top: .4cqh; }
+  .route.illegal .r1 b { color: var(--amber); }
   .fine { margin-top: auto; padding-top: 1cqh; font-size: 1.5cqh; color: var(--off); letter-spacing: .1em; text-transform: uppercase; }
   body[data-style^="crt"] #c-time, body[data-style^="crt"] #w-bal { font-weight: 400; }
   body[data-style^="crt"] .gain, body[data-style^="crt"] .loss { color: rgb(var(--p)); }
   body[data-style="crt-green"] #c-time { font-size: 9cqh; } body[data-style="crt-green"] #w-bal { font-size: 6cqh; }
-  body[data-style="crt-green"] table.list { font-size: 1.9cqh; } body[data-style="crt-green"] .route .r1 { font-size: 2.5cqh; } body[data-style="crt-green"] .route .r2, body[data-style="crt-green"] #env { font-size: 1.6cqh; } body[data-style="crt-green"] #c-title { font-size: 4cqh; } body[data-style="crt-green"] #c-obj { font-size: 3cqh; }
+  body[data-style="crt-green"] table.list { font-size: 1.9cqh; } body[data-style="crt-green"] .route .r1 { font-size: 2cqh; } body[data-style="crt-green"] .route .r2 { font-size: 2.8cqh; } body[data-style="crt-green"] .route .r2 em { font-size: 1.7cqh; } body[data-style="crt-green"] .route .r3, body[data-style="crt-green"] #env { font-size: 1.6cqh; } body[data-style="crt-green"] #c-title { font-size: 4cqh; } body[data-style="crt-green"] #c-obj { font-size: 3cqh; }
   #toast { position: fixed; left: 50%; top: 9cqh; transform: translateX(-50%); z-index: 7; padding: 1cqh 1.4cqw; font-size: 2.2cqh; text-transform: uppercase; letter-spacing: .14em;
     color: var(--cyan); background: rgb(0 0 0 / .8); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.show { opacity: 1; }
@@ -742,9 +748,11 @@ function renderFoot(d, actor, as, names, con, left) {
   loadTrade(names);
   const t = trade.data, routes = t && t.routes || [];
   $('t-head').textContent = !t || !t.scope ? '' : '· ' + (t.level === 'here' ? 'from ' + t.scope : 'nearest, ' + (t.level === 'system' ? 'in ' : 'on ') + t.scope);
-  $('t-list').innerHTML = routes.map(r => `<div class="route ${r.illegal ? 'illegal' : ''}">` +
-    `<div class="r1"><span>${esc(r.commodity)}${r.illegal ? '<small>illegal</small>' : ''}</span><span class="gain">+${money(r.profit)}<small>per SCU</small></span></div>` +
-    `<div class="r2"><span>${esc(r.from)} → ${esc(r.to)}${r.to_where ? ' · ' + esc(r.to_where) : ''}</span><span>buy ${money(r.buy)} · ${money(r.stock)} SCU · +${r.margin}%</span></div></div>`).join('');
+  // each route: what to buy and the gain, then where to take it (the line that matters once loaded), then the small print
+  $('t-list').innerHTML = routes.slice(0, 5).map(r => `<div class="route ${r.illegal ? 'illegal' : ''}">` +
+    `<div class="r1"><span><b>${esc(r.commodity)}</b>${r.illegal ? ' <small>illegal</small>' : ''}</span><span class="fix gain">+${money(r.profit)} <small>per SCU</small></span></div>` +
+    `<div class="r2"><i>→</i><span>${esc(r.to)}</span>${r.to_where ? `<em class="${r.other_system ? 'far' : ''}">${esc(r.to_where)}</em>` : ''}</div>` +
+    `<div class="r3"><span>buy at ${esc(r.from)} for ${money(r.buy)} · ${money(r.stock)} SCU</span><span class="fix">sells for ${money(r.sell)} · +${r.margin}%</span></div></div>`).join('');
   $('t-none').style.display = routes.length ? 'none' : '';
   $('t-none').innerHTML = !t ? 'Looking up prices…' : t.status === 'loading' ? 'Downloading price list…' : t.status === 'unavailable' ? 'Price list not available' : 'No trade terminal found<br>for this location';
   $('t-fine').textContent = t && t.updated ? 'Player-reported prices from UEX · list fetched ' + ago(d.now - t.updated) + ' ago' : '';

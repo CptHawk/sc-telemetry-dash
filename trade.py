@@ -121,7 +121,10 @@ class Trade:
                 "from": terms[b["id_terminal"]].get("nickname") or b.get("terminal_name"),
                 "buy": b["price_buy"], "stock": b.get("scu_buy") or 0,
                 "to": to.get("nickname") or s.get("terminal_name"),
-                "to_where": " · ".join(x for x in ([] if same else [to.get("star_system_name")]) + [to.get("moon_name") or to.get("planet_name")] if x),
+                # where the buyer is, nearest body first: "Yela · Crusader", plus the system when it is another one
+                "to_where": " · ".join(dict.fromkeys(x for x in [to.get("moon_name"), to.get("planet_name") or to.get("orbit_name")]
+                                                     + ([] if same else [to.get("star_system_name")]) if x)),
+                "other_system": not same, "demand": s.get("scu_sell") or 0,
                 "sell": s["price_sell"], "profit": profit, "margin": round(profit / b["price_buy"] * 100),
                 "age_h": round((time.time() - min(b.get("date_modified") or 0, s.get("date_modified") or 0)) / 3600),
             })
