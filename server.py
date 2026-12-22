@@ -6,6 +6,7 @@
 Read-only: it only listens to the stream the game itself opens on 127.0.0.1:2942.
 """
 import argparse
+import importlib
 import json
 import threading
 import time
@@ -315,6 +316,11 @@ def make_handler(tel):
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/map":  # system maps for the NAV page, worked out from UEX's orbit distances
+                edited = Path(starmap.__file__).stat().st_mtime
+                if edited != getattr(tel.starmap, "edited", edited):   # starmap.py was edited: take it up without a restart
+                    importlib.reload(starmap)
+                    tel.starmap = starmap.StarMap(HERE / ".cache")
+                tel.starmap.edited = edited
                 body = json.dumps(tel.starmap.view()).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")

@@ -31,6 +31,10 @@ The NAV page during a quantum jump, with the system map:
 
 ![NAV page with the system map, hologram look](previews/nav.jpg)
 
+The on-foot page, shown when you leave the seat:
+
+![On-foot page with vitals, contract, wallet and trade, hologram look](previews/foot.jpg)
+
 The pictures show test data from `fake_game.py`, not a real flight.
 
 ## In detail
@@ -76,7 +80,7 @@ In **NAV mode** the weapons and landing panels give way to a **NAV page**, and t
 
 Press **N** to switch the NAV page between automatic (in NAV mode), always (whenever you are seated) and never; `?nav=on` in the address does the same.
 
-The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. Each system is turned to match the game's own map. A world UEX has no distances for yet is placed from the `KNOWN` table in `starmap.py` (Nyx I, read off the game's map: 7.5 Gm at −30.39°); one that is not in the table either goes inside the innermost known orbit on a dashed line, as a stand-in with no distances shown. Places UEX does not list at all (the QV Breaker stations and Glaciem transit points in Nyx) come from the `EXTRA` table in the same file, measured off a screenshot of the game's map and good to a few degrees. The map lists are downloaded from UEX once a week into `.cache`.
+The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. Each system is turned to match the game's own map. A world UEX has no distances for yet is placed from the `KNOWN` table in `starmap.py` (Nyx I, read off the game's map: 7.5 Gm at −30.39°); one that is not in the table either goes inside the innermost known orbit on a dashed line, as a stand-in with no distances shown. Places UEX does not list at all (the QV Breaker stations and Glaciem transit points in Nyx) come from the `EXTRA` table in the same file, measured off a screenshot of the game's map and good to a few degrees. The map lists are downloaded from UEX once a week into `.cache`. The built map is redone when `starmap.py` is edited, without restarting the server.
 
 The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
 

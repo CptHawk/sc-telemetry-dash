@@ -11,6 +11,7 @@ ring around their planet, which shows what is there but not where.
 
 Nothing about the player or the game is sent: the lists are downloaded whole and kept in .cache for a week.
 """
+import hashlib
 import json
 import math
 import re
@@ -22,6 +23,8 @@ from pathlib import Path
 from trade import API, key
 
 KEEP = 7 * 24 * 3600
+# A built map is only reused if this file has not changed since: an edit to the tables below must show up.
+REV = hashlib.md5(Path(__file__).read_bytes()).hexdigest()[:10]
 LISTS = ("star_systems", "orbits", "moons", "space_stations", "cities", "outposts")
 STEPS = 720   # angles tried per body: half a degree
 # system: (body at 0 degrees, body that lies counter-clockwise of it within half a turn), as in the game
@@ -100,13 +103,15 @@ class StarMap:
             self.folder.mkdir(exist_ok=True)
             done = self.folder / "starmap.json"
             if done.exists() and time.time() - done.stat().st_mtime < KEEP:
-                self.out = json.loads(done.read_text(encoding="utf-8"))
-                return
+                kept = json.loads(done.read_text(encoding="utf-8"))
+                if kept.get("rev") == REV:
+                    self.out = kept
+                    return
             try:
                 data = {n: self._list(n) for n in LISTS}
                 live = [s for s in data["star_systems"] if s.get("is_available_live")]
                 pairs = {s["id"]: self._list(f"orbits_distances?id_star_system={s['id']}") for s in live}
-                self.out = build(data, live, pairs)
+                self.out = dict(build(data, live, pairs), rev=REV)
                 done.write_text(json.dumps(self.out), encoding="utf-8")
             except Exception:
                 if done.exists():   # could not refresh: keep using the old map

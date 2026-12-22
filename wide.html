@@ -811,9 +811,9 @@ const key = s => { const k = String(s || '').toLowerCase().replace(/[^a-z0-9]/g,
 const sysmap = {data: null, t: -99};
 function loadMap() {
   const t = secs();
-  if ((sysmap.data && sysmap.data.status === 'ok') || t - sysmap.t < 5) return;
+  if (t - sysmap.t < (sysmap.data && sysmap.data.status === 'ok' ? 300 : 5)) return;   // asked again now and then: the map can be rebuilt
   sysmap.t = t;
-  fetch('/map').then(r => r.json()).then(j => { sysmap.data = j; }).catch(() => {});
+  fetch('/map').then(r => r.json()).then(j => { if (j.status === 'ok' || !sysmap.data || sysmap.data.status !== 'ok') sysmap.data = j; }).catch(() => {});
 }
 // a name -> {body, ring}: exact first, then the longest indexed name that it starts with (or that starts with it)
 function lookup(sys, name) {
