@@ -114,7 +114,7 @@
   #faces { display: flex; gap: .4cqw; }
   #faces div { flex: 1; text-align: center; font-size: 1.5cqh; color: var(--dim); letter-spacing: .1em; }
   #faces .track { height: 1.3cqh; padding: 1px; }
-  .gauge { display: contents; } .gauge > i, .gauge > em { display: none; }   /* E, F and the LOW lamp: cockpit panel style only */
+  .gauge { display: contents; } .gauge > i, .gauge > em, .gauge > .lcd { display: none; }   /* E, F and the LOW lamp: cockpit panel style only */
   #compass-box { padding: 0; }
   #compass { width: 100%; height: 100%; display: block; }
 
@@ -542,6 +542,15 @@
   .nx.sep::after { bottom: .1em; width: .1em; height: .1em; margin-left: -.05em; border-radius: 50%; box-shadow: 0 0 .07em #ff8a2a, 0 0 .2em #ff5a00, 0 0 0 .022em #08090a, 0 0 0 .04em #3b3f44; }
   body[data-style="panel"] .big { margin-top: .9cqh; margin-bottom: .5cqh; }
   body[data-style="panel"] .unit { margin-left: .7cqw; }
+  /* small liquid-crystal panels: the unit beside each tube bank, and the figure beside each tape gauge */
+  body[data-style="panel"] .unit, body[data-style="panel"] #bars-fuel .gauge > .lcd { display: inline-block; font-family: "Departure Mono", "Consolas", monospace; font-weight: 400; font-stretch: 100%; letter-spacing: .04em; white-space: nowrap;
+    color: #1a2312; text-shadow: .07em .07em 0 rgb(20 30 10 / .2); background: linear-gradient(to bottom, #a3af90, #94a081 55%, #8a9677);
+    border: .28cqh solid #0a0b0c; border-radius: .35cqh; box-shadow: inset 0 .3cqh .5cqh rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .25), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
+  body[data-style="panel"] .unit { font-size: 2.3cqh; padding: .45cqh .5cqw .3cqh; margin-left: .8cqw; vertical-align: .9cqh; }
+  body[data-style="panel"].nav #mid .unit { font-size: 1.6cqh; padding: .3cqh .35cqw .2cqh; }
+  body[data-style="panel"] #bars-fuel .gauge { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 1.75cqh; padding: .3cqh .4cqw .2cqh; margin-left: .4cqw; min-width: 4.2cqw; text-align: right; }
+  body[data-style="panel"] #bars-fuel .bar .top b { display: none; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -737,7 +746,7 @@ function bars(el, items) {
     const colour = na || neutral ? 'var(--dim)' : grade(f);
     return `<div class="bar"><div class="top"><span>${label}${note ? `<i>${note}</i>` : ''}</span><b class="${!na && !neutral && f < .2 ? 'low' : ''}" style="color:${colour}">${text ?? (na ? 'N/A' : Math.round(f * 100) + '%')}</b></div>` +
            `<div class="gauge"><i>E</i><div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div><i>F</i>` +
-           `<em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
+           `<span class="lcd">${text ?? (na ? '---' : Math.round(f * 100) + '%')}</span><em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
   }).join('');
 }
 
