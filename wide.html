@@ -829,32 +829,43 @@ function bars(el, items) {
   }).join('');
 }
 
-// A needle meter in the manner of a studio VU meter: lit cream face, printed arc, a red band where the reading
-// is a worry, and a small lamp that lights while the needle is in it. f is 0-1 along the arc, or null for no reading.
+// A rectangular needle meter for the on-foot page, in the same family as the round instruments: a dark flanged
+// housing held by four screws, a black face with aged off-white markings, a red band where the reading is a worry,
+// a pale needle with a red tip, a small segment readout and a lamp that lights while the needle is in the red.
+// f is 0-1 along the arc, or null for no reading.
 function vuMeter(label, f, text, red, marks) {
-  const cx = 100, cy = 160, sweep = 42, at = (r, k) => { const a = (-sweep + 2 * sweep * k) * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  const cx = 100, cy = 176, sweep = 36.5, R = 106, at = (r, k) => polar(cx, cy, r, -sweep + 2 * sweep * k);
   const arc = (r, a, b) => { const [x1, y1] = at(r, a), [x2, y2] = at(r, b); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
   const id = 'vu' + label.replace(/\W/g, ''), alarm = f != null && red.some(([a, b]) => f >= a && f <= b), k = f == null ? 0 : f;
-  let ticks = '';
-  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(100, i / 20), [x2, y2] = at(i % 5 ? 104 : 108, i / 20); ticks += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }
-  const nums = marks.map((n, i) => { const [x, y] = at(116, i / (marks.length - 1)); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700">${n}</text>`; }).join('');
-  const [nx, ny] = at(112, k), [bx, by] = at(34, k);
+  let ticks = '', fine = '';
+  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(R, i / 20), [x2, y2] = at(i % 5 ? R + 4 : R + 8, i / 20), seg = `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; if (i % 5) fine += seg; else ticks += seg; }
+  const nums = marks.map((n, i) => { const [x, y] = at(R + 16, i / (marks.length - 1)); return `<text x="${x.toFixed(1)}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" font-size="10">${n}</text>`; }).join('');
+  const [nx, ny] = at(R + 6, k), [mx, my] = at(R - 22, k), [bx, by] = at(48, k);
+  const shown = f == null ? '---' : (text || Math.round(f * 100) + '%').replace('°', '');
   return `<svg class="vu" viewBox="0 0 200 143" role="img" aria-label="${esc(label)}">
-    <defs><radialGradient id="${id}" cx="50%" cy="112%" r="105%"><stop offset="0" stop-color="#fffef4"/><stop offset=".22" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ecd591"/><stop offset=".8" stop-color="#b9995a"/><stop offset="1" stop-color="#7d6435"/></radialGradient>
-    <radialGradient id="${id}g" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff7d0" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".3" stop-color="#000" stop-opacity="0"/></linearGradient>
-    <clipPath id="${id}c"><rect x="7" y="7" width="186" height="118" rx="3"/></clipPath></defs>
-    <image href="/textures/vu-bezel.jpg" width="200" height="143" preserveAspectRatio="none"/><g transform="translate(8.6 14) scale(.983 .955) translate(-7 -7)">
-    <rect x="7" y="7" width="186" height="118" rx="3" fill="url(#${id})" stroke="#2a2416" stroke-width="1"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}g)"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}s)"/><rect x="7" y="7" width="186" height="118" filter="url(#age)" opacity=".55"/>
-    <g clip-path="url(#${id}c)" fill="#231d10" stroke="none" font-family="Bahnschrift, 'Segoe UI', sans-serif">
-      <path d="${arc(100, 0, 1)}" fill="none" stroke="#231d10" stroke-width="1.6"/><path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.1"/>
-      ${red.map(([a, b]) => `<path d="${arc(96, a, b)}" fill="none" stroke="#c5382c" stroke-width="5.5"/>`).join('')}${nums}
-      <text x="15" y="27" font-size="14" font-weight="700" letter-spacing=".5">${esc(label.toUpperCase())}</text>
-      <text x="15" y="118" font-size="12" font-weight="700" fill="${alarm ? '#b3261b' : '#231d10'}">${f == null ? 'NO READING' : esc(text || Math.round(f * 100) + '%')}</text>
-      <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#b8261b" stroke-width="1.9" stroke-linecap="round" fill="none"/><ellipse cx="100" cy="130" rx="20" ry="13" fill="#17130b"/>
-      <rect x="7" y="7" width="186" height="118" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="7"/>
+    <defs><radialGradient id="${id}" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#232625"/><stop offset=".7" stop-color="#101211"/><stop offset="1" stop-color="#060707"/></radialGradient>
+    <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3035"/><stop offset="1" stop-color="#17191c"/></linearGradient>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5f66"/><stop offset=".45" stop-color="#22252a"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
+    <clipPath id="${id}c"><rect x="16" y="15" width="168" height="113" rx="5"/></clipPath></defs>
+    <rect x="1.5" y="1.5" width="197" height="140" rx="12" fill="url(#${id}p)" stroke="#060707" stroke-width="1.5"/><rect x="3" y="3" width="194" height="137" rx="10.5" fill="none" stroke="rgb(255 255 255 / .1)"/>
+    ${[[9, 9, 'a'], [191, 9, 'b'], [9, 134, 'b'], [191, 134, 'a']].map(([x, y, s]) => `<image href="/textures/screw-${s}.png" x="${x - 5.5}" y="${y - 5.5}" width="11" height="11"/>`).join('')}
+    <rect x="11" y="10" width="178" height="123" rx="9" fill="url(#${id}r)" stroke="#050506"/><rect x="14.5" y="13.5" width="171" height="116" rx="6" fill="#050606"/>
+    <rect x="16" y="15" width="168" height="113" rx="5" fill="url(#${id})"/><rect x="16" y="15" width="168" height="113" filter="url(#age)" opacity=".26" clip-path="url(#${id}c)"/>
+    <g clip-path="url(#${id}c)">
+      <g fill="${LUME}" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="600" style="font-stretch:85%">
+        <path d="${arc(R, 0, 1)}" fill="none" stroke="${LUME}" stroke-width="1.3" opacity=".85"/>
+        ${red.map(([a, b]) => `<path d="${arc(R - 4, a, b)}" fill="none" stroke="#c9382b" stroke-width="5"/>`).join('')}
+        <path d="${ticks}" fill="none" stroke="${LUME}" stroke-width="2"/><path d="${fine}" fill="none" stroke="${LUME}" stroke-width="1" opacity=".8"/>${nums}
+        <text x="24" y="31" font-size="11" letter-spacing="1.8" opacity=".92">${esc(label.toUpperCase())}</text>
+      </g>
+      <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#f1eedb" stroke-width="2.4" stroke-linecap="round"/><path d="M${mx.toFixed(1)} ${my.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#d6382b" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="100" cy="131" rx="21" ry="13" fill="#0b0c0c" stroke="#33373c"/>
+      <rect x="20" y="104" width="58" height="19" rx="2.5" fill="#050706" stroke="#2c2f33" stroke-width="1.1"/>
+      ${dialSeg(shown, f == null ? '#7f8a80' : alarm ? '#ff5a4d' : '#7dffb0', 23, 107, 52, 13)}
+      <rect x="16" y="15" width="168" height="113" rx="5" fill="none" stroke="rgb(0 0 0 / .5)" stroke-width="5"/>
+      <path d="M22 20L120 20L92 60L22 60Z" fill="rgb(255 255 255 / .035)"/>
     </g>
-    <circle cx="181" cy="19" r="5.5" fill="${alarm ? '#ff4b3e' : '#3a3229'}" stroke="#15110a"/>${alarm ? '<circle cx="181" cy="19" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="179.4" cy="17.4" r="1.6" fill="rgb(255 255 255 / .55)"/></g>
+    <circle cx="173" cy="27" r="5.2" fill="${alarm ? '#ff4b3e' : '#2a1513'}" stroke="#060707"/>${alarm ? '<circle cx="173" cy="27" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="171.4" cy="25.4" r="1.5" fill="rgb(255 255 255 / .45)"/>
   </svg>`;
 }
 
