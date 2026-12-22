@@ -570,6 +570,33 @@
   body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 2cqh; padding: .28cqh .4cqw; min-width: 4.6cqw; }
   body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) { font-size: 3.5cqh; padding: .45cqh .45cqw; }
   body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2.2cqh; padding: .25cqh .3cqw; }
+  /* ---- nixie tubes: the photograph is only the tube (glass, grid, unlit cathodes). The lit numeral is drawn here:
+     a thin glowing wire with its halo, sitting behind a drawn grid, and it warms the inside of the tube. */
+  .nx, .nx.dash { background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
+      radial-gradient(ellipse 62% 52% at 50% 50%, rgb(255 112 28 / .34), rgb(255 90 20 / .12) 60%, transparent 100%),
+      var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie-tube.jpg) center / 100% 100% no-repeat #050403; position: relative; }
+  .nx.off { background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
+      linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)), var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie-tube.jpg) center / 100% 100% no-repeat #050403;
+    box-shadow: inset 0 .07em .12em #000, inset 0 0 .05em .02em #000, 0 0 0 .028em #08090a, 0 0 0 .05em #3b3f44, .012em .012em 0 .05em rgb(255 255 255 / .2), -.012em -.012em 0 .05em rgb(0 0 0 / .8); }
+  .nx > b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-53%) scaleY(1.12); font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 300; font-stretch: 82%;
+    font-size: .74em; line-height: 1; text-align: center; color: #ffe2bd; letter-spacing: 0;
+    text-shadow: 0 0 .03em #fff4e0, 0 0 .07em #ffb060, 0 0 .14em #ff8a2a, 0 0 .3em #ff6410, 0 0 .6em rgb(255 84 0 / .55); }
+  .nx:not(.sep):not(.off)::after { content: ""; position: absolute; inset: 7% 9% 9%; opacity: .5; border-radius: .06em;
+    background: repeating-linear-gradient(to right, rgb(20 8 0 / .85) 0 1px, transparent 1px .052em), repeating-linear-gradient(to bottom, rgb(20 8 0 / .85) 0 1px, transparent 1px .052em); }
+  /* ---- fuel: a bar of twenty lamp segments in place of the tape; lit ones take the colour of the level */
+  body[data-style="panel"] #bars-fuel .track { padding: 3px; border: 1px solid #3a3e43; background: linear-gradient(to right, #171a18 0 80%, transparent 80%) 0 0 / 5% 100% repeat-x content-box, #050606; }
+  body[data-style="panel"] #bars-fuel .fill { transition: none; filter: drop-shadow(0 0 .45cqh currentColor);
+    background: linear-gradient(to bottom, rgb(255 255 255 / .45), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / .18)), currentColor !important; box-shadow: none;
+    -webkit-mask-image: linear-gradient(to right, #000 0 80%, transparent 80%); mask-image: linear-gradient(to right, #000 0 80%, transparent 80%);
+    -webkit-mask-size: calc(100% / var(--k, 1)) 100%; mask-size: calc(100% / var(--k, 1)) 100%; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; }
+  /* fit: larger round gauges that sit centred in their panel, taller lamp bars, hotter numerals */
+  body[data-style="panel"] #bottom section:first-child h2 { margin-bottom: .25cqh; }
+  body[data-style="panel"] #bars-def { justify-content: space-evenly; align-items: center; gap: .2cqw; }
+  .dialbox { max-width: 18.4cqh; } .dialcap { margin-top: .1cqh; font-size: 1.35cqh; line-height: 1.2; }
+  body[data-style="panel"] #bars-fuel .track { height: 2.5cqh; }
+  body[data-style="panel"] #bars-fuel .bar { margin-bottom: .3cqh; } body[data-style="panel"] #bars-fuel .gauge { margin-top: .15cqh; }
+  body[data-style="panel"] #bottom section:last-child { display: flex; flex-direction: column; } body[data-style="panel"] #bars-fuel { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+  .nx > b { color: #ffd9a6; font-weight: 400; text-shadow: 0 0 .025em #fff1d8, 0 0 .06em #ffae58, 0 0 .13em #ff8420, 0 0 .28em #ff5c08, 0 0 .55em rgb(255 80 0 / .7); }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -763,8 +790,9 @@ function bars(el, items) {
   el.innerHTML = items.map(([label, value, text, neutral, note]) => {
     const na = value == null, f = clamp(value);
     const colour = na || neutral ? 'var(--dim)' : grade(f);
+    const lamps = look.name === 'panel' && !na ? Math.max(f > .005 ? 1 : 0, Math.round(f * 20)) : 0;   // lit segments out of twenty
     return `<div class="bar"><div class="top"><span>${label}${note ? `<i>${note}</i>` : ''}</span><b class="${!na && !neutral && f < .2 ? 'low' : ''}" style="color:${colour}">${text ?? (na ? 'N/A' : Math.round(f * 100) + '%')}</b></div>` +
-           `<div class="gauge"><i>E</i><div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div><i>F</i>` +
+           `<div class="gauge"><i>E</i><div class="track"><div class="fill" style="width:${na ? 0 : lamps ? lamps * 5 : f * 100}%;background:${colour};color:${colour};--k:${lamps || 1}"></div></div><i>F</i>` +
            `<span class="lcd">${look.name === 'panel' ? segDisplay(text === 'ENGINES OFF' ? 'OFF' : text ?? (na ? '---' : Math.round(f * 100) + '%'), na || neutral ? '#7f8a80' : colour) : ''}</span><em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
   }).join('');
 }
@@ -866,7 +894,7 @@ function put(id, text) {
   if (look.name !== 'panel') { el.textContent = text; return; }
   if (el.dataset.nx === text && el.firstElementChild) return;
   el.dataset.nx = text;
-  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx dash">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx"><b>${ch}</b></span>` : /[-—−]/.test(ch) ? '<span class="nx"><b>–</b></span>' : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
 // Segment displays for the cockpit panel style: seven segments for figures, fourteen for letters, lit in colour on
 // dark glass with the unlit segments faintly showing. a-f are the outer ring, g and G the two halves of the middle
@@ -928,7 +956,7 @@ function tubes(id, value, n, unit) {
   if (cap && cap.dataset.u !== shown) { cap.dataset.u = shown; cap.innerHTML = segDisplay(shown, '#9fe8ff'); }
   if (el.dataset.nx === key && el.firstElementChild) return;
   el.dataset.nx = key;
-  el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === '-' ? '<span class="nx dash">-</span>' : `<span class="nx" style="--i:${ch === 'x' ? 10 : ch}">${ch === 'x' ? '' : ch}</span>`).join('');
+  el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === 'x' ? '<span class="nx off"></span>' : `<span class="nx"><b>${ch === '-' ? '–' : ch}</b></span>`).join('');
 }
 function fitBig(id) {
   const el = $(id), key = (el.childElementCount || el.textContent.length) + look.name + innerWidth + document.body.className;
