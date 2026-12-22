@@ -528,6 +528,20 @@
   .nx.dash { background: var(--ghost) 50% 47% / 60% 60% no-repeat, radial-gradient(ellipse 34% 7% at 50% 50%, #ffd9a8 0 40%, #ff8a2a 70%, transparent 100%), radial-gradient(ellipse 60% 30% at 50% 50%, rgb(255 96 20 / .35), transparent 100%), #0a0604; }
   .nx.sep { width: .13em; margin: 0 .01em; background: none; -webkit-mask-image: none; mask-image: none; }
   .nx.sep::after { width: .11em; height: .15em; margin-left: -.055em; bottom: .16em; border-radius: 45%; background: radial-gradient(circle at 50% 45%, #fff3d6, #ffb066 45%, #ff7a1a 80%); box-shadow: 0 0 .07em #ff8a2a, 0 0 .22em #ff5a00, 0 0 0 .012em rgb(255 220 180 / .35); }
+  /* each tube sits in its own cut-out in the plate: no shared window, steel between the tubes, a dark bevelled edge
+     round every opening and a little of the glow spilling onto the paint */
+  body[data-style="panel"] .big, body[data-style="panel"] #g, body[data-style="panel"] #gmax { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  body[data-style="panel"] .big::after, body[data-style="panel"] #g::after, body[data-style="panel"] #gmax::after { content: none; }
+  .nx { width: .76em; margin: 0 .055em; border-radius: .13em; -webkit-mask-image: none; mask-image: none; filter: none;
+    background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
+      var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie.jpg?v=4) calc(var(--i, 0) * 10%) 0 / 1100% 100% no-repeat #050403;
+    box-shadow: inset 0 .07em .12em #000, inset 0 0 .05em .02em #000, 0 0 0 .028em #08090a, 0 0 0 .05em #3b3f44, .012em .012em 0 .05em rgb(255 255 255 / .2), -.012em -.012em 0 .05em rgb(0 0 0 / .8), 0 .05em .3em rgb(255 110 30 / .22); }
+  .nx[style*="--i:10"] { box-shadow: inset 0 .07em .12em #000, inset 0 0 .05em .02em #000, 0 0 0 .028em #08090a, 0 0 0 .05em #3b3f44, .012em .012em 0 .05em rgb(255 255 255 / .2), -.012em -.012em 0 .05em rgb(0 0 0 / .8); }
+  .nx.dash { background: var(--ghost) 50% 47% / 60% 60% no-repeat, radial-gradient(ellipse 34% 7% at 50% 50%, #ffd9a8 0 40%, #ff8a2a 70%, transparent 100%), radial-gradient(ellipse 60% 30% at 50% 50%, rgb(255 96 20 / .35), transparent 100%), #0a0604; }
+  .nx.sep { width: .16em; margin: 0 -.02em; background: none; box-shadow: none; border-radius: 0; }
+  .nx.sep::after { bottom: .1em; width: .1em; height: .1em; margin-left: -.05em; border-radius: 50%; box-shadow: 0 0 .07em #ff8a2a, 0 0 .2em #ff5a00, 0 0 0 .022em #08090a, 0 0 0 .04em #3b3f44; }
+  body[data-style="panel"] .big { margin-top: .9cqh; margin-bottom: .5cqh; }
+  body[data-style="panel"] .unit { margin-left: .7cqw; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -688,7 +702,7 @@ const look = {name: 'holo', mono: false, p: '90 222 255', bright: '#eafcff'};
 function setStyle(name, announce) {
   if (!STYLES[name]) name = 'holo';
   document.body.dataset.style = name;
-  for (const id of ['speed', 'alt', 'g', 'gmax']) { const el = document.getElementById(id); if (el) { delete el.dataset.nx; el.textContent = el.textContent; } }
+  for (const id of ['speed', 'alt', 'g', 'gmax']) { const el = document.getElementById(id); if (el) { delete el.dataset.nx; delete el.dataset.fit; el.textContent = el.textContent; } }
   look.name = name; look.mono = name.startsWith('crt');   // mono: one colour only, so no amber or red
   const cs = getComputedStyle(document.body);
   look.p = cs.getPropertyValue('--p').trim() || '90 222 255';
@@ -826,8 +840,31 @@ function put(id, text) {
   el.dataset.nx = text;
   el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx dash">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
+// A fixed bank of n tubes for one reading. Unused leading tubes stay dark. A value too large for the bank moves up
+// a unit (m, km, Mm, Gm) and shows as many decimals as there are tubes left, with a neon lamp as the decimal point.
+// The unit caption beside the bank follows. In the other styles the number is written out in full as before.
+function tubes(id, value, n, unit) {
+  const el = $(id), cap = el.nextElementSibling;
+  if (look.name !== 'panel') { el.textContent = num(value); if (cap) cap.textContent = unit; delete el.dataset.nx; return; }
+  let cells, shown = unit;
+  if (value == null || !isFinite(value) || Math.abs(value) > 1e30) cells = Array(n).fill('x');
+  else {
+    const neg = value < 0, room = neg ? n - 1 : n, v = Math.abs(value);
+    let k = 0; while (k < 3 && Math.round(v / 10 ** (3 * k)) >= 10 ** room) k++;
+    const x = v / 10 ** (3 * k), whole = String(Math.floor(x + 1e-9)).length;
+    const dec = k ? Math.max(0, room - whole) : 0;
+    let txt = x.toFixed(dec); if (txt.replace('.', '').length > room) txt = String(10 ** room - 1);
+    cells = [...txt.padStart(room + (dec ? 1 : 0), 'x')]; if (neg) cells.unshift('-');
+    shown = ['', 'k', 'M', 'G'][k] + unit;
+  }
+  const key = cells.join('');
+  if (cap && cap.textContent !== shown) cap.textContent = shown;
+  if (el.dataset.nx === key && el.firstElementChild) return;
+  el.dataset.nx = key;
+  el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === '-' ? '<span class="nx dash">-</span>' : `<span class="nx" style="--i:${ch === 'x' ? 10 : ch}">${ch === 'x' ? '' : ch}</span>`).join('');
+}
 function fitBig(id) {
-  const el = $(id), key = el.textContent.length + look.name + innerWidth + document.body.className;
+  const el = $(id), key = (el.childElementCount || el.textContent.length) + look.name + innerWidth + document.body.className;
   if (el.dataset.fit === key) return;
   el.dataset.fit = key; el.style.fontSize = '';
   const room = el.parentElement.clientWidth - el.nextElementSibling.offsetWidth - 12, w = el.offsetWidth;
@@ -1597,7 +1634,7 @@ function render(d) {
 
   // ---- speed and altitude
   const b = ins.boost || {};
-  put('speed', num(ins.speed)); fitBig('speed');
+  tubes('speed', ins.speed, 4, 'm/s'); fitBig('speed');
   put('g', ins.g_meter ? num(ins.g_meter.current, 1) : '—');
   put('gmax', ins.g_meter ? num(ins.g_meter.max, 1) : '—');
   $('boost').textContent = veh ? Math.round(clamp(b.output) * 100) + '%' : '—';
@@ -1605,7 +1642,7 @@ function render(d) {
   $('landed').textContent = veh ? (fst.is_landed ? 'LANDED' : 'FLIGHT') : '—';
   $('landed').style.color = fst.is_landed ? 'var(--amber)' : '';
   const onPlanet = ins.altitude != null && ins.altitude < 1e30;
-  put('alt', num(ins.altitude)); fitBig('alt');
+  tubes('alt', ins.altitude, 5, 'm'); fitBig('alt');
   const rawAgl = veh ? groundHeight(ins) : null, agl = aboveGear(rawAgl, fst.is_landed, shipKey);
   $('ralt').textContent = agl != null ? num(agl, agl < 20 ? 1 : 0) : '—';
   const vs = ins.vertical_speed_indicator;
