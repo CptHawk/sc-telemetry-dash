@@ -12,7 +12,7 @@ A second-screen ship dashboard and a phone button panel for Star Citizen, built 
 - **NAV page with system map:** Stanton, Pyro and Nyx laid out from measured distances, your ship at the body you are at, and a marker that moves along the route during a quantum jump.
 - **On-foot page:** vitals, the tracked contract in full, wallet changes, and trade suggestions from UEX prices.
 - **Phone button panel:** power, engines, gear, lights and more from a phone or tablet on your network.
-- **Five themes:** a hologram look, three CRT terminal looks, and a cold-war cockpit panel of metal plates, lamp buttons, nixie tubes, tape gauges, needle meters and green screens.
+- **Five themes:** a hologram look, three CRT terminal looks, and the Cold War panel: worn steel, lamp buttons, nixie tubes, segment displays, needle meters and green CRT screens.
 - **Fits your screen:** drawn for 21:9 ultrawide, with options for 16:9, 32:9 and other shapes; a standard page covers ordinary monitors.
 - **Starts with the game:** an optional watcher opens the dashboard when the game starts and closes it when the game exits.
 - **Runs on your own PC:** reads the game's local telemetry feed; the only outside requests are downloads of UEX's public price and map lists.
@@ -27,9 +27,9 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | --- | --- | --- |
 | ![](previews/crt-amber.jpg) | ![](previews/crt-green.jpg) | ![](previews/crt-3278.jpg) |
 
-The cockpit panel look, in flight and on foot:
+The Cold War panel look, on the NAV page and on foot:
 
-| In flight | On foot |
+| NAV page | On foot |
 | --- | --- |
 | ![](previews/panel.jpg) | ![](previews/panel-foot.jpg) |
 
@@ -153,7 +153,7 @@ The wide dashboard has five themes. The standard page and the button panel have 
 | CRT amber | `crt-amber` | Amber phosphor with scan lines, flicker and a pixel font |
 | CRT green | `crt-green` | Green phosphor with scan lines, flicker and a pixel font |
 | CRT IBM 3278 | `crt-3278` | Steady green terminal with the 3270 font, no flicker |
-| Cockpit panel | `panel` | A derelict cold-war control panel: rusted, worn painted steel with real screw heads and part numbers; speed on four nixie tubes and altitude on five, each in its own cut-out; colour segment displays for units and small readouts; framed aircraft-style annunciators; jewel lamps for power and flight systems; round black-faced gauges in screwed-down housings for shields and hull; an eight-line segment display for weapons; fuel on bars of lamp segments with LOW lamps; black-faced needle meters for the on-foot vitals and surroundings with a red/green air lamp; and green phosphor glass for the compass, landing profile, map, contract, wallet and trade |
+| Cold War panel | `panel` | A derelict cold-war control panel: rusted, worn painted steel with real screw heads and part numbers; speed on four nixie tubes and altitude on five, each in its own cut-out; colour segment displays for units and small readouts; framed aircraft-style annunciators; jewel lamps for power and flight systems; round black-faced gauges in screwed-down housings for shields and hull; an eight-line segment display for weapons; fuel on bars of lamp segments with LOW lamps; black-faced needle meters for the on-foot vitals and surroundings with a red/green air lamp; and hard-driven green CRT screens (scan lines, bloom, flicker, a rolling bar) for the compass, landing profile, map, contract, wallet and trade |
 
 Three ways to choose one:
 
@@ -161,7 +161,7 @@ Three ways to choose one:
 - **Launcher.** Set `STYLE` in `Start-Dashboard-Wide.cmd` or `settings.local.cmd`, for example `set STYLE=crt-amber`. The dashboard then opens in that theme every time, whatever was chosen with S before. Leave it empty to keep the remembered one.
 - **Address.** Add `?style=` and the name to the page address, for example `http://127.0.0.1:8750/wide?style=crt-3278`.
 
-The hologram and cockpit panel themes use amber for cautions and red for warnings. The CRT themes have one colour, so they show cautions and warnings as filled or blinking blocks instead.
+The hologram and Cold War panel themes use amber for cautions and red for warnings. The CRT themes have one colour, so they show cautions and warnings as filled or blinking blocks instead.
 
 To change a theme's colour, edit its line in the `<style>` block of `wide.html`: `--p` is the colour as three numbers (red, green, blue), in `:root` for the hologram and in `body[data-style="crt-..."]` for each CRT theme. The CRT lines also set the strength of the glow (`--bloom`), scan lines (`--scan`), flicker (`--flicker`) and noise (`--noise`), each from 0 to 1.
 
@@ -173,7 +173,7 @@ The dashboard can carry your name or your organisation's, with a small badge. Pu
 {"name": "My Org", "logo": "brand.png"}
 ```
 
-`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder; a PNG with a transparent background looks best. The cockpit panel theme shows it on a name strip along the bottom edge, with the ship and link state. The other themes show it as one more cell at the end of the top strip, with the badge tinted to the theme's colour. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
+`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder; a PNG with a transparent background looks best. The Cold War panel theme shows it on a name strip along the bottom edge, with the ship and link state. The other themes show it as one more cell at the end of the top strip, with the badge tinted to the theme's colour. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
 
 ## Fitting your screen
 
@@ -258,7 +258,7 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `passphrase.py` | Finds the game folder and the 5.0 passphrase |
 | `index.html`, `wide.html`, `panel.html` | The three pages |
 | `ships.json` | Ship display names and short names |
-| `textures/` | Artwork for the cockpit panel theme: steel plate, nixie tube sprite sheet, bezels, lamps, screws |
+| `textures/` | Artwork for the Cold War panel theme: steel plate, unlit nixie tube, jewel lamps, screws |
 | `trade.py` | Trade suggestions from UEX's public price lists |
 | `starmap.py` | System maps for the NAV page, laid out from UEX's orbit distances |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
@@ -275,8 +275,8 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
-- Cockpit panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
-- Artwork of the cockpit panel theme in `textures/`: the painted-steel plate was generated with Google's Gemini image model; the unlit nixie tube, jewel lamps and screw heads were generated on a local PC with Z-Image Turbo in ComfyUI. Everything that lights or moves is drawn live over them: the glowing numerals, segment displays, lamp bars, scales and needles.
+- Cold War panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
+- Artwork of the Cold War panel theme in `textures/`: the painted-steel plate was generated with Google's Gemini image model; the unlit nixie tube, jewel lamps and screw heads were generated on a local PC with Z-Image Turbo in ComfyUI. Everything that lights or moves is drawn live over them: the glowing numerals, segment displays, lamp bars, scales and needles.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
 - Trade prices and system map data: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
 - Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).

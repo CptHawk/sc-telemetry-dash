@@ -552,24 +552,24 @@
   body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 1.75cqh; padding: .3cqh .4cqw .2cqh; margin-left: .4cqw; min-width: 4.2cqw; text-align: right; }
   body[data-style="panel"] #bars-fuel .bar .top b { display: none; }
   /* the remaining small readouts of the speed and altitude panels, on the same liquid-crystal panels */
-  body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) { display: block; font-family: "Departure Mono", "Consolas", monospace; font-weight: 400; font-stretch: 100%; letter-spacing: .03em;
+  body[data-style="panel"] #mid > section:not(#travel) .stat .v:not(#g):not(#gmax) { display: block; font-family: "Departure Mono", "Consolas", monospace; font-weight: 400; font-stretch: 100%; letter-spacing: .03em;
     font-size: 3.1cqh; line-height: 1.15; text-align: right; padding: .35cqh .45cqw .2cqh; overflow: hidden; text-overflow: clip;
-    color: #1a2312 !important; text-shadow: .07em .07em 0 rgb(20 30 10 / .2); background: linear-gradient(to bottom, #a3af90, #94a081 55%, #8a9677);
+    text-shadow: .07em .07em 0 rgb(20 30 10 / .2); background: linear-gradient(to bottom, #a3af90, #94a081 55%, #8a9677);
     border: .28cqh solid #0a0b0c; border-radius: .35cqh; box-shadow: inset 0 .3cqh .5cqh rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .25), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
-  body[data-style="panel"] #mid > section .stat .k { margin-top: .45cqh; }
-  body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2cqh; padding: .22cqh .3cqw .12cqh; border-width: .2cqh; }
-  body[data-style="panel"].nav #mid > section .stat .k { margin-top: .25cqh; }
+  body[data-style="panel"] #mid > section:not(#travel) .stat .k { margin-top: .45cqh; }
+  body[data-style="panel"].nav #mid > section:not(#travel) .stat .v:not(#g):not(#gmax) { font-size: 2cqh; padding: .22cqh .3cqw .12cqh; border-width: .2cqh; }
+  body[data-style="panel"].nav #mid > section:not(#travel) .stat .k { margin-top: .25cqh; }
   /* segment displays: dark glass in the same bezel, lit segments in colour with a little glow */
   svg.seg { height: 1em; width: auto; max-width: 100%; display: inline-block; vertical-align: middle; overflow: visible; }
   svg.seg .lit { filter: drop-shadow(0 0 .9px currentColor); }
-  body[data-style="panel"] .unit, body[data-style="panel"] #bars-fuel .gauge > .lcd, body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) {
+  body[data-style="panel"] .unit, body[data-style="panel"] #bars-fuel .gauge > .lcd, body[data-style="panel"] #mid > section:not(#travel) .stat .v:not(#g):not(#gmax) {
     background: linear-gradient(to bottom, #060907, #0c120d 60%, #0a0f0b); text-shadow: none; line-height: 1;
     box-shadow: inset 0 .3cqh .6cqh #000, inset 0 0 0 1px rgb(0 0 0 / .6), inset 0 -1px 0 rgb(120 255 180 / .05), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
   body[data-style="panel"] .unit { font-size: 2.5cqh; padding: .5cqh .5cqw; }
   body[data-style="panel"].nav #mid .unit { font-size: 1.7cqh; padding: .3cqh .35cqw; }
   body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 2cqh; padding: .28cqh .4cqw; min-width: 4.6cqw; }
-  body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) { font-size: 3.5cqh; padding: .45cqh .45cqw; }
-  body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2.2cqh; padding: .25cqh .3cqw; }
+  body[data-style="panel"] #mid > section:not(#travel) .stat .v:not(#g):not(#gmax) { font-size: 3.5cqh; padding: .45cqh .45cqw; }
+  body[data-style="panel"].nav #mid > section:not(#travel) .stat .v:not(#g):not(#gmax) { font-size: 2.2cqh; padding: .25cqh .3cqw; }
   /* ---- nixie tubes: the photograph is only the tube (glass, grid, unlit cathodes). The lit numeral is drawn here:
      a thin glowing wire with its halo, sitting behind a drawn grid, and it warms the inside of the tube. */
   .nx, .nx.dash { background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
@@ -629,6 +629,29 @@
     box-shadow: inset 0 .3cqh .6cqh #000, inset 0 0 0 1px rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
   svg.segin .lit { filter: drop-shadow(0 0 .9px currentColor); }
   svg.dial { filter: drop-shadow(0 .3cqh .4cqh rgb(0 0 0 / .6)); }
+  /* ---- the screens of the Cold War panel are hard-driven cathode-ray tubes: bulging glass with deep corners,
+     coarse scan lines, a bright bar rolling down the raster, bloom round everything lit, and a picture that
+     flickers and now and then jumps sideways */
+  body[data-style="panel"] #compass-box, body[data-style="panel"] #mapbox, body[data-style="panel"] #travel, body[data-style="panel"] #foot section:not(:first-child), body[data-style="panel"] #profile-box {
+    border-radius: 2.4cqh / 3cqh; overflow: hidden; --glow: 0 0 1.5cqh rgb(var(--p) / .85); --glow-soft: 0 0 1.1cqh rgb(var(--p) / .6);
+    background: radial-gradient(ellipse 70% 62% at 50% 46%, rgb(var(--p) / .13), rgb(var(--p) / .04) 55%, transparent 100%), radial-gradient(120% 100% at 50% 40%, #0f2c1c 0%, #071a10 55%, #020805 100%);
+    box-shadow: inset 0 0 5cqh #000, inset 0 0 1.2cqh rgb(0 0 0 / .95), inset 0 0 0 .35cqh rgb(0 0 0 / .8), 0 0 0 1px #000, 0 1px 0 1px rgb(255 255 255 / .1), 0 0 2.2cqh rgb(var(--p) / .12);
+    text-shadow: 0 0 .5cqh rgb(var(--p) / .7), .12cqh 0 0 rgb(255 60 40 / .16), -.12cqh 0 0 rgb(60 140 255 / .16); animation: cw-flicker 4.3s steps(1) infinite; }
+  body[data-style="panel"] #compass-box::before, body[data-style="panel"] #mapbox::before, body[data-style="panel"] #travel::before, body[data-style="panel"] #foot section:not(:first-child)::before, body[data-style="panel"] #profile-box::before { content: ""; display: block; position: absolute; inset: 0; width: auto; height: auto; border: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(126deg, rgb(255 255 255 / .09) 0, rgb(255 255 255 / .02) 22%, transparent 34%),
+      repeating-linear-gradient(to bottom, rgb(0 0 0 / .5) 0 1.5px, transparent 1.5px 4px),
+      radial-gradient(ellipse 78% 74% at 50% 50%, transparent 52%, rgb(0 0 0 / .72) 100%); }
+  body[data-style="panel"] #compass-box::after, body[data-style="panel"] #mapbox::after, body[data-style="panel"] #travel::after, body[data-style="panel"] #foot section:not(:first-child)::after, body[data-style="panel"] #profile-box::after { content: ""; display: block; position: absolute; left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 34%; border: 0; pointer-events: none; z-index: 4;
+    background: linear-gradient(to bottom, transparent, rgb(var(--p) / .07) 70%, rgb(var(--p) / .2) 97%, transparent); transform: translateY(-110%); animation: cw-sweep 5.2s linear infinite; }
+  body[data-style="panel"] #mapbox::after { animation-duration: 6.7s; } body[data-style="panel"] #travel::after { animation-delay: -2.1s; }
+  body[data-style="panel"] #profile-box::after { animation-duration: 3.9s; animation-delay: -1.3s; } body[data-style="panel"] #foot section:nth-child(3)::after { animation-delay: -3s; }
+  body[data-style="panel"] #navmap, body[data-style="panel"] #profile, body[data-style="panel"] #compass { filter: blur(.45px) contrast(1.35) brightness(1.35) saturate(1.25) drop-shadow(0 0 .55cqh rgb(var(--p) / .7)); animation: cw-jump 7.1s steps(1) infinite; }
+  body[data-style="panel"] #profile { animation-duration: 5.3s; } body[data-style="panel"] #compass { animation-duration: 9.4s; }
+  body[data-style="panel"] #travel > *, body[data-style="panel"] #foot section:not(:first-child) > * { filter: blur(.3px); }
+  @keyframes cw-sweep { from { transform: translateY(-110%); } to { transform: translateY(320%); } }
+  @keyframes cw-flicker { 0%, 100% { opacity: 1; } 7% { opacity: .86; } 8% { opacity: 1; } 31% { opacity: .93; } 32% { opacity: 1; } 55% { opacity: .8; } 56% { opacity: .97; } 57% { opacity: 1; } 78% { opacity: .9; } 79% { opacity: 1; } }
+  @keyframes cw-jump { 0%, 100% { transform: none; } 41% { transform: translateX(.35cqh) skewX(-.6deg); } 42% { transform: translateX(-.2cqh); } 43% { transform: none; } 83% { transform: translateY(.3cqh) scaleY(1.01); } 84% { transform: none; } }
+  body[data-style="panel"].nav #wpnbox { display: none; }   /* the NAV page has no weapons panel, whatever the rules above give it */
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -784,7 +807,7 @@ function weaponName(raw) {
 }
 
 // ---- look: hologram, one of three CRT phosphors, or a cockpit panel of metal plates and green screens. S cycles; ?style=crt-amber in the address sets it; the choice is remembered.
-const STYLES = {holo: 'Hologram', 'crt-amber': 'CRT amber', 'crt-green': 'CRT green', 'crt-3278': 'CRT IBM 3278', panel: 'Cockpit panel'};
+const STYLES = {holo: 'Hologram', 'crt-amber': 'CRT amber', 'crt-green': 'CRT green', 'crt-3278': 'CRT IBM 3278', panel: 'Cold War panel'};
 const look = {name: 'holo', mono: false, p: '90 222 255', bright: '#eafcff'};
 function setStyle(name, announce) {
   if (!STYLES[name]) name = 'holo';
