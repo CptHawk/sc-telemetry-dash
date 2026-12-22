@@ -153,7 +153,7 @@ The wide dashboard has five themes. The standard page and the button panel have 
 | CRT amber | `crt-amber` | Amber phosphor with scan lines, flicker and a pixel font |
 | CRT green | `crt-green` | Green phosphor with scan lines, flicker and a pixel font |
 | CRT IBM 3278 | `crt-3278` | Steady green terminal with the 3270 font, no flicker |
-| Cockpit panel | `panel` | A derelict cold-war control panel: rusted, worn painted steel with real screw heads and part numbers; speed on four nixie tubes and altitude on five, each in its own cut-out; colour segment displays for units and small readouts; framed aircraft-style annunciators; jewel lamps for power and flight systems; round chrome gauges with red needles for shields and hull; fuel on bars of lamp segments with LOW lamps; lit needle meters for the on-foot vitals and surroundings with a red/green air lamp; and green phosphor glass for the compass, landing profile, map, contract, wallet and trade |
+| Cockpit panel | `panel` | A derelict cold-war control panel: rusted, worn painted steel with real screw heads and part numbers; speed on four nixie tubes and altitude on five, each in its own cut-out; colour segment displays for units and small readouts; framed aircraft-style annunciators; jewel lamps for power and flight systems; round black-faced gauges in screwed-down housings for shields and hull; an eight-line segment display for weapons; fuel on bars of lamp segments with LOW lamps; lit needle meters for the on-foot vitals and surroundings with a red/green air lamp; and green phosphor glass for the compass, landing profile, map, contract, wallet and trade |
 
 Three ways to choose one:
 
@@ -276,7 +276,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
 - Cockpit panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
-- Artwork of the cockpit panel theme in `textures/`: the painted-steel plate was generated with Google's Gemini image model; the unlit nixie tube, meter and gauge bezels, jewel lamps and screw heads were generated on a local PC with Z-Image Turbo in ComfyUI. Everything that lights or moves is drawn live over them: the glowing numerals, segment displays, lamp bars, scales and needles.
+- Artwork of the cockpit panel theme in `textures/`: the painted-steel plate was generated with Google's Gemini image model; the unlit nixie tube, meter bezels, jewel lamps and screw heads were generated on a local PC with Z-Image Turbo in ComfyUI. Everything that lights or moves is drawn live over them: the glowing numerals, segment displays, lamp bars, scales and needles.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
 - Trade prices and system map data: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
 - Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).

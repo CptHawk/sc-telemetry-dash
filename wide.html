@@ -627,6 +627,8 @@
   body[data-style="panel"] #cm b.lcd { display: inline-block; margin: 0; font-size: 3.4cqh; line-height: 1; padding: .45cqh .45cqw; text-shadow: none;
     background: linear-gradient(to bottom, #060907, #0c120d 60%, #0a0f0b); border: .28cqh solid #0a0b0c; border-radius: .35cqh;
     box-shadow: inset 0 .3cqh .6cqh #000, inset 0 0 0 1px rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
+  svg.segin .lit { filter: drop-shadow(0 0 .9px currentColor); }
+  svg.dial { filter: drop-shadow(0 .3cqh .4cqh rgb(0 0 0 / .6)); }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -856,43 +858,51 @@ function vuMeter(label, f, text, red, marks) {
   </svg>`;
 }
 
-// Round dashboard gauges for the cockpit panel style: a photographed chrome bezel around a drawn, aged cream face,
-// with a red needle and a small counter window. f is 0-1 or null; text replaces the percentage in the window.
-const DIAL_FACE = id => `<defs><radialGradient id="${id}" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#f3ebcb"/><stop offset=".6" stop-color="#ddd0a2"/><stop offset="1" stop-color="#a8996b"/></radialGradient>
-  <clipPath id="${id}c"><circle cx="100" cy="100" r="86"/></clipPath></defs>
-  <image href="/textures/dial-bezel.png" width="200" height="200"/><circle cx="100" cy="100" r="86" fill="url(#${id})"/>
-  <rect x="14" y="14" width="172" height="172" filter="url(#age)" opacity=".6" clip-path="url(#${id}c)"/>`;
-const DIAL_GLASS = `<circle cx="100" cy="100" r="84" fill="none" stroke="rgb(0 0 0 / .4)" stroke-width="7"/><ellipse cx="74" cy="58" rx="52" ry="26" fill="rgb(255 255 255 / .1)" transform="rotate(-28 74 58)"/>`;
+// Round instruments for the cockpit panel style, drawn to sit with the rest of the plate: a dark flanged housing held
+// by four screws, a black face with aged off-white markings, a pale needle and a small segment readout.
+// f is 0-1 or null; text replaces the percentage in the readout.
+const LUME = '#e3e0c2';
+const DIAL_FACE = id => `<defs><radialGradient id="${id}" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#232625"/><stop offset=".7" stop-color="#101211"/><stop offset="1" stop-color="#060707"/></radialGradient>
+  <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5f66"/><stop offset=".45" stop-color="#22252a"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
+  <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3035"/><stop offset="1" stop-color="#17191c"/></linearGradient>
+  <clipPath id="${id}c"><circle cx="100" cy="100" r="78"/></clipPath></defs>
+  <rect x="3" y="3" width="194" height="194" rx="30" fill="url(#${id}p)" stroke="#060707" stroke-width="1.5"/><rect x="4.5" y="4.5" width="191" height="191" rx="28.5" fill="none" stroke="rgb(255 255 255 / .1)"/>
+  ${[[19, 19, 'a'], [181, 19, 'b'], [19, 181, 'b'], [181, 181, 'a']].map(([x, y, k]) => `<image href="/textures/screw-${k}.png" x="${x - 9}" y="${y - 9}" width="18" height="18"/>`).join('')}
+  <circle cx="100" cy="100" r="90" fill="url(#${id}r)" stroke="#050506" stroke-width="1.2"/><circle cx="100" cy="100" r="82" fill="#050606"/>
+  <circle cx="100" cy="100" r="78" fill="url(#${id})"/><rect x="22" y="22" width="156" height="156" filter="url(#age)" opacity=".28" clip-path="url(#${id}c)"/>`;
+const DIAL_GLASS = `<circle cx="100" cy="100" r="77" fill="none" stroke="rgb(0 0 0 / .55)" stroke-width="5"/><ellipse cx="76" cy="60" rx="50" ry="22" fill="rgb(255 255 255 / .055)" transform="rotate(-28 76 60)"/>`;
 const polar = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+const dialSeg = (text, colour, x, y, w, h) => segDisplay(text, colour).replace('<svg class="seg"', `<svg class="segin" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"`);
 function roundDial(label, f, text, note) {
   const id = 'rd' + label, at = (r, k) => polar(100, 100, r, -125 + 250 * k), k = f == null ? 0 : f, low = f != null && f < .25;
-  let ticks = '', nums = '';
-  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(70, i / 20), [x2, y2] = at(i % 4 ? 64 : 59, i / 20); ticks += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }
-  for (let i = 0; i <= 5; i++) { const [x, y] = at(47, i / 5); nums += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5">${i * 20}</text>`; }
-  const [ax, ay] = at(70, 0), [bx, by] = at(70, .25), [ex, ey] = at(70, 1), [nx, ny] = at(62, k), [tx, ty] = polar(100, 100, 16, -125 + 250 * k + 180);
+  let ticks = '', fine = '', nums = '';
+  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(68, i / 20), [x2, y2] = at(i % 4 ? 63 : 57, i / 20); (i % 4 ? fine : ticks === '' ? ticks : ticks); const seg = `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; if (i % 4) fine += seg; else ticks += seg; }
+  for (let i = 0; i <= 5; i++) { const [x, y] = at(45, i / 5); nums += `<text x="${x.toFixed(1)}" y="${(y + 4.2).toFixed(1)}" text-anchor="middle" font-size="12">${i * 20}</text>`; }
+  const [ax, ay] = at(68, 0), [bx, by] = at(68, .25), [ex, ey] = at(68, 1), [nx, ny] = at(60, k), [tx, ty] = polar(100, 100, 15, -125 + 250 * k + 180);
   return `<div class="dialbox"><svg class="dial" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}">${DIAL_FACE(id)}
-    <g fill="#231d10" font-family="Georgia, 'Times New Roman', serif" font-weight="700">
-      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A70 70 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#231d10" stroke-width="1.6"/>
-      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A70 70 0 0 1 ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#b8261b" stroke-width="5"/>
-      <path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.5"/>${nums}
-      <text x="100" y="80" text-anchor="middle" font-size="13.5" letter-spacing=".5">${esc(label.toUpperCase())}</text>
-      <rect x="72" y="126" width="56" height="18" rx="2" fill="#0c0b09" stroke="#5a5138" stroke-width="1"/>
-      <text x="100" y="139.5" text-anchor="middle" font-size="12" fill="${low ? '#ff6a5a' : '#f2eee0'}" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="600" letter-spacing="1">${f == null ? esc(text || '---') : Math.round(f * 100) + '%'}</text>
+    <g fill="${LUME}" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="600" style="font-stretch:85%">
+      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A68 68 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${LUME}" stroke-width="1.3" opacity=".85"/>
+      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A68 68 0 0 1 ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#c9382b" stroke-width="4.6"/>
+      <path d="${ticks}" fill="none" stroke="${LUME}" stroke-width="2.4"/><path d="${fine}" fill="none" stroke="${LUME}" stroke-width="1.1" opacity=".8"/>${nums}
+      <text x="100" y="77" text-anchor="middle" font-size="10.5" letter-spacing="2.2" opacity=".9">${esc(label.toUpperCase())}</text>
     </g>
-    <path d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#c22a1e" stroke-width="3.4" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#c22a1e" stroke="#7a130c"/><circle cx="97.5" cy="97.5" r="2.6" fill="rgb(255 255 255 / .45)"/>
+    <rect x="68" y="124" width="64" height="21" rx="2.5" fill="#050706" stroke="#2c2f33" stroke-width="1.2"/>
+    ${dialSeg(f == null ? (text || '---') : String(Math.round(f * 100)).padStart(3) + '%', f == null ? '#7f8a80' : low ? '#ff5a4d' : '#7dffb0', 71, 127, 58, 15)}
+    <path d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#f1eedb" stroke-width="3" stroke-linecap="round"/><path d="M${at(44, k).map(v => v.toFixed(1)).join(' ')}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#d6382b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="8.5" fill="#0c0d0d" stroke="#3a3e43"/><circle cx="100" cy="100" r="2.6" fill="#70757c"/>
     ${DIAL_GLASS}</svg><div class="dialcap">${note || '&nbsp;'}</div></div>`;
 }
 function quadDial(faces) {   // four small arcs on one face, like a combination gauge: one needle for each shield face
-  const names = ['Front', 'Back', 'Left', 'Right'], spots = [[66, 82], [134, 82], [66, 140], [134, 140]];
+  const names = ['Front', 'Back', 'Left', 'Right'], spots = [[68, 84], [132, 84], [68, 140], [132, 140]];
   const part = spots.map(([cx, cy], i) => {
-    const k = faces && faces[i] != null ? faces[i] : 0, at = (r, t) => polar(cx, cy, r, -62 + 124 * t), [a1, b1] = at(25, 0), [a2, b2] = at(25, 1), [r1, r2] = at(25, .3), [nx, ny] = at(23, k);
-    return `<path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A25 25 0 0 1 ${a2.toFixed(1)} ${b2.toFixed(1)}" fill="none" stroke="#231d10" stroke-width="1.4"/>
-      <path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A25 25 0 0 1 ${r1.toFixed(1)} ${r2.toFixed(1)}" fill="none" stroke="#b8261b" stroke-width="3.4"/>
-      <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="8.5" letter-spacing=".4">${names[i].toUpperCase()}</text>
-      <path d="M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#c22a1e" stroke-width="2.3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#c22a1e" stroke="#7a130c" stroke-width=".8"/>`;
+    const k = faces && faces[i] != null ? faces[i] : 0, at = (r, t) => polar(cx, cy, r, -62 + 124 * t), [a1, b1] = at(24, 0), [a2, b2] = at(24, 1), [r1, r2] = at(24, .3), [nx, ny] = at(22, k);
+    return `<path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A24 24 0 0 1 ${a2.toFixed(1)} ${b2.toFixed(1)}" fill="none" stroke="${LUME}" stroke-width="1.3" opacity=".85"/>
+      <path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A24 24 0 0 1 ${r1.toFixed(1)} ${r2.toFixed(1)}" fill="none" stroke="#c9382b" stroke-width="3.2"/>
+      <text x="${cx}" y="${cy + 12.5}" text-anchor="middle" font-size="7.6" letter-spacing="1.2" opacity=".9">${names[i].toUpperCase()}</text>
+      <path d="M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#f1eedb" stroke-width="2.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.6" fill="#0c0d0d" stroke="#3a3e43" stroke-width=".8"/>`;
   }).join('');
   return `<div class="dialbox"><svg class="dial" viewBox="0 0 200 200" role="img" aria-label="Shield faces">${DIAL_FACE('rdq')}
-    <g fill="#231d10" font-family="Georgia, 'Times New Roman', serif" font-weight="700">${part}</g>${DIAL_GLASS}</svg><div class="dialcap">${faces ? 'Shield faces' : 'Single shield'}</div></div>`;
+    <g fill="${LUME}" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="600" style="font-stretch:85%">${part}</g>${DIAL_GLASS}</svg><div class="dialcap">${faces ? 'Shield faces' : 'Single shield'}</div></div>`;
 }
 
 const LAMPS = ['pwr','wpn','thr','shld','cool','qdrv','radr','prox','hit','misl'];
