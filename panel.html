@@ -25,6 +25,7 @@
   #app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px;
     padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
   header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #brand-logo { height: 34px; flex: none; }
   #ship { font-size: 20px; color: var(--cyan); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 10px rgb(var(--p) / .5); }
   #info { flex: 1; font-size: 14px; color: var(--dim); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status, #full { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); color: var(--dim); background: none; text-transform: uppercase; letter-spacing: .16em; white-space: nowrap; }
@@ -68,7 +69,7 @@
 <body>
 <div id="app">
   <header>
-    <div id="ship">—</div><div id="info"></div>
+    <img id="brand-logo" alt="" hidden><div id="ship">—</div><div id="info"></div>
     <div id="status">waiting</div><button id="full">Full screen</button>
   </header>
   <div id="pages"></div>
@@ -303,6 +304,11 @@ $('full').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Full screen is not available here'));
 });
 document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Exit full' : 'Full screen'; });
+// your own badge and name, if brand.json sets them (see README): shown at the start of the header
+fetch('/brand').then(r => r.json()).then(b => {
+  if (!b.logo) return;
+  const el = document.getElementById('brand-logo'); el.src = '/brand-logo'; el.title = el.alt = b.name || ''; el.hidden = false;
+}).catch(() => {});
 </script>
 </body>
 </html>

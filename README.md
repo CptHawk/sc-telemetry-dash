@@ -173,7 +173,7 @@ The dashboard can carry your name or your organisation's, with a small badge. Pu
 {"name": "My Org", "logo": "brand.png"}
 ```
 
-`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder; a PNG with a transparent background looks best. The Cold War panel theme shows it on a name strip along the bottom edge, with the ship and link state. The other themes show it as one more cell at the end of the top strip, with the badge tinted to the theme's colour. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
+`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder; a PNG with a transparent background looks best. The Cold War panel theme shows it on a name strip along the bottom edge, with the ship and link state. The other themes show it as one more cell at the end of the top strip, with the badge tinted to the theme's colour. The standard page and the button panel show the badge at the start of their header. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
 
 ## Fitting your screen
 

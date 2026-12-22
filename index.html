@@ -18,6 +18,7 @@
   }
   #app { height: 100vh; display: grid; grid-template-rows: auto 1fr; gap: 1vh; padding: 1.2vh 1.2vw; }
   header { display: flex; align-items: baseline; gap: 1.5vw; border-bottom: 1px solid var(--line); padding-bottom: .8vh; }
+  #brand-logo { height: 4.6vh; align-self: center; filter: drop-shadow(0 0 .6vh rgb(0 0 0 / .6)); }
   #ship { font-size: 3.4vh; font-weight: 600; color: var(--cyan); text-transform: uppercase; }
   #sub { color: var(--dim); font-size: 1.9vh; text-transform: uppercase; }
   #status { margin-left: auto; font-size: 1.7vh; padding: .3vh 1vw; border: 1px solid var(--dim); border-radius: 2vh; color: var(--dim); text-transform: uppercase; }
@@ -69,7 +70,7 @@
 <body class="idle">
 <div id="app">
   <header>
-    <div id="ship">—</div><div id="sub"></div><div id="status">waiting</div>
+    <img id="brand-logo" alt="" hidden><div id="ship">—</div><div id="sub"></div><div id="status">waiting</div>
   </header>
   <main>
     <div class="col c1">
@@ -291,6 +292,11 @@ function connect() {
   };
 }
 connect();
+// your own badge and name, if brand.json sets them (see README): shown at the start of the header
+fetch('/brand').then(r => r.json()).then(b => {
+  if (!b.logo) return;
+  const el = document.getElementById('brand-logo'); el.src = '/brand-logo'; el.title = el.alt = b.name || ''; el.hidden = false;
+}).catch(() => {});
 </script>
 </body>
 </html>
