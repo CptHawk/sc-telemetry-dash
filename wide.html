@@ -519,6 +519,15 @@
   body[data-style="panel"] #g, body[data-style="panel"] #gmax { border-width: .22cqh; border-radius: .45cqh; }
   body[data-style="panel"].nav .big { font-size: 6.2cqh; } body[data-style="panel"].brand.nav .big { font-size: 5.6cqh; }
   body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { font-size: 4.2cqh; }
+  /* IN-12 style tubes: wide faces with the numeral filling the glass behind a square grid, packed side by side;
+     the decimal point and thousands mark are small neon lamps between them */
+  /* the unlit numerals: all ten wire cathodes stacked a little apart, faint, in front of the photograph */
+  .nx { --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cg fill='none' stroke='rgb%28226,160,112%29' stroke-opacity='.5' stroke-width='1.5' font-family='Bahnschrift, Arial Narrow, Arial, sans-serif' font-weight='300' font-size='128' text-anchor='middle'%3E%3Ctext x='45.0' y='113.4'%3E6%3C/text%3E%3Ctext x='46.1' y='116.0'%3E2%3C/text%3E%3Ctext x='47.2' y='118.6'%3E8%3C/text%3E%3Ctext x='48.4' y='114.7'%3E3%3C/text%3E%3Ctext x='49.5' y='117.3'%3E9%3C/text%3E%3Ctext x='50.5' y='113.4'%3E5%3C/text%3E%3Ctext x='51.6' y='116.0'%3E0%3C/text%3E%3Ctext x='52.8' y='118.6'%3E4%3C/text%3E%3Ctext x='53.9' y='114.7'%3E1%3C/text%3E%3Ctext x='55.0' y='117.3'%3E7%3C/text%3E%3C/g%3E%3C/svg%3E"); }
+  .nx { width: .8em; margin: 0 -.045em; background: var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie.jpg?v=3) calc(var(--i, 0) * 11.1111%) 0 / 1000% 100% no-repeat;
+    -webkit-mask-image: radial-gradient(ellipse 70% 66% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(ellipse 70% 66% at 50% 50%, #000 72%, transparent 100%); }
+  .nx.dash { background: var(--ghost) 50% 47% / 60% 60% no-repeat, radial-gradient(ellipse 34% 7% at 50% 50%, #ffd9a8 0 40%, #ff8a2a 70%, transparent 100%), radial-gradient(ellipse 60% 30% at 50% 50%, rgb(255 96 20 / .35), transparent 100%), #0a0604; }
+  .nx.sep { width: .13em; margin: 0 .01em; background: none; -webkit-mask-image: none; mask-image: none; }
+  .nx.sep::after { width: .11em; height: .15em; margin-left: -.055em; bottom: .16em; border-radius: 45%; background: radial-gradient(circle at 50% 45%, #fff3d6, #ffb066 45%, #ff7a1a 80%); box-shadow: 0 0 .07em #ff8a2a, 0 0 .22em #ff5a00, 0 0 0 .012em rgb(255 220 180 / .35); }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -815,7 +824,7 @@ function put(id, text) {
   if (look.name !== 'panel') { el.textContent = text; return; }
   if (el.dataset.nx === text && el.firstElementChild) return;
   el.dataset.nx = text;
-  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx" style="--i:10">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx dash">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
 function fitBig(id) {
   const el = $(id), key = el.textContent.length + look.name + innerWidth + document.body.className;
