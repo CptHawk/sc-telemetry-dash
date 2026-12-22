@@ -511,6 +511,14 @@
   body[data-style="panel"]::before { opacity: .42; }
   body[data-style="panel"] h2 { color: #d9d2b8; opacity: .92; box-shadow: inset 0 0 0 1px rgb(235 225 190 / .2), 0 1px 2px rgb(0 0 0 / .8); }
   body[data-style="panel"] { --ivory: #e6e0cb; }
+  /* tubes stand shoulder to shoulder in a thin-framed window */
+  .nx { width: .57em; margin: 0 -.07em;
+    -webkit-mask-image: radial-gradient(ellipse 66% 64% at 50% 52%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 66% 64% at 50% 52%, #000 66%, transparent 100%); }
+  .nx.sep { width: .1em; margin: 0 .03em; }
+  body[data-style="panel"] .big, body[data-style="panel"] #g, body[data-style="panel"] #gmax { padding: 0 .09em; border-width: .28cqh; border-radius: .6cqh; box-shadow: inset 0 .6cqh 1.2cqh #000, 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px rgb(0 0 0 / .6); }
+  body[data-style="panel"] #g, body[data-style="panel"] #gmax { border-width: .22cqh; border-radius: .45cqh; }
+  body[data-style="panel"].nav .big { font-size: 6.2cqh; } body[data-style="panel"].brand.nav .big { font-size: 5.6cqh; }
+  body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { font-size: 4.2cqh; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
