@@ -228,6 +228,34 @@
   body[data-style^="crt"] .gain, body[data-style^="crt"] .loss { color: rgb(var(--p)); }
   body[data-style="crt-green"] #c-time { font-size: 9cqh; } body[data-style="crt-green"] #w-bal { font-size: 6cqh; }
   body[data-style="crt-green"] table.list { font-size: 1.9cqh; } body[data-style="crt-green"] .route .r1 { font-size: 2cqh; } body[data-style="crt-green"] .route .r2 { font-size: 2.8cqh; } body[data-style="crt-green"] .route .r2 em { font-size: 1.7cqh; } body[data-style="crt-green"] .route .r3, body[data-style="crt-green"] #env { font-size: 1.6cqh; } body[data-style="crt-green"] #c-title { font-size: 4cqh; } body[data-style="crt-green"] #c-obj { font-size: 3cqh; }
+  /* NAV page: in NAV mode the weapons and landing panels give way to a system map and a travel panel, and the
+     speed, flight-system and power panels are drawn smaller. N switches between automatic, always and never. */
+  #mapbox, #travel, .navonly { display: none; }
+  #mapbox { padding: 0; } #navmap { position: absolute; inset: 0; width: 100%; height: 100%; }
+  body.nav #mid { grid-template-columns: .88fr 3.05fr 1.05fr; grid-template-rows: auto minmax(0, 1fr); row-gap: .8cqh; }
+  body.nav #mid > section:nth-child(2) { grid-area: 1 / 1; } body.nav .stack { grid-area: 2 / 1; }
+  body.nav #mapbox { grid-area: 1 / 2 / 3 / 3; } body.nav #travel { grid-area: 1 / 3 / 3 / 4; }
+  body.nav #wpnbox, body.nav #altbox { display: none; }
+  body.nav #mapbox, body.nav .navonly { display: block; } body.nav #travel { display: flex; flex-direction: column; }
+  body.nav .big { font-size: 7.5cqh; } body.nav #mid .unit { font-size: 2cqh; }
+  body.nav #mid .row { grid-template-columns: repeat(3, 1fr); row-gap: 1cqh; margin-top: 1.2cqh; }
+  body.nav #travel .row { grid-template-columns: repeat(2, 1fr); row-gap: 1.4cqh; } body.nav #travel .stat .v { font-size: 4cqh; }
+  body.nav #mid section { padding-top: .9cqh; padding-bottom: .9cqh; } body.nav #mid h2 { margin-bottom: .5cqh; }
+  body.nav #mid .stat .v { font-size: 2.9cqh; } body.nav #mid .stat .k { font-size: 1.25cqh; letter-spacing: .1em; }
+  body.nav .chip { font-size: 1.4cqh; letter-spacing: .03em; padding: .6cqh 0; } body.nav #flags { grid-template-columns: repeat(4, 1fr); }
+  body.nav .stack { gap: .8cqh; } body.nav .grid3 { gap: .6cqh; }
+  #tv-state { font-size: 2.3cqh; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  #tv-dest { font-size: 4.4cqh; line-height: 1.15; margin-top: .8cqh; text-shadow: var(--glow-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tv-where { font-size: 1.9cqh; color: var(--dim); text-transform: uppercase; letter-spacing: .14em; margin-top: .4cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tv-eta { font-size: 11cqh; line-height: .95; font-weight: 200; margin-top: 1.8cqh; text-shadow: var(--glow); white-space: nowrap; }
+  #tv-eta small { display: block; font-size: 1.7cqh; color: var(--dim); letter-spacing: .2em; text-transform: uppercase; font-weight: 400; margin-top: .8cqh; text-shadow: none; }
+  #tv-near { margin-top: 1cqh; } #tv-near td.n { width: 34%; }
+  #tv-stats { margin-top: auto !important; }
+  body[data-style^="crt"] #tv-eta { font-weight: 400; }
+  body[data-style^="crt"].nav .chip { font-size: 1.5cqh; }
+  body[data-style="crt-green"].nav .chip { font-size: 1.2cqh; padding: .45cqh 0; } body[data-style="crt-green"] #tv-eta { font-size: 9cqh; } body[data-style="crt-green"] #tv-dest { font-size: 3.5cqh; }
+  body[data-style^="crt"].nav .big { font-size: 9cqh; line-height: .9; }
+  body[data-style="crt-green"].nav #mid .stat .v { font-size: 2.6cqh; } body[data-style="crt-green"].nav #travel .stat .v { font-size: 3.2cqh; } body[data-style="crt-green"].nav .big { font-size: 7cqh; line-height: 1; }
   #toast { position: fixed; left: 50%; top: 9cqh; transform: translateX(-50%); z-index: 7; padding: 1cqh 1.4cqw; font-size: 2.2cqh; text-transform: uppercase; letter-spacing: .14em;
     color: var(--cyan); background: rgb(0 0 0 / .8); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.show { opacity: 1; }
@@ -244,7 +272,7 @@
   </div>
 
   <div id="mid">
-    <section>
+    <section id="wpnbox">
       <h2>Weapons <span id="preset"></span></h2>
       <ul id="weapons"></ul>
       <div id="cm"></div>
@@ -257,6 +285,8 @@
         <div class="stat"><div class="v" id="gmax">—</div><div class="k">G peak</div></div>
         <div class="stat"><div class="v" id="boost">—</div><div class="k">Boost out</div></div>
         <div class="stat"><div class="v" id="landed">—</div><div class="k">State</div></div>
+        <div class="stat navonly"><div class="v" id="n-alt">—</div><div class="k">Altitude m</div></div>
+        <div class="stat navonly"><div class="v" id="n-vsi">—</div><div class="k">Vert m/s</div></div>
       </div>
     </section>
     <section id="altbox">
@@ -273,6 +303,19 @@
       <section><h2>Flight systems</h2><div class="grid3" id="flags"></div></section>
       <section><h2>Power</h2><div class="grid3" id="power"></div></section>
     </div>
+    <section id="mapbox"><canvas id="navmap"></canvas></section>
+    <section id="travel">
+      <h2>Travel</h2>
+      <div id="tv-state"></div><div id="tv-dest"></div><div id="tv-where"></div>
+      <div id="tv-eta"></div>
+      <table class="list" id="tv-near"></table>
+      <div class="row" id="tv-stats">
+        <div class="stat"><div class="v" id="tv-dist">—</div><div class="k">Distance left</div></div>
+        <div class="stat"><div class="v" id="tv-trip">—</div><div class="k">Trip done</div></div>
+        <div class="stat"><div class="v" id="tv-fuel">—</div><div class="k">Quantum fuel</div></div>
+        <div class="stat"><div class="v" id="tv-jumps">—</div><div class="k">Jumps left</div></div>
+      </div>
+    </section>
   </div>
 
   <div id="ann"></div>
@@ -415,7 +458,7 @@ function cell(id, text, small) {
 }
 // The two big readouts shrink when the number is too long for its panel (1,200 m/s in NAV, 120,000 m up).
 function fitBig(id) {
-  const el = $(id), key = el.textContent.length + look.name + innerWidth;
+  const el = $(id), key = el.textContent.length + look.name + innerWidth + document.body.className;
   if (el.dataset.fit === key) return;
   el.dataset.fit = key; el.style.fontSize = '';
   const room = el.parentElement.clientWidth - el.nextElementSibling.offsetWidth - 12, w = el.offsetWidth;
@@ -758,11 +801,199 @@ function renderFoot(d, actor, as, names, con, left) {
   $('t-fine').textContent = t && t.updated ? 'Player-reported prices from UEX · list fetched ' + ago(d.now - t.updated) + ' ago' : '';
 }
 
+// ===================== NAV page: system map and travel panel =====================
+// The game names where the ship is (system > planet > moon > place) but gives no coordinates. /map has each
+// system's planets, Lagrange points and gateways laid out from UEX's table of distances between them, and an
+// index from place names to the body they belong to. So the ship is drawn at the body it is at, and during a
+// quantum jump it moves along the line to the destination by the share of the distance already covered.
+// Moons and stations are a ring around the planet the ship is at: what is there, not where it is.
+const key = s => { const k = String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return k.length > 6 && k.endsWith('system') ? k.slice(0, -6) : k; };
+const sysmap = {data: null, t: -99};
+function loadMap() {
+  const t = secs();
+  if ((sysmap.data && sysmap.data.status === 'ok') || t - sysmap.t < 5) return;
+  sysmap.t = t;
+  fetch('/map').then(r => r.json()).then(j => { sysmap.data = j; }).catch(() => {});
+}
+// a name -> {body, ring}: exact first, then the longest indexed name that it starts with (or that starts with it)
+function lookup(sys, name) {
+  const k = key(name); if (k.length < 3) return null;
+  let e = sys.index[k];
+  if (!e) { let best = ''; for (const x in sys.index) if (x.length >= 4 && x.length > best.length && (k.startsWith(x) || (k.length >= 4 && x.startsWith(k)))) best = x; e = sys.index[best]; }
+  if (!e) return null;
+  const body = sys.bodies.find(b => b.id === e[0]);
+  return body ? {sys, body, ring: e[1] && body.ring.some(r => r.name === e[1]) ? e[1] : null} : null;
+}
+// names: the location from widest to narrowest
+function locate(names) {
+  const all = sysmap.data && sysmap.data.systems || {}, sk = names.map(key).find(k => all[k]);
+  if (!sk) return null;
+  for (let i = names.length - 1; i >= 0; i--) {
+    if (key(names[i]) === sk) continue;
+    const hit = lookup(all[sk], names[i]);
+    if (hit) return {...hit, label: names[names.length - 1]};
+  }
+  return {sys: all[sk], body: null, ring: null, label: names[names.length - 1]};
+}
+function findDest(name, sys) {
+  if (!name) return null;
+  const all = sysmap.data && sysmap.data.systems || {};
+  for (const s of [sys, ...Object.values(all)]) { const hit = s && lookup(s, name); if (hit) return {...hit, label: name}; }
+  return null;
+}
+// here: where the ship is; from/to/f: the jump in progress; hold: where a finished jump left the ship, used
+// until the game's location name changes (it may keep naming the old place for a while, or name nothing)
+const route = {sys: null, here: null, from: null, to: null, f: null, hold: null, stale: null, was: false};
+function feedRoute(names, qs, destName, f) {
+  const found = locate(names), travelling = qs === 'TRAVELING';
+  if (found) route.sys = found.sys;
+  const label = names.join('>');
+  if (travelling && !route.was) { route.from = route.here; route.hold = null; }
+  if (!travelling && route.was) {
+    // arrived, or dropped out on the way: the ship stays where the jump left it
+    if (route.to && route.from && route.f != null) { route.hold = route.f >= .9 ? route.to : {...route.to, mid: {from: route.from, f: route.f}}; route.stale = route.label; }
+  }
+  route.was = travelling;
+  if (!travelling) {
+    if (route.hold && label !== route.stale && found && found.body) route.hold = null;
+    route.here = route.hold || (found && found.body ? found : route.here);
+    route.from = null; route.label = label;
+  }
+  route.to = destName && (qs === 'TRAVELING' || qs === 'ALIGNING') ? findDest(destName, route.sys) : null;
+  if (route.to && route.to.sys !== route.sys) route.to = {...route.to, far: true};
+  route.f = travelling ? f : null;
+}
+function drawMap() {
+  requestAnimationFrame(drawMap);
+  const cv = $('navmap'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'), u = H / 100, m = look.mono ? 1.2 : 1, now = performance.now() / 1000;
+  const face = look.mono ? getComputedStyle(document.body).fontFamily : 'Bahnschrift, "Segoe UI", sans-serif';
+  const bright = look.mono ? ink(1) : '#eafcff';
+  c.clearRect(0, 0, W, H); c.setLineDash([]); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; c.lineWidth = dpr;
+  const text = (t, x, y, size, colour, align) => { c.font = `400 ${size * m * u}px ${face}`; c.fillStyle = colour; c.textAlign = align || 'left'; c.fillText(t, x, y); };
+  const sys = route.sys;
+  if (!sys) {
+    text(!sysmap.data || sysmap.data.status === 'loading' ? 'DOWNLOADING MAP DATA…' : sysmap.data.status === 'ok' ? 'NO MAP FOR THIS LOCATION' : 'MAP DATA NOT AVAILABLE', W / 2, H / 2, 4.5, ink(.3), 'center');
+    return;
+  }
+  // The plane of the system is seen at a slant, which uses the wide panel; distances from the star are
+  // compressed (power .62) so the inner planets are not crowded by a far gateway.
+  const rmax = Math.max(...sys.bodies.map(b => b.r)), Ry = H * .46, Rx = Math.min(W * .44, Ry * 2.6), cx = W / 2, cy = H * .53;
+  const sc = r => Math.pow(r / rmax, .62);
+  const at = b => [cx + b.x / b.r * sc(b.r) * Rx, cy - b.y / b.r * sc(b.r) * Ry];
+  const travelling = route.f != null && route.from && route.to && !route.to.far;
+  const local = travelling && route.from.body === route.to.body;
+  const focus = travelling ? (local ? route.to.body : null) : route.here && !route.here.mid ? route.here.body : null;
+  const ringAt = (b, name) => { const i = b.ring.findIndex(r => r.name === name), [x, y] = at(b), a = -Math.PI / 2 + (i + .5) * 2 * Math.PI / b.ring.length; return [x + Math.cos(a) * 15 * u, y + Math.sin(a) * 8.5 * u]; };
+  const spot = l => l.mid ? (() => { const a = spot(l.mid.from), b = spot({...l, mid: null}); return [a[0] + (b[0] - a[0]) * l.mid.f, a[1] + (b[1] - a[1]) * l.mid.f]; })()
+    : l.ring && l.body === focus ? ringAt(l.body, l.ring) : at(l.body);
+  const involved = b => [route.here, route.from, route.to].some(l => l && l.body === b);
+
+  // orbits of the planets, and the star
+  for (const b of sys.bodies) if (b.kind === 'planet') { c.strokeStyle = ink(look.mono ? .22 : .11); c.beginPath(); c.ellipse(cx, cy, sc(b.r) * Rx, sc(b.r) * Ry, 0, 0, 7); c.stroke(); }
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 5 * u); glow.addColorStop(0, ink(.95)); glow.addColorStop(.25, ink(.5)); glow.addColorStop(1, ink(0));
+  c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, 5 * u, 0, 7); c.fill();
+
+  // the ring of moons and stations around the planet the ship is at
+  if (focus && focus.ring.length) {
+    const [fx, fy] = at(focus);
+    c.strokeStyle = ink(.3); c.setLineDash([u, u]); c.beginPath(); c.ellipse(fx, fy, 15 * u, 8.5 * u, 0, 0, 7); c.stroke(); c.setLineDash([]);
+    for (const r of focus.ring) {
+      const [x, y] = ringAt(focus, r.name), on = [route.here, route.to].some(l => l && l.body === focus && l.ring === r.name);
+      c.fillStyle = on ? bright : ink(.75); c.beginPath();
+      if (r.kind === 'moon') c.arc(x, y, .8 * u, 0, 7); else c.rect(x - .6 * u, y - .6 * u, 1.2 * u, 1.2 * u);
+      c.fill();
+      text(r.name.toUpperCase(), x + (x < fx ? -1.6 : 1.6) * u, y + (y < fy ? -1.2 : 3.4) * u, 3, on ? bright : ink(.7), x < fx ? 'right' : 'left');
+    }
+  }
+  // bodies. Lagrange points are only named when they are L3, L4 or L5 (L1 and L2 sit on top of their planet) or in use.
+  for (const b of sys.bodies) {
+    const [x, y] = at(b), inv = involved(b), side = x > W * .82 ? -1 : 1, hide = focus && focus.ring.length && b !== focus && Math.hypot((x - at(focus)[0]) / 15, (y - at(focus)[1]) / 8.5) < u * 1.25;
+    if (b.kind === 'planet') {
+      c.fillStyle = ink(.95); c.shadowColor = ink(.9); c.shadowBlur = 2 * u; c.beginPath(); c.arc(x, y, 1.7 * u, 0, 7); c.fill(); c.shadowBlur = 0;
+      text(b.name.toUpperCase(), x + side * 2.8 * u, y + 1.6 * u, 4.4, inv ? bright : ink(.85), side < 0 ? 'right' : 'left');
+    } else if (b.kind === 'lagrange') {
+      c.fillStyle = ink(inv ? .9 : .4); c.beginPath(); c.arc(x, y, (inv ? .8 : .5) * u, 0, 7); c.fill();
+      if (!hide && (inv || !/L[12]$/.test(b.name))) text(b.name, x + side * 1.3 * u, y + 1 * u, 2.7, ink(inv ? .9 : .38), side < 0 ? 'right' : 'left');
+    } else {
+      c.strokeStyle = ink(inv ? 1 : .7); c.lineWidth = 1.5 * dpr; c.beginPath();
+      if (b.kind === 'gateway') { c.moveTo(x, y - 1.5 * u); c.lineTo(x + 1.5 * u, y); c.lineTo(x, y + 1.5 * u); c.lineTo(x - 1.5 * u, y); c.closePath(); }
+      else c.rect(x - u, y - u, 2 * u, 2 * u);
+      c.stroke(); c.lineWidth = dpr;
+      if (!hide) text(b.name.toUpperCase(), x + side * 2.4 * u, y + 1.2 * u, 3.2, ink(inv ? .95 : .6), side < 0 ? 'right' : 'left');
+    }
+  }
+  // the route: dashed to the destination, solid where already flown
+  let ship = route.here && route.here.body ? spot(route.here) : null, heading = -Math.PI / 2;
+  const to = route.to && !route.to.far ? spot(route.to) : null, from = travelling ? spot(route.from) : ship;
+  if (to && from) {
+    heading = Math.atan2(to[1] - from[1], to[0] - from[0]);
+    c.strokeStyle = ink(.5); c.setLineDash([1.6 * u, 1.4 * u]); c.lineDashOffset = -now * 3 * u; c.beginPath(); c.moveTo(from[0], from[1]); c.lineTo(to[0], to[1]); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
+    if (travelling) {
+      ship = [from[0] + (to[0] - from[0]) * route.f, from[1] + (to[1] - from[1]) * route.f];
+      c.strokeStyle = bright; c.lineWidth = 2 * dpr; c.shadowColor = ink(.9); c.shadowBlur = 1.5 * u; c.beginPath(); c.moveTo(from[0], from[1]); c.lineTo(ship[0], ship[1]); c.stroke(); c.shadowBlur = 0; c.lineWidth = dpr;
+    }
+  }
+  if (to) {   // destination: corner brackets (also when the page was opened mid-jump and the start is not known)
+    const s = 3.2 * u, g = 1.2 * u; c.strokeStyle = look.mono ? ink(1) : look.amber; c.lineWidth = 2 * dpr; c.beginPath();
+    for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(to[0] + dx * s, to[1] + dy * (s - g)); c.lineTo(to[0] + dx * s, to[1] + dy * s); c.lineTo(to[0] + dx * (s - g), to[1] + dy * s); }
+    c.stroke(); c.lineWidth = dpr;
+  }
+  // the ship: an arrowhead along the route (pointing up when there is none), inside a slow pulse
+  if (ship) {
+    const pulse = (now % 2) / 2;
+    c.strokeStyle = ink(.7 * (1 - pulse)); c.beginPath(); c.arc(ship[0], ship[1], (2.5 + 4 * pulse) * u, 0, 7); c.stroke();
+    c.save(); c.translate(ship[0], ship[1]); c.rotate(heading);
+    c.beginPath(); c.moveTo(2.6 * u, 0); c.lineTo(-1.8 * u, -1.7 * u); c.lineTo(-.8 * u, 0); c.lineTo(-1.8 * u, 1.7 * u); c.closePath();
+    c.fillStyle = bright; c.shadowColor = ink(1); c.shadowBlur = 2.5 * u; c.fill(); c.shadowBlur = 0; c.restore();
+  }
+  text((sys.name + ' system').toUpperCase(), 2 * u, 6.5 * u, 4, ink(.6));
+  text(route.to && route.to.far ? 'DESTINATION IS IN THE ' + route.to.sys.name.toUpperCase() + ' SYSTEM' : !ship ? 'SHIP POSITION NOT KNOWN' : route.here && route.here.mid && !travelling ? (route.here.mid.from.body === route.here.body ? 'NEAR ' : 'BETWEEN ' + route.here.mid.from.body.name.toUpperCase() + ' AND ') + route.here.body.name.toUpperCase() : '', 2 * u, 11.5 * u, 3, ink(.5));
+  text('LAID OUT FROM UEX DISTANCES · MOONS AND STATIONS NOT TO SCALE', 2 * u, H - 2.5 * u, 2.5, ink(.3));
+}
+requestAnimationFrame(drawMap);
+
+// N: map page automatic (in NAV mode), always (whenever seated), or never
+const NAV_PREFS = {auto: 'Map page in NAV mode', on: 'Map page always', off: 'Map page off'};
+let navPref = 'auto';
+try { navPref = NAV_PREFS[localStorage.getItem('wide-nav')] ? localStorage.getItem('wide-nav') : 'auto'; } catch (e) {}
+{ const want = new URLSearchParams(location.search).get('nav'); if (want) navPref = {1: 'on', 0: 'off'}[want] || (NAV_PREFS[want] ? want : navPref); }
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.altKey || e.metaKey) return;
+  const names = Object.keys(NAV_PREFS); navPref = names[(names.indexOf(navPref) + 1) % names.length];
+  try { localStorage.setItem('wide-nav', navPref); } catch (err) {}
+  note(NAV_PREFS[navPref] + ' — N changes it');
+});
+const gm = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function renderTravel(q, qs, qWord, dest, f, ins) {
+  const to = route.to, here = route.here, going = qs === 'TRAVELING', aligning = qs === 'ALIGNING', set = (going || aligning) && dest;
+  $('tv-state').textContent = !qs || qs === 'UNSPECIFIED' ? 'Quantum drive' : qs === 'IDLE' ? 'Drive ready' : qs === 'OFF' ? 'Drive off' : qs === 'ALIGNING' ? 'Aligning' : qs === 'COOLDOWN' ? 'Cooling down' : qWord;
+  $('tv-state').style.color = going ? 'var(--cyan)' : aligning || qs === 'COOLDOWN' ? 'var(--amber)' : '';
+  $('tv-dest').textContent = set ? dest : here && here.body ? (here.mid ? 'Deep space' : here.label) : 'No position';
+  $('tv-where').textContent = set
+    ? (to ? [to.ring, key(to.body.name) !== key(dest) ? to.body.name : '', to.sys.name].filter((x, i, a) => x && key(x) !== key(dest) && a.indexOf(x) === i).join(' · ') : 'not on the map')
+    : here && here.body ? ['you are here', here.ring, key(here.body.name) !== key(here.label) ? here.body.name : ''].filter(Boolean).join(' · ') : '';
+  const apart = to && !to.far && (route.from || here) && (route.from || here).body && (route.from || here).body !== to.body ? gm((route.from || here).body, to.body) : null;
+  $('tv-eta').innerHTML = going && q.eta_seconds != null ? esc(clock(q.eta_seconds)) + '<small>to arrival</small>'
+    : aligning ? Math.round(clamp(q.calibration_ratio) * 100) + '%<small>calibrated · spool ' + Math.round(clamp(q.spool_ratio) * 100) + '%' + (apart ? ' · ' + apart.toFixed(0) + ' Gm away' : '') + '</small>' : '';
+  // nothing set: the bodies nearest to where the ship is
+  const near = !set && here && here.body && !here.mid ? here.sys.bodies.filter(b => b !== here.body && b.kind !== 'lagrange').map(b => [b, gm(b, here.body)]).sort((a, b) => a[1] - b[1]).slice(0, 5) : [];
+  $('tv-near').innerHTML = near.map(([b, d]) => `<tr><td>${esc(b.name)}</td><td class="n">${d < 1 ? '<1' : d.toFixed(0)} Gm</td></tr>`).join('');
+  $('tv-dist').textContent = going && q.remaining_distance_m != null ? dist(q.remaining_distance_m) : '—';
+  $('tv-trip').textContent = going && f != null ? Math.round(f * 100) + '%' : '—';
+  $('tv-fuel').textContent = ins.quantum_fuel != null ? Math.round(clamp(ins.quantum_fuel) * 100) + '%' : '—';
+  $('tv-fuel').style.color = ins.quantum_fuel != null ? grade(ins.quantum_fuel) : '';
+  $('tv-jumps').textContent = mem.jumps != null ? mem.jumps : '—';
+}
+
 // ---- per-ship memory for the estimates below; cleared when the ship changes
 const mem = {};
 function resetMem(ship) {
   Object.assign(mem, {ship, h2: [], h2T: 0, qStart: null, qUse: null, qFirst: null, wasTravel: false,
-    boost: null, boostRate: 0, boostT: 0, sh: [], hull: null, hit: null, lamps: {},
+    boost: null, boostRate: 0, boostT: 0, sh: [], hull: null, hit: null, lamps: {}, jumps: null,
     lvPrev: null, hpPrev: null, dmgT: -99, h2Good: null, h2GoodT: 0});
 }
 resetMem(null);
@@ -939,6 +1170,11 @@ function render(d) {
   const left = con && con.ends_at_unix_ms ? (Number(con.ends_at_unix_ms) - Date.now()) / 1000 : null;
   $('con-k').textContent = 'Contract' + (con && con.objectives_total ? ` · ${con.objectives_completed || 0}/${con.objectives_total}` : '') + (left != null ? ' · ' + clock(left) + ' left' : '');
 
+  // ---- NAV page: in NAV mode (or always, see N) the map and travel panel replace the weapons and landing panels
+  const navMode = !!mm && mm.mode === 'VEHICLE_MASTER_MODE_NAVIGATION';
+  document.body.classList.toggle('nav', !!veh && (navPref === 'on' || (navPref === 'auto' && navMode)));
+  if (veh) { loadMap(); feedRoute(names, qs, dest, trip); }
+
   // ---- on foot (no vehicle frame): the three ship bands give way to the on-foot page
   document.body.classList.toggle('foot', !veh);
   if (!veh) renderFoot(d, actor, as, names, con, left);
@@ -970,6 +1206,7 @@ function render(d) {
   $('vsi').textContent = hasVs ? (vs > .5 ? '+' : '') + num(vs) : '—';
   $('vsi').style.color = hasVs && vs < -50 ? 'var(--amber)' : '';
   $('atm').textContent = veh ? num(ins.atmospheric_density, 2) : '—';
+  $('n-alt').textContent = num(ins.altitude); $('n-vsi').textContent = $('vsi').textContent; $('n-vsi').style.color = $('vsi').style.color;
   feedProfile(!!veh && (agl != null ? agl < PROFILE_MAX : onPlanet && ins.altitude < PROFILE_MAX), ins, /DEPLOYED$/.test(fst.gear || ''), agl, rawAgl);
   landingAlerts(veh, ins, fst, agl);
   tape.target = veh && onPlanet && isFinite(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null;
@@ -1025,10 +1262,12 @@ function render(d) {
     })()),
     (() => {
       const jumps = veh ? jumpsLeft(ins.quantum_fuel, qs === 'TRAVELING') : null;
+      mem.jumps = jumps;
       return ['Quantum fuel', veh && ins.quantum_fuel != null ? ins.quantum_fuel : null, null, false, jumps != null ? jumps + (jumps === 1 ? ' jump left' : ' jumps left') : ''];
     })(),
     ['Boost reserve' + (b.critical ? ' · CRITICAL' : ''), veh ? b.reserves || 0 : null, null, false, veh ? boostNote(b.reserves || 0) : ''],
   ]);
+  if (veh) renderTravel(q || {}, qs, qWord, dest, trip, ins);
   callouts({veh, as, ins, fst, pw, sh, shieldsOff: navOff, q, qs, wpn, con, left});
 }
 

@@ -47,6 +47,16 @@ When you are not in a vehicle seat the three ship bands give way to an **on-foot
 
 Trade prices come from [UEX](https://uexcorp.space)'s public price lists, which players report, so treat a route as something to check. The dashboard downloads three bulk lists from UEX (terminals, commodities, prices) the first time the on-foot page shows and every 30 minutes after; it sends nothing about you or your game. The lists are kept in `.cache`.
 
+In **NAV mode** the weapons and landing panels give way to a **NAV page**, and the speed, flight-system and power panels shrink into one narrow column:
+
+- **System map:** the planets, Lagrange points and jump gateways of the system you are in, with your ship at the body you are at. The moons and stations of that planet are drawn as a ring around it.
+- **Quantum jump marker:** the destination is bracketed as soon as the drive aligns, and during the jump the ship moves along the route line by the share of the distance covered.
+- **Travel panel:** destination, time to arrival, distance left, quantum fuel and jumps left. With no destination set it lists the nearest bodies and how far they are.
+
+Press **N** to switch the NAV page between automatic (in NAV mode), always (whenever you are seated) and never; `?nav=on` in the address does the same.
+
+The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. The map lists are downloaded from UEX once a week into `.cache`.
+
 The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
 
 ## Set up
@@ -100,7 +110,7 @@ To try it without the game:
 .venv\Scripts\python server.py --game 127.0.0.1:2952 --wide
 ```
 
-`fake_game.py` has more options: `--foot 30` alternates 30 seconds in the seat and 30 on foot (`--foot 0` stays on foot), `--contract 640` sets the contract's time left, and `--no-gear` leaves the gear up on the descent.
+`fake_game.py` has more options: `--foot 30` alternates 30 seconds in the seat and 30 on foot (`--foot 0` stays on foot), `--contract 640` sets the contract's time left, `--no-gear` leaves the gear up on the descent, and `--nav` stays in NAV mode and flies a round of quantum trips for the system map.
 
 ## Themes
 
@@ -207,6 +217,7 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `index.html`, `wide.html`, `panel.html` | The three pages |
 | `ships.json` | Ship display names and short names |
 | `trade.py` | Trade suggestions from UEX's public price lists |
+| `starmap.py` | System maps for the NAV page, laid out from UEX's orbit distances |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
 | `extract_schema.py` | Rebuilds the definitions from your own game install after a game update |
 | `Watch-Game.ps1` | Opens and closes the wide dashboard with the game |
@@ -222,7 +233,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
-- Trade prices: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
+- Trade prices and system map data: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
 - Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).
 
 Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Games.

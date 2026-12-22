@@ -17,6 +17,7 @@ import grpc
 from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
 
 import passphrase
+import starmap
 import trade
 import re
 import secrets
@@ -132,6 +133,7 @@ class Telemetry:
         self.contract = None   # (revision, details) of the tracked contract, see keep_contract
         self.wallet = Wallet(HERE / ".cache" / "wallet.json")
         self.trade = trade.Trade(HERE / ".cache")
+        self.starmap = starmap.StarMap(HERE / ".cache")
         self.channel = None    # kept open for button presses, see rpc
         self.lock = threading.Lock()
         self.state = {}        # latest sub-frame per kind (vehicle, weapons, actor, ...)
@@ -309,6 +311,13 @@ def make_handler(tel):
                 body = (HERE / "ships.json").read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/map":  # system maps for the NAV page, worked out from UEX's orbit distances
+                body = json.dumps(tel.starmap.view()).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)

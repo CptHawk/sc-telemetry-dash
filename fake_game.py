@@ -12,7 +12,17 @@ import grpc
 from server import load_messages
 
 FIVE = True
-DESCENT = QUIRK = NOGEAR = False
+DESCENT = QUIRK = NOGEAR = NAV = False
+
+
+# --nav: (where the ship is, as the game names it widest first; the name the quantum drive shows for it; metres flown to get there)
+TRIPS = [(("Stanton", "Crusader", "Orison"), "Orison", 9.0e7),
+         (("Stanton", "Crusader", "Daymar", "Shubin Mining Facility SCD-1"), "Daymar", 6.5e7),
+         (("Stanton", "ArcCorp", "Area18"), "ArcCorp", 4.2e10),
+         (("Stanton", "HUR-L1 Green Glade Station"), "HUR-L1 Green Glade Station", 2.9e10),
+         (("Stanton", "Pyro Gateway"), "Pyro Gateway", 2.9e10),
+         (("Stanton", "microTech", "Port Tressler"), "Port Tressler", 6.8e10),
+         (("Stanton", "Crusader", "Yela", "GrimHEX"), "GrimHEX", 5.8e10)]
 
 
 def frames(Resp):
@@ -82,6 +92,25 @@ def frames(Resp):
             if phase == 2:
                 q.destination.id, q.destination.display_name = "Stanton2b", "Daymar"
                 q.eta_seconds, q.remaining_distance_m = 8 - t % 8 + 95, (8 - t % 8) * 1.4e9
+        if NAV and FIVE:   # stay in NAV and fly a round of quantum trips: 5 s idle, 6 s aligning, 20 s travelling, 4 s cooling
+            leg, ph = int(t / 35) % len(TRIPS), t % 35
+            place, (dest, metres) = TRIPS[leg][0], TRIPS[(leg + 1) % len(TRIPS)][1:]
+            s.master_mode.mode, s.master_mode.spooled = 1, True
+            s.shields.level = 0
+            del s.shields.faces[:]
+            q = s.quantum_travel
+            q.Clear()
+            q.state = 2 if ph < 5 else 3 if ph < 11 else 4 if ph < 31 else 5
+            i.quantum_fuel = max(0.05, 0.9 - 0.06 * (int(t / 35) + (min(1, max(0, (ph - 11) / 20)))))
+            if 5 <= ph < 31:
+                q.destination.id, q.destination.display_name = dest, dest
+            if 5 <= ph < 11:
+                q.spool_ratio, q.calibration_ratio = min(1, (ph - 5) / 3), (ph - 5) / 6
+            if 11 <= ph < 31:
+                q.eta_seconds, q.remaining_distance_m = 31 - ph, metres * (31 - ph) / 20
+                i.speed = metres / 20
+            if ph >= 31:
+                place = TRIPS[(leg + 1) % len(TRIPS)][0]
         w = m.weapons
         w.preset_name, w.settings.gimbals_locked = "All Guns", False
         for name in ("CF-227 Badger Repeater", "CF-227 Badger Repeater"):
@@ -107,9 +136,9 @@ def frames(Resp):
         a.state.player_name = "TestPilot"
         a.environment.external_temperature, a.environment.breathable_atmosphere = -42.5, False
         if FIVE and "location" in a.state.DESCRIPTOR.fields_by_name:
-            for ident, shown in (("Stanton", "Stanton"), ("Stanton2", "Crusader"), ("Stanton2_Orison", "Orison")):
+            for shown in (place if NAV else ("Stanton", "Crusader", "Orison")):
                 h = a.state.location.hierarchy.add()
-                h.id, h.display_name = ident, shown
+                h.id, h.display_name = shown.replace(" ", ""), shown
             a.state.location.armistice_zone, a.state.crime_stat = int(t / 15) % 2 == 0, 0
             tc = a.state.tracked_contract
             tc.revision = 7
@@ -137,8 +166,10 @@ def main():
                     help="after N wrong passphrases within a second, refuse every call for a second, like 5.0")
     ap.add_argument("--foot", type=int, metavar="N", help="alternate N seconds seated and N seconds on foot (0: always on foot)")
     ap.add_argument("--contract", type=int, metavar="S", help="seconds the tracked contract has left at the start (default 1800)")
+    ap.add_argument("--nav", action="store_true", help="stay in NAV mode and fly a round of quantum trips, to exercise the system map")
     args = ap.parse_args()
-    global FIVE, DESCENT, QUIRK, NOGEAR, FOOT, CONTRACT
+    global FIVE, DESCENT, QUIRK, NOGEAR, FOOT, CONTRACT, NAV
+    NAV = args.nav
     FIVE, DESCENT, QUIRK, NOGEAR = not args.live, args.descent, args.radar_quirk, args.no_gear
     FOOT, CONTRACT = args.foot, args.contract
     Req, Resp = load_messages()
