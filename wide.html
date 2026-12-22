@@ -597,6 +597,23 @@
   body[data-style="panel"] #bars-fuel .bar { margin-bottom: .3cqh; } body[data-style="panel"] #bars-fuel .gauge { margin-top: .15cqh; }
   body[data-style="panel"] #bottom section:last-child { display: flex; flex-direction: column; } body[data-style="panel"] #bars-fuel { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
   .nx > b { color: #ffd9a6; font-weight: 400; text-shadow: 0 0 .025em #fff1d8, 0 0 .06em #ffae58, 0 0 .13em #ff8420, 0 0 .28em #ff5c08, 0 0 .55em rgb(255 80 0 / .7); }
+  /* one geometry for every numeral in a tube, lit or not: same face, same size, same spot, figures all one width.
+     The photograph's own inner parts are darkened so that only its glass and rim show round the drawn ones. */
+  .nx > b, .nx .gh i { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%) scaleY(1.12); font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 400; font-stretch: 82%;
+    font-style: normal; font-size: .74em; line-height: 1; text-align: center; letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
+  .nx .gh i { color: transparent; -webkit-text-stroke: .013em rgb(222 158 112 / .3); text-shadow: none; }
+  .nx, .nx.dash { background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
+      radial-gradient(ellipse 62% 52% at 50% 50%, rgb(255 112 28 / .34), rgb(255 90 20 / .12) 60%, transparent 100%),
+      radial-gradient(ellipse 66% 60% at 50% 50%, rgb(7 4 3 / .86) 55%, rgb(7 4 3 / 0) 100%), url(/textures/nixie-tube.jpg) center / 100% 100% no-repeat #050403; }
+  .nx.off { background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
+      radial-gradient(ellipse 66% 60% at 50% 50%, rgb(7 4 3 / .9) 55%, rgb(7 4 3 / 0) 100%), linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)), url(/textures/nixie-tube.jpg) center / 100% 100% no-repeat #050403; }
+  .nx:not(.sep)::after { content: ""; position: absolute; inset: 12% 13% 13%; opacity: .5; border-radius: .05em; border: 1px solid rgb(120 80 50 / .55);
+    background: repeating-linear-gradient(to right, rgb(20 8 0 / .85) 0 1px, transparent 1px .052em), repeating-linear-gradient(to bottom, rgb(20 8 0 / .85) 0 1px, transparent 1px .052em); }
+  .nx.off::after { opacity: .7; background: repeating-linear-gradient(to right, rgb(150 150 150 / .16) 0 1px, transparent 1px .052em), repeating-linear-gradient(to bottom, rgb(150 150 150 / .16) 0 1px, transparent 1px .052em); }
+  /* the lit numeral is the same bent wire as the unlit ones, glowing: a hot outline with a faint fill and a halo */
+  .nx > b { color: rgb(255 150 60 / .16); -webkit-text-stroke: .034em #ffe6c4; text-shadow: none;
+    filter: drop-shadow(0 0 .035em #ffb060) drop-shadow(0 0 .09em #ff7a1a) drop-shadow(0 0 .22em rgb(255 84 0 / .75)); }
+  .nx .gh i { -webkit-text-stroke: .016em rgb(222 158 112 / .32); }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -894,7 +911,7 @@ function put(id, text) {
   if (look.name !== 'panel') { el.textContent = text; return; }
   if (el.dataset.nx === text && el.firstElementChild) return;
   el.dataset.nx = text;
-  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx"><b>${ch}</b></span>` : /[-—−]/.test(ch) ? '<span class="nx"><b>–</b></span>' : `<span class="nx sep">${esc(ch)}</span>`).join('');
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx">${NX_GHOST}<b>${ch}</b></span>` : /[-—−]/.test(ch) ? `<span class="nx">${NX_GHOST}<b>–</b></span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
 // Segment displays for the cockpit panel style: seven segments for figures, fourteen for letters, lit in colour on
 // dark glass with the unlit segments faintly showing. a-f are the outer ring, g and G the two halves of the middle
@@ -938,6 +955,8 @@ function segPass() {
 // A fixed bank of n tubes for one reading. Unused leading tubes stay dark. A value too large for the bank moves up
 // a unit (m, km, Mm, Gm) and shows as many decimals as there are tubes left, with a neon lamp as the decimal point.
 // The unit caption beside the bank follows. In the other styles the number is written out in full as before.
+// the ten unlit cathodes of a tube: the same glyphs as the lit numeral, at the same size, one behind the other
+const NX_GHOST = '<span class="gh">' + [...'0123456789'].map(d => `<i>${d}</i>`).join('') + '</span>';
 function tubes(id, value, n, unit) {
   const el = $(id), cap = el.nextElementSibling;
   if (look.name !== 'panel') { el.textContent = num(value); if (cap && (cap.dataset.u || cap.textContent !== unit)) { cap.textContent = unit; delete cap.dataset.u; } delete el.dataset.nx; return; }
@@ -956,7 +975,7 @@ function tubes(id, value, n, unit) {
   if (cap && cap.dataset.u !== shown) { cap.dataset.u = shown; cap.innerHTML = segDisplay(shown, '#9fe8ff'); }
   if (el.dataset.nx === key && el.firstElementChild) return;
   el.dataset.nx = key;
-  el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === 'x' ? '<span class="nx off"></span>' : `<span class="nx"><b>${ch === '-' ? '–' : ch}</b></span>`).join('');
+  el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === 'x' ? `<span class="nx off">${NX_GHOST}</span>` : `<span class="nx">${NX_GHOST}<b>${ch === '-' ? '–' : ch}</b></span>`).join('');
 }
 function fitBig(id) {
   const el = $(id), key = (el.childElementCount || el.textContent.length) + look.name + innerWidth + document.body.className;
