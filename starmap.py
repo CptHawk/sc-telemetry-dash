@@ -25,7 +25,11 @@ KEEP = 7 * 24 * 3600
 LISTS = ("star_systems", "orbits", "moons", "space_stations", "cities", "outposts")
 STEPS = 720   # angles tried per body: half a degree
 # system: (body at 0 degrees, body that lies counter-clockwise of it within half a turn), as in the game
-HINTS = {"stanton": ("hurston", "microtech")}
+# The layout has no natural "up", so one body per system is pinned to its bearing on the game's own map
+# (degrees, counter-clockwise from the right), and a second says which way round the rest go.
+HINTS = {"stanton": ("hurston", 0, "microtech"), "nyx": ("pyrogateway", 119, "stantongateway")}
+# Read off the game's map for worlds UEX has no distances for: gigametres from the star, bearing in degrees.
+KNOWN = {"nyx": {"nyxi": (7.5, -30.39)}}
 
 
 def short(o):
@@ -136,10 +140,11 @@ def build(data, live, pairs):
         placed = [o for o in orbits if not o.get("is_star") and dist(star["id"], o["id"])]
         th = layout([o["id"] for o in placed], star["id"], dist)
         by_key = {key(short(o)): o["id"] for o in placed}
-        zero, ccw = (by_key.get(k) for k in HINTS.get(key(s["name"]), (None, None)))
+        zero, bearing, ccw = HINTS.get(key(s["name"]), (None, 0, None))
+        zero, ccw = by_key.get(zero), by_key.get(ccw)
         if zero in th:
             flip = -1 if ccw in th and math.sin(th[ccw] - th[zero]) < 0 else 1
-            th = {i: flip * (t - th[zero]) for i, t in th.items()}
+            th = {i: flip * (t - th[zero]) + math.radians(bearing) for i, t in th.items()}
 
         bodies, index, ring_of = [], {}, {}
         for o in placed:
@@ -151,7 +156,7 @@ def build(data, live, pairs):
                 if key(name):
                     index.setdefault(key(name), [o["id"], None])
         # Worlds UEX lists with no distances yet (Nyx I), but which live places name as their orbit: UEX files
-        # those places under the star. They go inside the innermost known orbit, in the widest gap, marked approx.
+        # those places under the star. They go where KNOWN says, or failing that inside the innermost known orbit, in the widest gap, marked approx.
         rows_here = [p for n in ("moons", "space_stations", "cities", "outposts") for p in data[n]
                      if p.get("id_star_system") == s["id"] and p.get("is_available_live")]
         named = {key(p.get("orbit_name")) for p in rows_here}
@@ -165,7 +170,10 @@ def build(data, live, pairs):
             width, start = max(gaps)
             for n, o in enumerate(loose):
                 r, t = inner * (n + 1) / (len(loose) + 1), start + width * (n + 1) / (len(loose) + 1)
-                bodies.append({"id": o["id"], "name": short(o), "kind": "planet", "r": round(r, 2), "approx": True,
+                fix = KNOWN.get(key(s["name"]), {}).get(key(short(o)))
+                if fix:
+                    r, t = fix[0], math.radians(fix[1])
+                bodies.append({"id": o["id"], "name": short(o), "kind": "planet", "r": round(r, 2), "approx": not fix,
                                "x": round(r * math.cos(t), 2), "y": round(r * math.sin(t), 2), "ring": []})
                 ring_of[o["id"]] = bodies[-1]["ring"]
                 stand_in[key(o["name"])] = o["id"]

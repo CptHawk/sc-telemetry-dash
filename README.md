@@ -55,7 +55,7 @@ In **NAV mode** the weapons and landing panels give way to a **NAV page**, and t
 
 Press **N** to switch the NAV page between automatic (in NAV mode), always (whenever you are seated) and never; `?nav=on` in the address does the same.
 
-The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. A world UEX has no distances for yet, such as Nyx I, is put inside the innermost known orbit on a dashed line: it is on the map and its outposts are found, but its position is a stand-in and no distances are shown for it. The map lists are downloaded from UEX once a week into `.cache`.
+The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. Each system is turned to match the game's own map. A world UEX has no distances for yet is placed from the `KNOWN` table in `starmap.py` (Nyx I, read off the game's map: 7.5 Gm at −30.39°); one that is not in the table either goes inside the innermost known orbit on a dashed line, as a stand-in with no distances shown. The map lists are downloaded from UEX once a week into `.cache`.
 
 The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
 
