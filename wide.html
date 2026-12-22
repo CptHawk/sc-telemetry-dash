@@ -559,6 +559,17 @@
   body[data-style="panel"] #mid > section .stat .k { margin-top: .45cqh; }
   body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2cqh; padding: .22cqh .3cqw .12cqh; border-width: .2cqh; }
   body[data-style="panel"].nav #mid > section .stat .k { margin-top: .25cqh; }
+  /* segment displays: dark glass in the same bezel, lit segments in colour with a little glow */
+  svg.seg { height: 1em; width: auto; max-width: 100%; display: inline-block; vertical-align: middle; overflow: visible; }
+  svg.seg .lit { filter: drop-shadow(0 0 .9px currentColor); }
+  body[data-style="panel"] .unit, body[data-style="panel"] #bars-fuel .gauge > .lcd, body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) {
+    background: linear-gradient(to bottom, #060907, #0c120d 60%, #0a0f0b); text-shadow: none; line-height: 1;
+    box-shadow: inset 0 .3cqh .6cqh #000, inset 0 0 0 1px rgb(0 0 0 / .6), inset 0 -1px 0 rgb(120 255 180 / .05), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
+  body[data-style="panel"] .unit { font-size: 2.5cqh; padding: .5cqh .5cqw; }
+  body[data-style="panel"].nav #mid .unit { font-size: 1.7cqh; padding: .3cqh .35cqw; }
+  body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 2cqh; padding: .28cqh .4cqw; min-width: 4.6cqw; }
+  body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) { font-size: 3.5cqh; padding: .45cqh .45cqw; }
+  body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2.2cqh; padding: .25cqh .3cqw; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -754,7 +765,7 @@ function bars(el, items) {
     const colour = na || neutral ? 'var(--dim)' : grade(f);
     return `<div class="bar"><div class="top"><span>${label}${note ? `<i>${note}</i>` : ''}</span><b class="${!na && !neutral && f < .2 ? 'low' : ''}" style="color:${colour}">${text ?? (na ? 'N/A' : Math.round(f * 100) + '%')}</b></div>` +
            `<div class="gauge"><i>E</i><div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div><i>F</i>` +
-           `<span class="lcd">${text ?? (na ? '---' : Math.round(f * 100) + '%')}</span><em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
+           `<span class="lcd">${look.name === 'panel' ? segDisplay(text === 'ENGINES OFF' ? 'OFF' : text ?? (na ? '---' : Math.round(f * 100) + '%'), na || neutral ? '#7f8a80' : colour) : ''}</span><em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
   }).join('');
 }
 
@@ -857,12 +868,51 @@ function put(id, text) {
   el.dataset.nx = text;
   el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx dash">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
+// Segment displays for the cockpit panel style: seven segments for figures, fourteen for letters, lit in colour on
+// dark glass with the unlit segments faintly showing. a-f are the outer ring, g and G the two halves of the middle
+// bar, h i j the upper spokes (left diagonal, centre, right diagonal) and k l m the lower ones.
+const SEG_LINES = {a: [1.9, 1, 8.1, 1], b: [9, 1.9, 9, 8.2], c: [9, 9.8, 9, 16.1], d: [1.9, 17, 8.1, 17], e: [1, 9.8, 1, 16.1], f: [1, 1.9, 1, 8.2],
+  g: [1.9, 9, 4.5, 9], G: [5.5, 9, 8.1, 9], h: [2.2, 2.5, 4.3, 7.8], i: [5, 2, 5, 8.1], j: [7.8, 2.5, 5.7, 7.8], k: [4.3, 10.2, 2.2, 15.5], l: [5, 9.9, 5, 16], m: [5.7, 10.2, 7.8, 15.5]};
+const SEG_CHARS = {'0': 'abcdef', '1': 'bc', '2': 'abgGed', '3': 'abcdgG', '4': 'fgGbc', '5': 'afgGcd', '6': 'afgGecd', '7': 'abc', '8': 'abcdefgG', '9': 'abcdfgG',
+  A: 'abcefgG', B: 'abcdilG', C: 'adef', D: 'abcdil', E: 'adefgG', F: 'aefg', G: 'acdefG', H: 'bcefgG', I: 'adil', J: 'bcde', K: 'efgjm', L: 'def', M: 'bcefhj',
+  N: 'bcefhm', O: 'abcdef', P: 'abefgG', Q: 'abcdefm', R: 'abefgGm', S: 'acdfgG', T: 'ail', U: 'bcdef', V: 'efkj', W: 'bcefkm', X: 'hjkm', Y: 'hjl', Z: 'adjk',
+  '-': 'gG', '−': 'gG', '—': 'gG', '/': 'jk', '+': 'gGil', '%': 'jk', ' ': ''};
+const SEG_ALL = Object.entries(SEG_LINES).map(([, [x1, y1, x2, y2]]) => `M${x1} ${y1}L${x2} ${y2}`);
+const segCache = new Map();
+function segDisplay(text, colour) {
+  text = String(text == null ? '' : text).toUpperCase().replace(/,/g, '');
+  const key = text + '|' + colour; if (segCache.has(key)) return segCache.get(key);
+  let x = 0, off = '', on = '', dots = '';
+  for (const ch of text) {
+    if (ch === '.') { dots += `<circle cx="${x - 1.2}" cy="17" r="1.3"/>`; continue; }   // the point sits in the gap after the figure before it
+    const t = `translate(${x} 0)`, lit = SEG_CHARS[ch] ?? '';
+    off += `<path transform="${t}" d="${SEG_ALL.join('')}"/>`;
+    if (lit) on += `<path transform="${t}" d="${[...lit].map(k => { const [x1, y1, x2, y2] = SEG_LINES[k]; return `M${x1} ${y1}L${x2} ${y2}`; }).join('')}"/>`;
+    if (ch === '%') dots += `<circle cx="${x + 2.2}" cy="3.6" r="1.25"/><circle cx="${x + 7.8}" cy="14.4" r="1.25"/>`;
+    x += 12.4;
+  }
+  const w = Math.max(10, x - 2.4);
+  const out = `<svg class="seg" viewBox="-1.6 -1 ${w + 3.2} 20" style="color:${colour || '#7dffb0'}" aria-label="${esc(text)}"><g transform="skewX(-5)" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+    <g opacity=".09">${off}</g><g class="lit">${on}</g></g><g transform="skewX(-5)" fill="currentColor">${dots}</g></svg>`;
+  if (segCache.size > 600) segCache.clear();
+  segCache.set(key, out); return out;
+}
+// after each frame, the small readouts of the speed and altitude panels are redrawn as segment displays
+function segPass() {
+  if (look.name !== 'panel') return;
+  for (const el of document.querySelectorAll('#mid > section .stat .v')) {
+    if (el.id === 'g' || el.id === 'gmax' || el.closest('#travel')) continue;
+    if (el.firstElementChild) continue;   // already drawn this frame
+    el.innerHTML = segDisplay(el.textContent.trim() || '-', el.style.color || '');
+  }
+}
+
 // A fixed bank of n tubes for one reading. Unused leading tubes stay dark. A value too large for the bank moves up
 // a unit (m, km, Mm, Gm) and shows as many decimals as there are tubes left, with a neon lamp as the decimal point.
 // The unit caption beside the bank follows. In the other styles the number is written out in full as before.
 function tubes(id, value, n, unit) {
   const el = $(id), cap = el.nextElementSibling;
-  if (look.name !== 'panel') { el.textContent = num(value); if (cap) cap.textContent = unit; delete el.dataset.nx; return; }
+  if (look.name !== 'panel') { el.textContent = num(value); if (cap && (cap.dataset.u || cap.textContent !== unit)) { cap.textContent = unit; delete cap.dataset.u; } delete el.dataset.nx; return; }
   let cells, shown = unit;
   if (value == null || !isFinite(value) || Math.abs(value) > 1e30) cells = Array(n).fill('x');
   else {
@@ -875,7 +925,7 @@ function tubes(id, value, n, unit) {
     shown = ['', 'k', 'M', 'G'][k] + unit;
   }
   const key = cells.join('');
-  if (cap && cap.textContent !== shown) cap.textContent = shown;
+  if (cap && cap.dataset.u !== shown) { cap.dataset.u = shown; cap.innerHTML = segDisplay(shown, '#9fe8ff'); }
   if (el.dataset.nx === key && el.firstElementChild) return;
   el.dataset.nx = key;
   el.innerHTML = cells.map(ch => ch === '.' ? '<span class="nx sep">.</span>' : ch === '-' ? '<span class="nx dash">-</span>' : `<span class="nx" style="--i:${ch === 'x' ? 10 : ch}">${ch === 'x' ? '' : ch}</span>`).join('');
@@ -1742,10 +1792,10 @@ function render(d) {
 function connect() {
   const es = new EventSource('/events');
   // the page reloads itself when its file on the PC has been changed
-  es.onmessage = e => { const d = JSON.parse(e.data); { if (d.build && connect.build && d.build !== connect.build) return location.reload(); connect.build = d.build || connect.build; } render(d); };
+  es.onmessage = e => { const d = JSON.parse(e.data); queueMicrotask(segPass); { if (d.build && connect.build && d.build !== connect.build) return location.reload(); connect.build = d.build || connect.build; } render(d); };
   es.onerror = () => {
     es.close();
-    render({status: 'waiting', state: {}});
+    render({status: 'waiting', state: {}}); segPass();
     $('idle-title').textContent = 'Dashboard server not running';
     $('idle-msg').textContent = 'Start it again with Start-Dashboard-Wide.cmd';
     setTimeout(connect, 2000);
