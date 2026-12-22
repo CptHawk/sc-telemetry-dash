@@ -27,6 +27,10 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | --- | --- | --- |
 | ![](previews/crt-amber.jpg) | ![](previews/crt-green.jpg) | ![](previews/crt-3278.jpg) |
 
+The NAV page during a quantum jump, with the system map:
+
+![NAV page with the system map, hologram look](previews/nav.jpg)
+
 The pictures show test data from `fake_game.py`, not a real flight.
 
 ## In detail
