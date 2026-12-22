@@ -150,6 +150,29 @@ def build(data, live, pairs):
             for name in (o["name"], short(o), o.get("name_origin")):
                 if key(name):
                     index.setdefault(key(name), [o["id"], None])
+        # Worlds UEX lists with no distances yet (Nyx I), but which live places name as their orbit: UEX files
+        # those places under the star. They go inside the innermost known orbit, in the widest gap, marked approx.
+        rows_here = [p for n in ("moons", "space_stations", "cities", "outposts") for p in data[n]
+                     if p.get("id_star_system") == s["id"] and p.get("is_available_live")]
+        named = {key(p.get("orbit_name")) for p in rows_here}
+        known = {o["id"] for o in placed} | {star["id"]}
+        loose = [o for o in data["orbits"] if o["id_star_system"] == s["id"] and o["id"] not in known and key(o["name"]) in named]
+        stand_in = {}
+        if loose and bodies:
+            inner = min(b["r"] for b in bodies)
+            taken = sorted(math.atan2(b["y"], b["x"]) for b in bodies)
+            gaps = [(b - a, a) for a, b in zip(taken, taken[1:] + [taken[0] + 2 * math.pi])]
+            width, start = max(gaps)
+            for n, o in enumerate(loose):
+                r, t = inner * (n + 1) / (len(loose) + 1), start + width * (n + 1) / (len(loose) + 1)
+                bodies.append({"id": o["id"], "name": short(o), "kind": "planet", "r": round(r, 2), "approx": True,
+                               "x": round(r * math.cos(t), 2), "y": round(r * math.sin(t), 2), "ring": []})
+                ring_of[o["id"]] = bodies[-1]["ring"]
+                stand_in[key(o["name"])] = o["id"]
+                index.setdefault(key(short(o)), [o["id"], None])
+            for p in rows_here:
+                if key(p.get("orbit_name")) in stand_in:
+                    p["id_orbit"] = stand_in[key(p.get("orbit_name"))]
         planets = {b["id"] for b in bodies if b["kind"] == "planet"}
 
         def here(row):

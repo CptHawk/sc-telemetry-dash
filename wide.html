@@ -893,7 +893,7 @@ function drawMap() {
   const involved = b => [route.here, route.from, route.to].some(l => l && l.body === b);
 
   // orbits of the planets, and the star
-  for (const b of sys.bodies) if (b.kind === 'planet') { c.strokeStyle = ink(look.mono ? .22 : .11); c.beginPath(); c.ellipse(cx, cy, sc(b.r) * Rx, sc(b.r) * Ry, 0, 0, 7); c.stroke(); }
+  for (const b of sys.bodies) if (b.kind === 'planet') { c.strokeStyle = ink(look.mono ? .22 : .11); c.setLineDash(b.approx ? [u, 1.5 * u] : []); c.beginPath(); c.ellipse(cx, cy, sc(b.r) * Rx, sc(b.r) * Ry, 0, 0, 7); c.stroke(); c.setLineDash([]); }
   const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 5 * u); glow.addColorStop(0, ink(.95)); glow.addColorStop(.25, ink(.5)); glow.addColorStop(1, ink(0));
   c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, 5 * u, 0, 7); c.fill();
 
@@ -952,7 +952,7 @@ function drawMap() {
   }
   text((sys.name + ' system').toUpperCase(), 2 * u, 6.5 * u, 4, ink(.6));
   text(route.to && route.to.far ? 'DESTINATION IS IN THE ' + route.to.sys.name.toUpperCase() + ' SYSTEM' : !ship ? 'SHIP POSITION NOT KNOWN' : route.here && route.here.mid && !travelling ? (route.here.mid.from.body === route.here.body ? 'NEAR ' : 'BETWEEN ' + route.here.mid.from.body.name.toUpperCase() + ' AND ') + route.here.body.name.toUpperCase() : '', 2 * u, 11.5 * u, 3, ink(.5));
-  text('LAID OUT FROM UEX DISTANCES · MOONS AND STATIONS NOT TO SCALE', 2 * u, H - 2.5 * u, 2.5, ink(.3));
+  text('LAID OUT FROM UEX DISTANCES · MOONS AND STATIONS NOT TO SCALE' + (sys.bodies.some(b => b.approx) ? ' · DASHED ORBIT: POSITION NOT SURVEYED' : ''), 2 * u, H - 2.5 * u, 2.5, ink(.3));
 }
 requestAnimationFrame(drawMap);
 
@@ -976,12 +976,12 @@ function renderTravel(q, qs, qWord, dest, f, ins) {
   $('tv-where').textContent = set
     ? (to ? [to.ring, key(to.body.name) !== key(dest) ? to.body.name : '', to.sys.name].filter((x, i, a) => x && key(x) !== key(dest) && a.indexOf(x) === i).join(' · ') : 'not on the map')
     : here && here.body ? ['you are here', here.ring, key(here.body.name) !== key(here.label) ? here.body.name : ''].filter(Boolean).join(' · ') : '';
-  const apart = to && !to.far && (route.from || here) && (route.from || here).body && (route.from || here).body !== to.body ? gm((route.from || here).body, to.body) : null;
+  const apart = to && !to.far && (route.from || here) && (route.from || here).body && (route.from || here).body !== to.body && !to.body.approx && !(route.from || here).body.approx ? gm((route.from || here).body, to.body) : null;
   $('tv-eta').innerHTML = going && q.eta_seconds != null ? esc(clock(q.eta_seconds)) + '<small>to arrival</small>'
     : aligning ? Math.round(clamp(q.calibration_ratio) * 100) + '%<small>calibrated · spool ' + Math.round(clamp(q.spool_ratio) * 100) + '%' + (apart ? ' · ' + apart.toFixed(0) + ' Gm away' : '') + '</small>' : '';
   // nothing set: the bodies nearest to where the ship is
   const near = !set && here && here.body && !here.mid ? here.sys.bodies.filter(b => b !== here.body && b.kind !== 'lagrange').map(b => [b, gm(b, here.body)]).sort((a, b) => a[1] - b[1]).slice(0, 5) : [];
-  $('tv-near').innerHTML = near.map(([b, d]) => `<tr><td>${esc(b.name)}</td><td class="n">${d < 1 ? '<1' : d.toFixed(0)} Gm</td></tr>`).join('');
+  $('tv-near').innerHTML = near.map(([b, d]) => `<tr><td>${esc(b.name)}</td><td class="n">${b.approx || here.body.approx ? '?' : (d < 1 ? '<1' : d.toFixed(0)) + ' Gm'}</td></tr>`).join('');
   $('tv-dist').textContent = going && q.remaining_distance_m != null ? dist(q.remaining_distance_m) : '—';
   $('tv-trip').textContent = going && f != null ? Math.round(f * 100) + '%' : '—';
   $('tv-fuel').textContent = ins.quantum_fuel != null ? Math.round(clamp(ins.quantum_fuel) * 100) + '%' : '—';

@@ -23,6 +23,10 @@ TRIPS = [(("Stanton", "Crusader", "Orison"), "Orison", 9.0e7),
          (("Stanton", "Pyro Gateway"), "Pyro Gateway", 2.9e10),
          (("Stanton", "microTech", "Port Tressler"), "Port Tressler", 6.8e10),
          (("Stanton", "Crusader", "Yela", "GrimHEX"), "GrimHEX", 5.8e10)]
+NYX_TRIPS = [(("Nyx", "Delamar", "Levski"), "Levski", 1.2e10),
+             (("Nyx", "Nyx I", "Nam's Hub"), "Nyx I", 1.1e10),
+             (("Nyx", "Stanton Gateway"), "Stanton Gateway", 2.7e10),
+             (("Nyx", "People's Service Station Alpha"), "People's Service Station Alpha", 5.0e10)]
 
 
 def frames(Resp):
@@ -167,9 +171,12 @@ def main():
     ap.add_argument("--foot", type=int, metavar="N", help="alternate N seconds seated and N seconds on foot (0: always on foot)")
     ap.add_argument("--contract", type=int, metavar="S", help="seconds the tracked contract has left at the start (default 1800)")
     ap.add_argument("--nav", action="store_true", help="stay in NAV mode and fly a round of quantum trips, to exercise the system map")
+    ap.add_argument("--nyx", action="store_true", help="with --nav: fly the round in the Nyx system instead of Stanton")
     args = ap.parse_args()
     global FIVE, DESCENT, QUIRK, NOGEAR, FOOT, CONTRACT, NAV
     NAV = args.nav
+    if args.nyx:
+        TRIPS[:] = NYX_TRIPS
     FIVE, DESCENT, QUIRK, NOGEAR = not args.live, args.descent, args.radar_quirk, args.no_gear
     FOOT, CONTRACT = args.foot, args.contract
     Req, Resp = load_messages()

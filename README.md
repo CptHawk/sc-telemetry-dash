@@ -55,7 +55,7 @@ In **NAV mode** the weapons and landing panels give way to a **NAV page**, and t
 
 Press **N** to switch the NAV page between automatic (in NAV mode), always (whenever you are seated) and never; `?nav=on` in the address does the same.
 
-The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. The map lists are downloaded from UEX once a week into `.cache`.
+The game names where you are but sends no coordinates, so the map can show which body you are at, not where you are around it or in open space. The layout is worked out from [UEX](https://uexcorp.space)'s table of distances between orbits and is right to about half a gigametre; the ring of moons and stations is not to scale. A world UEX has no distances for yet, such as Nyx I, is put inside the innermost known orbit on a dashed line: it is on the map and its outposts are found, but its position is a stand-in and no distances are shown for it. The map lists are downloaded from UEX once a week into `.cache`.
 
 The game does not send radar contacts, ammunition counts, throttle position or VTOL state on every ship, so the dashboard cannot show them.
 
@@ -110,7 +110,7 @@ To try it without the game:
 .venv\Scripts\python server.py --game 127.0.0.1:2952 --wide
 ```
 
-`fake_game.py` has more options: `--foot 30` alternates 30 seconds in the seat and 30 on foot (`--foot 0` stays on foot), `--contract 640` sets the contract's time left, `--no-gear` leaves the gear up on the descent, and `--nav` stays in NAV mode and flies a round of quantum trips for the system map.
+`fake_game.py` has more options: `--foot 30` alternates 30 seconds in the seat and 30 on foot (`--foot 0` stays on foot), `--contract 640` sets the contract's time left, `--no-gear` leaves the gear up on the descent, and `--nav` stays in NAV mode and flies a round of quantum trips for the system map (add `--nyx` for a round in Nyx).
 
 ## Themes
 
