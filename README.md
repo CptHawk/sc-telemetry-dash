@@ -12,7 +12,7 @@ A second-screen ship dashboard and a phone button panel for Star Citizen, built 
 - **NAV page with system map:** Stanton, Pyro and Nyx laid out from measured distances, your ship at the body you are at, and a marker that moves along the route during a quantum jump.
 - **On-foot page:** vitals, the tracked contract in full, wallet changes, and trade suggestions from UEX prices.
 - **Phone button panel:** power, engines, gear, lights and more from a phone or tablet on your network.
-- **Five themes:** a hologram look, three CRT terminal looks, and a cockpit panel of metal plates, lamp buttons and green screens.
+- **Five themes:** a hologram look, three CRT terminal looks, and a cold-war cockpit panel of metal plates, lamp buttons, nixie tubes, tape gauges, needle meters and green screens.
 - **Fits your screen:** drawn for 21:9 ultrawide, with options for 16:9, 32:9 and other shapes; a standard page covers ordinary monitors.
 - **Starts with the game:** an optional watcher opens the dashboard when the game starts and closes it when the game exits.
 - **Runs on your own PC:** reads the game's local telemetry feed; the only outside requests are downloads of UEX's public price and map lists.
@@ -27,9 +27,11 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | --- | --- | --- |
 | ![](previews/crt-amber.jpg) | ![](previews/crt-green.jpg) | ![](previews/crt-3278.jpg) |
 
-The cockpit panel look, on the NAV page:
+The cockpit panel look, in flight and on foot:
 
-![Cockpit panel look](previews/panel.jpg)
+| In flight | On foot |
+| --- | --- |
+| ![](previews/panel.jpg) | ![](previews/panel-foot.jpg) |
 
 The NAV page during a quantum jump, with the system map:
 
@@ -151,7 +153,7 @@ The wide dashboard has five themes. The standard page and the button panel have 
 | CRT amber | `crt-amber` | Amber phosphor with scan lines, flicker and a pixel font |
 | CRT green | `crt-green` | Green phosphor with scan lines, flicker and a pixel font |
 | CRT IBM 3278 | `crt-3278` | Steady green terminal with the 3270 font, no flicker |
-| Cockpit panel | `panel` | Painted metal plates with screws, lamp push-buttons, counter-window numbers, and green phosphor glass for the compass, landing profile, map and on-foot page |
+| Cockpit panel | `panel` | A cold-war control panel: worn painted plates with screws and part numbers, black engraved label plates, nixie tubes for speed, altitude and g, an aircraft-style annunciator panel (green legends for normal, amber and red backlit caps for cautions and warnings), tape fuel gauges with LOW lamps, lit needle meters for the on-foot vitals and surroundings with a red/green air lamp, and green phosphor glass for the compass, landing profile, map, contract, wallet and trade |
 
 Three ways to choose one:
 

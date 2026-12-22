@@ -114,6 +114,7 @@
   #faces { display: flex; gap: .4cqw; }
   #faces div { flex: 1; text-align: center; font-size: 1.5cqh; color: var(--dim); letter-spacing: .1em; }
   #faces .track { height: 1.3cqh; padding: 1px; }
+  .gauge { display: contents; } .gauge > i, .gauge > em { display: none; }   /* E, F and the LOW lamp: cockpit panel style only */
   #compass-box { padding: 0; }
   #compass { width: 100%; height: 100%; display: block; }
 
@@ -271,8 +272,8 @@
   body[data-style="panel"] #app { gap: .9cqh; }
   body[data-style="panel"] section, body[data-style="panel"] .cell {
     border: 1px solid #08090a; border-radius: .5cqh;
-    background: var(--screw) .35cqh .35cqh / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.45cqh 1.45cqh no-repeat,
-      var(--screw) .35cqh calc(100% - .35cqh) / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.45cqh 1.45cqh no-repeat,
+    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
+      var(--screw) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
       linear-gradient(175deg, rgb(255 255 255 / .035), transparent 40%), linear-gradient(to bottom, var(--plate), var(--plate2));
     box-shadow: inset 1px 1px 0 rgb(255 255 255 / .09), inset -1px -1px 0 rgb(0 0 0 / .55), 0 .3cqh .6cqh rgb(0 0 0 / .6); }
   body[data-style="panel"] section::before, body[data-style="panel"] section::after,
@@ -315,29 +316,126 @@
   body[data-style="panel"] .track { background: #0a0a0b; border: 1px solid #000; border-radius: .3cqh; box-shadow: inset 0 .3cqh .6cqh #000, 0 1px 0 rgb(255 255 255 / .1); }
   body[data-style="panel"] .fill { box-shadow: none; }
   /* screens: phosphor glass in a dark bezel. Inside one, the text is phosphor green and the caption is plain. */
-  body[data-style="panel"] #compass-box, body[data-style="panel"] #mapbox, body[data-style="panel"] #travel, body[data-style="panel"] #foot section, body[data-style="panel"] #profile-box {
+  body[data-style="panel"] #compass-box, body[data-style="panel"] #mapbox, body[data-style="panel"] #travel, body[data-style="panel"] #foot section:not(:first-child), body[data-style="panel"] #profile-box {
     --text: #b9ffd1; --ivory: #b9ffd1; --dim: rgb(var(--p) / .6); --off: rgb(var(--p) / .28); --line: rgb(var(--p) / .2); --cyan: #86f7ad;
     --glow: 0 0 1cqh rgb(var(--p) / .5); --glow-soft: 0 0 .7cqh rgb(var(--p) / .3);
     color: var(--text); border: .55cqh solid #17191c; border-radius: 1.1cqh;
     background: radial-gradient(120% 100% at 50% 40%, #12301f 0%, #0a1c12 60%, #06110b 100%);
     box-shadow: inset 0 0 3cqh #000, inset 0 0 .4cqh rgb(0 0 0 / .9), 0 0 0 1px #000, 0 1px 0 1px rgb(255 255 255 / .1); }
   body[data-style="panel"] #profile-box { margin-top: 1.2cqh; overflow: hidden; }
-  body[data-style="panel"] #travel h2, body[data-style="panel"] #foot h2 { width: auto; margin-left: 0; padding: 0; background: none; box-shadow: none; color: var(--dim); font-weight: 400; letter-spacing: .26em; }
-  body[data-style="panel"] #travel .stat .k, body[data-style="panel"] #foot .stat .k { color: var(--dim); font-weight: 400; }
+  body[data-style="panel"] #travel h2, body[data-style="panel"] #foot section:not(:first-child) h2 { width: auto; margin-left: 0; padding: 0; background: none; box-shadow: none; color: var(--dim); font-weight: 400; letter-spacing: .26em; }
+  body[data-style="panel"] #travel .stat .k, body[data-style="panel"] #foot section:not(:first-child) .stat .k { color: var(--dim); font-weight: 400; }
   body[data-style="panel"] #foot .track { background: rgb(0 0 0 / .35); border-color: rgb(var(--p) / .25); box-shadow: none; }
   body[data-style="panel"] #foot .bar .top b { text-shadow: 0 0 1cqh currentColor; }
   body[data-style="panel"] #c-time, body[data-style="panel"] #w-bal, body[data-style="panel"] #tv-eta { font-weight: 400; font-stretch: 85%; }
   body[data-style="panel"] #c-steps i.done { background: var(--cyan); }
   body[data-style="panel"] #idle { background: rgb(8 9 10 / .93); } body[data-style="panel"] #idle b { color: var(--ivory); font-weight: 600; font-stretch: 85%; }
+  /* cold-war control panel details: paint grain and scratches, black engraved label plates, stencilled part
+     numbers, a hazard edge on the weapons panel, tape fuel gauges and framed annunciator caps */
+  body[data-style="panel"] { --plate: #30353b; --plate2: #23272c;
+    --scratch: linear-gradient(113deg, transparent 0 61.8%, rgb(255 255 255 / .03) 62% 62.2%, transparent 62.5%), linear-gradient(74deg, transparent 0 23.6%, rgb(0 0 0 / .12) 23.8% 24%, transparent 24.3%); }
+  body[data-style="panel"]::after { opacity: .5; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body[data-style="panel"] #mid > section:not(#mapbox):not(#travel), body[data-style="panel"] .stack section, body[data-style="panel"] #bottom section:not(#compass-box) {
+    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
+      var(--screw) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
+      var(--scratch), linear-gradient(175deg, rgb(255 255 255 / .04), transparent 40%), linear-gradient(to bottom, var(--plate), var(--plate2)); }
+  body[data-style="panel"] h2 { background: #0d0e10; color: #f1f1ee; border-radius: .2cqh; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 1px 2px rgb(0 0 0 / .8); padding: .3cqh .8cqw .2cqh; }
+  body[data-style="panel"] #wpnbox::after, body[data-style="panel"] #altbox::after, body[data-style="panel"] #mid > section:nth-child(2)::after,
+  body[data-style="panel"] #bottom section:first-child::after, body[data-style="panel"] #bottom section:last-child::after, body[data-style="panel"] .stack section::after {
+    display: block; content: "WN-2 207"; top: .75cqh; right: 2.4cqh; bottom: auto; width: auto; height: auto; border: 0; font-size: 1.15cqh; font-weight: 600; letter-spacing: .22em; color: #737981; font-stretch: 85%; opacity: .8; }
+  body[data-style="panel"] #altbox::after { content: "AL-7 0447"; } body[data-style="panel"] #mid > section:nth-child(2)::after { content: "SP-4 118"; }
+  body[data-style="panel"] #bottom section:first-child::after { content: "SH-5 091"; } body[data-style="panel"] #bottom section:last-child::after { content: "FL-2 116"; }
+  body[data-style="panel"] .stack section:first-child::after { content: "FC-3 310"; } body[data-style="panel"] .stack section:last-child::after { content: "PW-1 185"; }
+  body[data-style="panel"] #wpnbox { border-top: .8cqh solid #111; border-image: repeating-linear-gradient(-45deg, #dcae1e 0 .8cqh, #131313 .8cqh 1.6cqh) 30 0 0 0 / .8cqh 0 0 0; }
+  body[data-style="panel"] #wpnbox::after { top: 1.4cqh; }
+  /* annunciators: a cap in a dark frame with a fine engraved line; lit, the whole cap glows behind a white legend */
+  body[data-style="panel"] .lamp { border: .4cqh solid #141618; border-radius: .7cqh; color: #565c64; background: linear-gradient(to bottom, #2c3035, #212428);
+    box-shadow: inset 0 0 0 1px #4c525a, inset 0 0 1.2cqh rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1), 0 .2cqh .5cqh rgb(0 0 0 / .7); letter-spacing: .14em; }
+  body[data-style="panel"] .lamp.avail { color: #8d939b; border-color: #141618; }
+  body[data-style="panel"] .lamp.nominal, body[data-style="panel"] .lamp.on { color: #d3d6da; border-color: #141618; background: linear-gradient(to bottom, #30343a, #24272b); text-shadow: none; }
+  body[data-style="panel"] .lamp.minor, body[data-style="panel"] .lamp.move { color: #fff; border-color: #141618; background: radial-gradient(130% 150% at 50% 45%, #ffbf66, #ee8f22 55%, #a8580c);
+    text-shadow: 0 1px .2cqh rgb(90 40 0 / .9); box-shadow: inset 0 0 0 1px #ffd9a3, inset 0 0 1.4cqh rgb(120 50 0 / .55), 0 0 2.2cqh rgb(255 160 50 / .6); }
+  body[data-style="panel"] .lamp.major { color: #fff; border-color: #141618; background: radial-gradient(130% 150% at 50% 45%, #ff7a6d, #df3325 55%, #8f170d);
+    text-shadow: 0 1px .2cqh rgb(80 0 0 / .9); box-shadow: inset 0 0 0 1px #ffb3ab, inset 0 0 1.4cqh rgb(90 0 0 / .55), 0 0 2.8cqh rgb(255 70 55 / .75); }
+  /* fuel: a tape behind a window, E at one end and F at the other, and a LOW lamp beside it */
+  body[data-style="panel"] #bars-fuel .gauge { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .45cqw; margin-top: .2cqh; }
+  body[data-style="panel"] #bars-fuel .gauge > i { display: block; font-style: normal; font-size: 1.5cqh; font-weight: 700; color: #e6e7e4; }
+  body[data-style="panel"] #bars-fuel .track { height: 2.3cqh; margin: 0; padding: 2px; background: #070708; border: 1px solid #d9dbdd; border-radius: .25cqh; box-shadow: 0 0 0 .4cqh #131517, 0 .5cqh 0 0 rgb(255 255 255 / .08), inset 0 .3cqh .7cqh #000; }
+  body[data-style="panel"] #bars-fuel .fill { -webkit-mask-image: none; mask-image: none; box-shadow: inset 0 .5cqh .5cqh rgb(255 255 255 / .14), inset 0 -.5cqh .6cqh rgb(0 0 0 / .3);
+    background: repeating-linear-gradient(to right, transparent 0 calc(.95cqw - 2px), #f6ece8 calc(.95cqw - 2px) .95cqw) 0 50% / 100% 62% no-repeat, linear-gradient(to bottom, #d76f74, #b9454d) !important; }
+  body[data-style="panel"] #bars-fuel .gauge > em { display: block; margin-left: .5cqw; padding: .5cqh .55cqw .4cqh; font-style: normal; font-size: 1.3cqh; font-weight: 700; letter-spacing: .16em; color: #5b6169;
+    border: .3cqh solid #141618; border-radius: .5cqh; background: linear-gradient(to bottom, #2c3035, #212428); box-shadow: inset 0 0 0 1px #4c525a, 0 1px 0 rgb(255 255 255 / .1); }
+  body[data-style="panel"] #bars-fuel .gauge > em.on { color: #fff; background: radial-gradient(130% 150% at 50% 45%, #ffbf66, #ee8f22 55%, #a8580c); box-shadow: inset 0 0 0 1px #ffd9a3, 0 0 1.6cqh rgb(255 160 50 / .6); }
+  body[data-style="panel"] #bars-fuel .gauge > em.crit { color: #fff; background: radial-gradient(130% 150% at 50% 45%, #ff7a6d, #df3325 55%, #8f170d); box-shadow: inset 0 0 0 1px #ffb3ab, 0 0 1.8cqh rgb(255 70 55 / .75); animation: blink .5s steps(2, start) infinite; }
+  body[data-style="panel"] #bars-fuel .bar { margin-bottom: .4cqh; }
+  body[data-style="panel"] #foot { grid-template-columns: 1.65fr 1.25fr 1fr 1.4fr; }
+  body[data-style="panel"] #bars-vital { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9cqh .45cqw; margin-top: .4cqh; flex: 1; align-content: space-evenly; }
+  body[data-style="panel"] #env { display: none; }
+  /* air: one jewel lamp, green or red */
+  .airlamp { grid-column: span 2; display: flex; align-items: center; gap: 1.2cqw; padding: 0 1.4cqw; border: .4cqh solid #141618; border-radius: .7cqh; background: linear-gradient(to bottom, #2c3035, #212428);
+    box-shadow: inset 0 0 0 1px #4c525a, inset 0 0 1.4cqh rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1); text-transform: uppercase; font-stretch: 85%; }
+  .airlamp i { flex: none; width: 7cqh; height: 7cqh; border-radius: 50%; border: .5cqh solid #0c0d0e; background: radial-gradient(circle at 38% 32%, #5a5f66, #2a2d31 60%, #17181a); box-shadow: 0 0 0 .25cqh #4a4f56, inset 0 0 1cqh #000; }
+  .airlamp.good i { background: radial-gradient(circle at 38% 32%, #eaffef, #4fe487 35%, #17964a 75%, #0b5a2b); box-shadow: 0 0 0 .25cqh #4a4f56, 0 0 3cqh rgb(80 230 135 / .7); }
+  .airlamp.bad i { background: radial-gradient(circle at 38% 32%, #ffe9e6, #ff5a4c 35%, #c42316 75%, #7a120a); box-shadow: 0 0 0 .25cqh #4a4f56, 0 0 3.4cqh rgb(255 75 62 / .8); animation: blink 1s steps(2, start) infinite; }
+  .airlamp b { display: block; font-size: 3.2cqh; font-weight: 700; letter-spacing: .2em; color: #e6e7e4; } .airlamp span { font-size: 1.8cqh; font-weight: 600; letter-spacing: .14em; color: #9aa0a7; }
+  .airlamp.bad span { color: #ff8a80; } .airlamp.good span { color: #86f7ad; }
+  body[data-style="panel"] svg.vu { width: 100%; height: auto; display: block; filter: drop-shadow(0 .3cqh .4cqh rgb(0 0 0 / .7)); }
+  body[data-style="panel"] #foot section:first-child .row { display: none; }
+  body[data-style="panel"] #env { font-weight: 600; font-stretch: 85%; font-size: 1.9cqh; }
+  body[data-style="panel"] #bars-fuel .track { height: 2.1cqh; } body[data-style="panel"] #bottom section:last-child h2 { margin-bottom: .6cqh; }
+  /* wear: scratches and chips over everything, darker patches where the paint has weathered, grime in the corners */
+  body[data-style="panel"]::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .7;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='620' fill='none' stroke-linecap='round'%3E%3Cpath d='M498 347L534 360' stroke='rgba%28255,255,255,0.11%29' stroke-width='0.8'/%3E%3Cpath d='M104 188L111 191' stroke='rgba%28255,255,255,0.09%29' stroke-width='1.4'/%3E%3Cpath d='M719 382L734 387' stroke='rgba%28255,255,255,0.07%29' stroke-width='0.8'/%3E%3Cpath d='M660 482L679 489' stroke='rgba%280,0,0,0.22%29' stroke-width='0.6'/%3E%3Cpath d='M503 172L506 270' stroke='rgba%28255,255,255,0.08%29' stroke-width='1.0'/%3E%3Cpath d='M33 349L39 345' stroke='rgba%28255,255,255,0.05%29' stroke-width='0.6'/%3E%3Cpath d='M235 575L242 571' stroke='rgba%28255,255,255,0.11%29' stroke-width='0.8'/%3E%3Cpath d='M856 167L857 160' stroke='rgba%280,0,0,0.17%29' stroke-width='0.8'/%3E%3Cpath d='M778 7L825 -9' stroke='rgba%28255,255,255,0.07%29' stroke-width='0.8'/%3E%3Cpath d='M461 238L484 268' stroke='rgba%280,0,0,0.30%29' stroke-width='1.0'/%3E%3Cpath d='M1098 12L1110 17' stroke='rgba%28255,255,255,0.07%29' stroke-width='1.4'/%3E%3Cpath d='M284 479L312 476' stroke='rgba%28255,255,255,0.11%29' stroke-width='0.8'/%3E%3Cpath d='M17 229L75 194' stroke='rgba%280,0,0,0.17%29' stroke-width='1.4'/%3E%3Cpath d='M201 96L218 91' stroke='rgba%28255,255,255,0.12%29' stroke-width='0.8'/%3E%3Cpath d='M756 241L799 237' stroke='rgba%28255,255,255,0.11%29' stroke-width='1.0'/%3E%3Cpath d='M262 437L279 425' stroke='rgba%28255,255,255,0.07%29' stroke-width='0.6'/%3E%3Cpath d='M139 297L178 446' stroke='rgba%28255,255,255,0.15%29' stroke-width='0.6'/%3E%3Cpath d='M76 255L82 262' stroke='rgba%28255,255,255,0.16%29' stroke-width='0.6'/%3E%3Cpath d='M398 552L423 557' stroke='rgba%28255,255,255,0.15%29' stroke-width='1.4'/%3E%3Cpath d='M1001 435L1004 431' stroke='rgba%28255,255,255,0.08%29' stroke-width='0.8'/%3E%3Cpath d='M1099 47L1156 19' stroke='rgba%280,0,0,0.29%29' stroke-width='1.0'/%3E%3Cpath d='M93 293L104 293' stroke='rgba%280,0,0,0.24%29' stroke-width='1.4'/%3E%3Cpath d='M417 8L418 13' stroke='rgba%280,0,0,0.26%29' stroke-width='1.4'/%3E%3Cpath d='M1028 430L1064 443' stroke='rgba%28255,255,255,0.11%29' stroke-width='1.0'/%3E%3Cpath d='M661 298L665 279' stroke='rgba%28255,255,255,0.05%29' stroke-width='1.0'/%3E%3Cpath d='M158 379L200 350' stroke='rgba%28255,255,255,0.08%29' stroke-width='1.4'/%3E%3Cpath d='M732 123L781 136' stroke='rgba%280,0,0,0.21%29' stroke-width='1.0'/%3E%3Cpath d='M231 83L257 93' stroke='rgba%280,0,0,0.19%29' stroke-width='0.8'/%3E%3Cpath d='M124 292L132 276' stroke='rgba%280,0,0,0.26%29' stroke-width='1.4'/%3E%3Cpath d='M352 514L373 533' stroke='rgba%28255,255,255,0.08%29' stroke-width='0.6'/%3E%3Cpath d='M705 251L713 254' stroke='rgba%280,0,0,0.27%29' stroke-width='0.6'/%3E%3Cpath d='M491 391L623 373' stroke='rgba%280,0,0,0.18%29' stroke-width='1.4'/%3E%3Cpath d='M282 443L318 424' stroke='rgba%28255,255,255,0.09%29' stroke-width='0.8'/%3E%3Cpath d='M433 491L441 486' stroke='rgba%28255,255,255,0.10%29' stroke-width='0.6'/%3E%3Cpath d='M414 353L488 307' stroke='rgba%28255,255,255,0.16%29' stroke-width='0.6'/%3E%3Cpath d='M794 507L944 448' stroke='rgba%280,0,0,0.30%29' stroke-width='1.0'/%3E%3Cpath d='M591 490L608 494' stroke='rgba%28255,255,255,0.06%29' stroke-width='1.4'/%3E%3Cpath d='M376 261L396 251' stroke='rgba%28255,255,255,0.05%29' stroke-width='1.0'/%3E%3Cpath d='M755 568L771 544' stroke='rgba%280,0,0,0.22%29' stroke-width='0.6'/%3E%3Cpath d='M834 272L890 286' stroke='rgba%28255,255,255,0.14%29' stroke-width='1.0'/%3E%3Cpath d='M343 236L344 290' stroke='rgba%28255,255,255,0.07%29' stroke-width='0.6'/%3E%3Cpath d='M553 375L554 367' stroke='rgba%28255,255,255,0.16%29' stroke-width='0.6'/%3E%3Cpath d='M540 428L546 419' stroke='rgba%28255,255,255,0.10%29' stroke-width='0.8'/%3E%3Cpath d='M374 559L381 518' stroke='rgba%280,0,0,0.29%29' stroke-width='0.8'/%3E%3Cpath d='M772 606L776 611' stroke='rgba%28255,255,255,0.09%29' stroke-width='1.4'/%3E%3Cpath d='M115 453L126 454' stroke='rgba%280,0,0,0.28%29' stroke-width='0.6'/%3E%3Cellipse cx='413' cy='256' rx='1.8' ry='1.0' fill='rgba%28200,205,210,0.13%29'/%3E%3Cellipse cx='694' cy='396' rx='1.8' ry='1.6' fill='rgba%28200,205,210,0.19%29'/%3E%3Cellipse cx='942' cy='144' rx='2.1' ry='1.9' fill='rgba%28200,205,210,0.23%29'/%3E%3Cellipse cx='347' cy='195' rx='2.5' ry='1.5' fill='rgba%28200,205,210,0.24%29'/%3E%3Cellipse cx='976' cy='83' rx='1.2' ry='1.1' fill='rgba%28200,205,210,0.14%29'/%3E%3Cellipse cx='107' cy='516' rx='1.6' ry='1.4' fill='rgba%28200,205,210,0.12%29'/%3E%3Cellipse cx='443' cy='425' rx='0.8' ry='0.5' fill='rgba%28200,205,210,0.20%29'/%3E%3Cellipse cx='1003' cy='600' rx='1.0' ry='0.8' fill='rgba%28200,205,210,0.21%29'/%3E%3Cellipse cx='553' cy='425' rx='1.1' ry='0.6' fill='rgba%28200,205,210,0.11%29'/%3E%3Cellipse cx='41' cy='342' rx='1.7' ry='1.4' fill='rgba%28200,205,210,0.12%29'/%3E%3Cellipse cx='203' cy='126' rx='2.3' ry='2.3' fill='rgba%28200,205,210,0.23%29'/%3E%3Cellipse cx='105' cy='38' rx='2.5' ry='1.8' fill='rgba%28200,205,210,0.21%29'/%3E%3Cellipse cx='360' cy='290' rx='1.7' ry='1.2' fill='rgba%28200,205,210,0.18%29'/%3E%3Cellipse cx='15' cy='435' rx='2.3' ry='1.4' fill='rgba%28200,205,210,0.16%29'/%3E%3Cellipse cx='813' cy='251' rx='1.2' ry='0.7' fill='rgba%28200,205,210,0.17%29'/%3E%3Cellipse cx='17' cy='554' rx='2.2' ry='1.9' fill='rgba%28200,205,210,0.22%29'/%3E%3Cellipse cx='692' cy='251' rx='1.9' ry='1.4' fill='rgba%28200,205,210,0.24%29'/%3E%3Cellipse cx='885' cy='160' rx='2.4' ry='2.1' fill='rgba%28200,205,210,0.21%29'/%3E%3Cellipse cx='896' cy='251' rx='2.4' ry='2.3' fill='rgba%28200,205,210,0.20%29'/%3E%3Cellipse cx='844' cy='474' rx='1.5' ry='1.3' fill='rgba%28200,205,210,0.11%29'/%3E%3Cellipse cx='376' cy='291' rx='0.8' ry='0.6' fill='rgba%28200,205,210,0.19%29'/%3E%3Cellipse cx='686' cy='144' rx='2.5' ry='2.1' fill='rgba%28200,205,210,0.15%29'/%3E%3Cellipse cx='726' cy='353' rx='1.8' ry='1.2' fill='rgba%28200,205,210,0.24%29'/%3E%3Cellipse cx='706' cy='435' rx='2.2' ry='2.1' fill='rgba%28200,205,210,0.10%29'/%3E%3Cellipse cx='677' cy='458' rx='1.3' ry='0.9' fill='rgba%28200,205,210,0.11%29'/%3E%3Cellipse cx='215' cy='233' rx='1.0' ry='0.6' fill='rgba%28200,205,210,0.23%29'/%3E%3C/svg%3E") 0 0 / 57cqw auto, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 .72'/%3E%3C/filter%3E%3Crect width='900' height='700' filter='url%28%23b%29'/%3E%3C/svg%3E") 0 0 / 70cqw auto; }
+  body[data-style="panel"]::after { opacity: .8; }
+  body[data-style="panel"] { --screw: radial-gradient(circle, #0b0c0d 0 13%, #6a6f76 15% 28%, #2e3135 31% 43%, rgb(0 0 0 / .45) 46%, rgb(60 40 20 / .22) 60%, transparent 72%); }
+  body[data-style="panel"] section, body[data-style="panel"] .cell { box-shadow: inset 1px 1px 0 rgb(200 205 210 / .16), inset -1px -1px 0 rgb(0 0 0 / .6), inset 0 0 3cqh rgb(0 0 0 / .38), 0 .3cqh .6cqh rgb(0 0 0 / .6); }
+  body[data-style="panel"] h2 { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .8); color: #dedfd9; }
+  /* nixie tubes: a glowing orange numeral behind glass and a fine mesh, with the unlit cathodes faintly visible */
+  .nx { display: inline-block; position: relative; width: .6em; height: 1em; line-height: 1em; text-align: center; margin: 0 .025em; border-radius: .26em .26em .07em .07em; overflow: hidden; font-weight: 300; font-stretch: 100%;
+    color: #ffa552; text-shadow: 0 0 .05em #fff1d6, 0 0 .14em #ff8a2a, 0 0 .4em #ff5a00;
+    background: radial-gradient(ellipse at 50% 45%, rgb(255 110 20 / .2), transparent 72%), linear-gradient(to right, rgb(255 255 255 / .13), transparent 16% 80%, rgb(255 255 255 / .07)), #0c0604;
+    box-shadow: inset 0 0 0 1px rgb(255 200 160 / .16), inset 0 .08em .12em rgb(255 255 255 / .12), inset 0 0 .22em #000; }
+  .nx::before { content: "8"; position: absolute; inset: 0; color: rgb(255 150 80 / .09); text-shadow: none; }
+  .nx::after { content: ""; position: absolute; inset: 0; opacity: .5;
+    background: repeating-linear-gradient(60deg, rgb(0 0 0 / .5) 0 1px, transparent 1px .09em), repeating-linear-gradient(-60deg, rgb(0 0 0 / .5) 0 1px, transparent 1px .09em); }
+  .nx.sep { width: .28em; } .nx.sep::before { content: ""; }
+  body[data-style="panel"] .big { padding: .12em .14em .1em; line-height: 1; background: linear-gradient(to bottom, #050505, #141516 50%, #050505); }
+  body[data-style="panel"] #g, body[data-style="panel"] #gmax { display: inline-block; padding: .1em .12em; background: #0a0a0b; border: .2cqh solid #0a0a0b; border-radius: .4cqh; box-shadow: inset 0 0 .6cqh #000, 0 1px 0 rgb(255 255 255 / .12); line-height: 1; }
+  body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { padding: .04em .08em; border-width: 1px; }
+  body[data-style="panel"].nav .big { font-size: 5.6cqh; }
+  /* annunciators after real aircraft panels: black caps in a black frame. A normal state lights only the legend
+     (green, "dead front"); a caution or warning lights the whole cap from two bulbs behind it, with a black legend. */
+  body[data-style="panel"] #ann { gap: 0; padding: .45cqh; background: #08090a; border-radius: .6cqh; box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgb(255 255 255 / .12), 0 .3cqh .7cqh rgb(0 0 0 / .7); }
+  body[data-style="panel"] .lamp { margin: .3cqh; border: 1px solid #2c2f33; border-radius: .45cqh; color: #34373c; font-weight: 700; letter-spacing: .06em; text-shadow: none;
+    background: linear-gradient(to bottom, rgb(255 255 255 / .07), transparent 14%), linear-gradient(to bottom, #131416, #0b0c0d);
+    box-shadow: inset 0 0 0 .25cqh #050506, inset 0 .5cqh .9cqh rgb(0 0 0 / .8); }
+  body[data-style="panel"] .lamp.avail { color: #6f747b; border-color: #2c2f33; }
+  body[data-style="panel"] .lamp.nominal, body[data-style="panel"] .lamp.on { color: #8dffa6; border-color: #2c2f33; text-shadow: 0 0 .5cqh rgb(90 255 140 / .85), 0 0 1.4cqh rgb(60 220 110 / .5);
+    background: linear-gradient(to bottom, rgb(255 255 255 / .07), transparent 14%), radial-gradient(ellipse at 50% 55%, rgb(40 120 70 / .28), transparent 70%), linear-gradient(to bottom, #131416, #0b0c0d); }
+  body[data-style="panel"] .lamp.minor, body[data-style="panel"] .lamp.move { color: #1b0e00; border-color: #5a3a10; text-shadow: 0 1px 0 rgb(255 230 170 / .35);
+    background: linear-gradient(to bottom, rgb(255 255 255 / .28), transparent 12%), radial-gradient(ellipse 42% 75% at 28% 52%, #fff1b0, transparent), radial-gradient(ellipse 42% 75% at 72% 52%, #fff1b0, transparent), linear-gradient(to bottom, #ffb62e, #f08a14 60%, #c9680c);
+    box-shadow: inset 0 0 0 .25cqh rgb(90 40 0 / .55), inset 0 0 1.2cqh rgb(150 60 0 / .55), 0 0 2.4cqh rgb(255 160 40 / .55); }
+  body[data-style="panel"] .lamp.major { color: #1a0300; border-color: #5a1410; text-shadow: 0 1px 0 rgb(255 190 180 / .35);
+    background: linear-gradient(to bottom, rgb(255 255 255 / .25), transparent 12%), radial-gradient(ellipse 42% 75% at 28% 52%, #ffb3a6, transparent), radial-gradient(ellipse 42% 75% at 72% 52%, #ffb3a6, transparent), linear-gradient(to bottom, #ff4a36, #e52a1a 60%, #a8140a);
+    box-shadow: inset 0 0 0 .25cqh rgb(80 0 0 / .55), inset 0 0 1.2cqh rgb(120 0 0 / .55), 0 0 3cqh rgb(255 60 45 / .7); }
+  body[data-style="panel"] .lamp small { letter-spacing: .08em; font-weight: 700; }
+  body[data-style="panel"] #bars-fuel .gauge > em { border: 1px solid #2c2f33; background: linear-gradient(to bottom, #131416, #0b0c0d); box-shadow: inset 0 0 0 .2cqh #050506; color: #34373c; }
+  body[data-style="panel"] #bars-fuel .gauge > em.on { color: #1b0e00; background: radial-gradient(ellipse 60% 80% at 50% 50%, #fff1b0, transparent), linear-gradient(to bottom, #ffb62e, #f08a14 60%, #c9680c); box-shadow: 0 0 1.6cqh rgb(255 160 40 / .55); }
+  body[data-style="panel"] #bars-fuel .gauge > em.crit { color: #1a0300; background: radial-gradient(ellipse 60% 80% at 50% 50%, #ffb3a6, transparent), linear-gradient(to bottom, #ff4a36, #e52a1a 60%, #a8140a); box-shadow: 0 0 1.8cqh rgb(255 60 45 / .7); }
+  /* NAV page: the tubes and buttons are drawn tighter so the Power panel still fits */
+  body[data-style="panel"].nav .big { font-size: 4.8cqh; } body[data-style="panel"].nav .chip { padding: .32cqh 0; } body[data-style="panel"].nav .grid3 { gap: .45cqh; }
+  body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { padding: 0 .06em; border: 0; }
+  body[data-style="panel"].nav #mid section { padding-top: .6cqh; padding-bottom: .6cqh; } body[data-style="panel"].nav #mid h2 { margin-bottom: .45cqh; }
+  body[data-style="panel"].nav #mid .row { margin-top: .7cqh; row-gap: .5cqh; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
-  body[data-style="panel"].brand.nav .big { font-size: 5.4cqh; } body[data-style="panel"].brand.nav .chip { padding: .3cqh 0; }
+  body[data-style="panel"].brand.nav .big { font-size: 4.4cqh; } body[data-style="panel"].brand.nav .chip { padding: .2cqh 0; } body[data-style="panel"].brand.nav .grid3 { gap: .45cqh; }
   body[data-style="panel"].brand.nav #mid section { padding-top: .6cqh; padding-bottom: .6cqh; } body[data-style="panel"].brand.nav #mid h2 { margin-bottom: .45cqh; }
   body[data-style="panel"].brand.nav #mid .row { margin-top: .7cqh; row-gap: .6cqh; }
   body[data-style="panel"].brand #foot { grid-row: 2 / 5; }
   body[data-style="panel"].brand #brandbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1cqw; padding: 0 1.6cqw; border: 1px solid #08090a; border-radius: .5cqh;
-    background: var(--screw) .35cqh 50% / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) 50% / 1.45cqh 1.45cqh no-repeat, linear-gradient(to bottom, var(--plate), var(--plate2));
+    background: var(--screw) .35cqh 50% / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) 50% / 1.9cqh 1.9cqh no-repeat, linear-gradient(to bottom, var(--plate), var(--plate2));
     box-shadow: inset 1px 1px 0 rgb(255 255 255 / .09), inset -1px -1px 0 rgb(0 0 0 / .55); font-size: 1.75cqh; font-weight: 600; font-stretch: 85%; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; }
   #brandbar .who { display: flex; align-items: center; gap: .6cqw; color: #e3e5e8; min-width: 0; }
   #brandbar img { height: 3.8cqh; border-radius: .3cqh; display: none; } #brandbar.logo img { display: block; }
@@ -487,6 +585,7 @@ const look = {name: 'holo', mono: false, p: '90 222 255', bright: '#eafcff'};
 function setStyle(name, announce) {
   if (!STYLES[name]) name = 'holo';
   document.body.dataset.style = name;
+  for (const id of ['speed', 'alt', 'g', 'gmax']) { const el = document.getElementById(id); if (el) { delete el.dataset.nx; el.textContent = el.textContent; } }
   look.name = name; look.mono = name.startsWith('crt');   // mono: one colour only, so no amber or red
   const cs = getComputedStyle(document.body);
   look.p = cs.getPropertyValue('--p').trim() || '90 222 255';
@@ -520,8 +619,38 @@ function bars(el, items) {
     const na = value == null, f = clamp(value);
     const colour = na || neutral ? 'var(--dim)' : grade(f);
     return `<div class="bar"><div class="top"><span>${label}${note ? `<i>${note}</i>` : ''}</span><b class="${!na && !neutral && f < .2 ? 'low' : ''}" style="color:${colour}">${text ?? (na ? 'N/A' : Math.round(f * 100) + '%')}</b></div>` +
-           `<div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div></div>`;
+           `<div class="gauge"><i>E</i><div class="track"><div class="fill" style="width:${na ? 0 : f * 100}%;background:${colour};color:${colour}"></div></div><i>F</i>` +
+           `<em class="${na || neutral ? '' : f < .1 ? 'crit' : f < .25 ? 'on' : ''}">LOW</em></div></div>`;
   }).join('');
+}
+
+// A needle meter in the manner of a studio VU meter: lit cream face, printed arc, a red band where the reading
+// is a worry, and a small lamp that lights while the needle is in it. f is 0-1 along the arc, or null for no reading.
+function vuMeter(label, f, text, red, marks) {
+  const cx = 100, cy = 160, sweep = 42, at = (r, k) => { const a = (-sweep + 2 * sweep * k) * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  const arc = (r, a, b) => { const [x1, y1] = at(r, a), [x2, y2] = at(r, b); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const id = 'vu' + label.replace(/\W/g, ''), alarm = f != null && red.some(([a, b]) => f >= a && f <= b), k = f == null ? 0 : f;
+  let ticks = '';
+  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(100, i / 20), [x2, y2] = at(i % 5 ? 104 : 108, i / 20); ticks += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }
+  const nums = marks.map((n, i) => { const [x, y] = at(116, i / (marks.length - 1)); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700">${n}</text>`; }).join('');
+  const [nx, ny] = at(112, k), [bx, by] = at(34, k);
+  return `<svg class="vu" viewBox="0 0 200 132" role="img" aria-label="${esc(label)}">
+    <defs><radialGradient id="${id}" cx="50%" cy="112%" r="105%"><stop offset="0" stop-color="#fffef4"/><stop offset=".22" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ecd591"/><stop offset=".8" stop-color="#b9995a"/><stop offset="1" stop-color="#7d6435"/></radialGradient>
+    <radialGradient id="${id}g" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff7d0" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".3" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}c"><rect x="7" y="7" width="186" height="118" rx="3"/></clipPath></defs>
+    <rect x="1" y="1" width="198" height="130" rx="6" fill="#111214" stroke="#000"/><rect x="3" y="3" width="194" height="126" rx="5" fill="none" stroke="#4a4f56" stroke-width=".8"/>
+    <rect x="7" y="7" width="186" height="118" rx="3" fill="url(#${id})" stroke="#2a2416" stroke-width="1"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}g)"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}s)"/>
+    <g clip-path="url(#${id}c)" fill="#231d10" stroke="none" font-family="Bahnschrift, 'Segoe UI', sans-serif">
+      <path d="${arc(100, 0, 1)}" fill="none" stroke="#231d10" stroke-width="1.6"/><path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.1"/>
+      ${red.map(([a, b]) => `<path d="${arc(96, a, b)}" fill="none" stroke="#c5382c" stroke-width="5.5"/>`).join('')}${nums}
+      <text x="15" y="27" font-size="14" font-weight="700" letter-spacing=".5">${esc(label.toUpperCase())}</text>
+      <text x="15" y="118" font-size="12" font-weight="700" fill="${alarm ? '#b3261b' : '#231d10'}">${f == null ? 'NO READING' : esc(text || Math.round(f * 100) + '%')}</text>
+      <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#15110a" stroke-width="1.5" fill="none"/><ellipse cx="100" cy="130" rx="20" ry="13" fill="#17130b"/>
+      <rect x="7" y="7" width="186" height="118" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="7"/>
+    </g>
+    <circle cx="181" cy="19" r="5.5" fill="${alarm ? '#ff4b3e' : '#3a3229'}" stroke="#15110a"/>${alarm ? '<circle cx="181" cy="19" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="179.4" cy="17.4" r="1.6" fill="rgb(255 255 255 / .55)"/>
+  </svg>`;
 }
 
 const LAMPS = ['pwr','wpn','thr','shld','cool','qdrv','radr','prox','hit','misl'];
@@ -547,6 +676,14 @@ function cell(id, text, small) {
   el.innerHTML = text ? esc(text) + (small ? `<small>${esc(small)}</small>` : '') : '—';
 }
 // The two big readouts shrink when the number is too long for its panel (1,200 m/s in NAV, 120,000 m up).
+// Cockpit panel style: speed, altitude and g are shown on nixie tubes, one glass tube to a digit.
+function put(id, text) {
+  const el = $(id);
+  if (look.name !== 'panel') { el.textContent = text; return; }
+  if (el.dataset.nx === text && el.firstElementChild) return;
+  el.dataset.nx = text;
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
+}
 function fitBig(id) {
   const el = $(id), key = el.textContent.length + look.name + innerWidth + document.body.className;
   if (el.dataset.fit === key) return;
@@ -848,6 +985,21 @@ function loadTrade(names) {
 function renderFoot(d, actor, as, names, con, left) {
   const v = actor && actor.vitals || {}, env = actor && actor.environment || {};
   // The game does not say which way hunger and thirst run; full bars are taken as "fine", as on the game's own display.
+  if (look.name === 'panel') {   // needle meters in place of the bars, and two more for the readings below them
+    const pc = g => g == null ? null : clamp(g), temp = v.body_temperature ? v.body_temperature.current : null, bpm = v.heart_rate || null;
+    const pct = [0, 20, 40, 60, 80, 100], low = [[0, .25]], have = x => actor && x != null && isFinite(x);
+    const out = env.external_temperature, grav = v.gravity, press = v.pressure, rad = env.ambient_radiation_rate;
+    $('bars-vital').innerHTML = [
+      vuMeter('Health', pc(gauge(v.health)), null, low, pct), vuMeter('Oxygen', pc(gauge(v.oxygen)), null, low, pct), vuMeter('Hunger', pc(gauge(v.hunger)), null, low, pct),
+      vuMeter('Thirst', pc(gauge(v.thirst)), null, low, pct),
+      vuMeter('Heart', bpm == null ? null : clamp((bpm - 40) / 160), bpm == null ? null : num(bpm) + ' bpm', [[.75, 1]], [40, 80, 120, 160, 200]),
+      vuMeter('Body temp', temp == null ? null : clamp((temp - 32) / 10), temp == null ? null : num(temp, 1) + ' °C', [[0, .2], [.7, 1]], [32, 34, 36, 38, 40, 42]),
+      vuMeter('Outside', have(out) ? clamp((out + 100) / 200) : null, have(out) ? num(out) + ' °C' : null, [[0, .25], [.75, 1]], [-100, -50, 0, 50, 100]),
+      vuMeter('Gravity', have(grav) ? clamp(grav / 2) : null, have(grav) ? num(grav, 2) + ' g' : null, [[.75, 1]], [0, .5, 1, 1.5, 2]),
+      vuMeter('Pressure', have(press) ? clamp(press / 2) : null, have(press) ? num(press, 2) : null, [[0, .2], [.8, 1]], [0, .5, 1, 1.5, 2]),
+      vuMeter('Radiation', have(rad) ? clamp(rad / 10) : null, have(rad) ? num(rad, 1) : null, [[.03, 1]], [0, 2, 4, 6, 8, 10]),
+      `<div class="airlamp ${!actor ? '' : env.breathable_atmosphere ? 'good' : 'bad'}"><i></i><div><b>Air</b><span>${!actor ? 'No reading' : env.breathable_atmosphere ? 'Breathable' : 'Not breathable'}</span></div></div>`].join('');
+  } else
   bars($('bars-vital'), [['Health', gauge(v.health)], ['Oxygen', gauge(v.oxygen)], ['Hunger', gauge(v.hunger)], ['Thirst', gauge(v.thirst)]]);
   $('v-temp').textContent = v.body_temperature ? num(v.body_temperature.current, 1) : '—';
   $('v-heart').textContent = v.heart_rate ? num(v.heart_rate) : '—';
@@ -1220,7 +1372,7 @@ fetch('/brand').then(r => r.json()).then(b => {
 
 function render(d) {
   const st = $('status');
-  $('brand-mid').textContent = [$('ship').textContent, $('sub').textContent.replace(/^.*·\s*/, ''), d.status === 'live' ? 'LINK OK' : 'NO LINK'].filter((s, i, a) => s && s !== '—' && a.indexOf(s) === i).join(' · ');
+  $('brand-mid').textContent = [$('ship').textContent, $('sub').textContent.replace(/^.*·\s*/, ''), d.status === 'live' ? 'LINK OK' : 'NO LINK'].map(s => (s || '').toUpperCase()).filter((s, i, a) => s && s !== '—' && a.indexOf(s) === i).join(' · ');
   st.textContent = ({passphrase: 'passphrase refused', lockout: 'locked out', nopassphrase: 'no passphrase'})[d.status] || d.status; st.className = d.status;
   const veh = d.state.vehicle && d.state.vehicle.state, actor = d.state.actor, wpn = d.state.weapons;
   const idle = d.status !== 'live';
@@ -1302,15 +1454,15 @@ function render(d) {
 
   // ---- speed and altitude
   const b = ins.boost || {};
-  $('speed').textContent = num(ins.speed); fitBig('speed');
-  $('g').textContent = ins.g_meter ? num(ins.g_meter.current, 1) : '—';
-  $('gmax').textContent = ins.g_meter ? num(ins.g_meter.max, 1) : '—';
+  put('speed', num(ins.speed)); fitBig('speed');
+  put('g', ins.g_meter ? num(ins.g_meter.current, 1) : '—');
+  put('gmax', ins.g_meter ? num(ins.g_meter.max, 1) : '—');
   $('boost').textContent = veh ? Math.round(clamp(b.output) * 100) + '%' : '—';
   $('boost').style.color = b.engaged ? 'var(--amber)' : '';
   $('landed').textContent = veh ? (fst.is_landed ? 'LANDED' : 'FLIGHT') : '—';
   $('landed').style.color = fst.is_landed ? 'var(--amber)' : '';
   const onPlanet = ins.altitude != null && ins.altitude < 1e30;
-  $('alt').textContent = num(ins.altitude); fitBig('alt');
+  put('alt', num(ins.altitude)); fitBig('alt');
   const rawAgl = veh ? groundHeight(ins) : null, agl = aboveGear(rawAgl, fst.is_landed, shipKey);
   $('ralt').textContent = agl != null ? num(agl, agl < 20 ? 1 : 0) : '—';
   const vs = ins.vertical_speed_indicator;
