@@ -534,7 +534,7 @@
   body[data-style="panel"] .big::after, body[data-style="panel"] #g::after, body[data-style="panel"] #gmax::after { content: none; }
   .nx { width: .76em; margin: 0 .055em; border-radius: .13em; -webkit-mask-image: none; mask-image: none; filter: none;
     background: linear-gradient(to bottom, rgb(255 255 255 / .1), transparent 16%), linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .06) 42%, transparent 54%),
-      var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie.jpg?v=4) calc(var(--i, 0) * 10%) 0 / 1100% 100% no-repeat #050403;
+      var(--ghost) 50% 47% / 60% 60% no-repeat, url(/textures/nixie.jpg?v=5) calc(var(--i, 0) * 10%) 0 / 1100% 100% no-repeat #050403;
     box-shadow: inset 0 .07em .12em #000, inset 0 0 .05em .02em #000, 0 0 0 .028em #08090a, 0 0 0 .05em #3b3f44, .012em .012em 0 .05em rgb(255 255 255 / .2), -.012em -.012em 0 .05em rgb(0 0 0 / .8), 0 .05em .3em rgb(255 110 30 / .22); }
   .nx[style*="--i:10"] { box-shadow: inset 0 .07em .12em #000, inset 0 0 .05em .02em #000, 0 0 0 .028em #08090a, 0 0 0 .05em #3b3f44, .012em .012em 0 .05em rgb(255 255 255 / .2), -.012em -.012em 0 .05em rgb(0 0 0 / .8); }
   .nx.dash { background: var(--ghost) 50% 47% / 60% 60% no-repeat, radial-gradient(ellipse 34% 7% at 50% 50%, #ffd9a8 0 40%, #ff8a2a 70%, transparent 100%), radial-gradient(ellipse 60% 30% at 50% 50%, rgb(255 96 20 / .35), transparent 100%), #0a0604; }
@@ -551,6 +551,14 @@
   body[data-style="panel"] #bars-fuel .gauge { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
   body[data-style="panel"] #bars-fuel .gauge > .lcd { font-size: 1.75cqh; padding: .3cqh .4cqw .2cqh; margin-left: .4cqw; min-width: 4.2cqw; text-align: right; }
   body[data-style="panel"] #bars-fuel .bar .top b { display: none; }
+  /* the remaining small readouts of the speed and altitude panels, on the same liquid-crystal panels */
+  body[data-style="panel"] #mid > section .stat .v:not(#g):not(#gmax) { display: block; font-family: "Departure Mono", "Consolas", monospace; font-weight: 400; font-stretch: 100%; letter-spacing: .03em;
+    font-size: 3.1cqh; line-height: 1.15; text-align: right; padding: .35cqh .45cqw .2cqh; overflow: hidden; text-overflow: clip;
+    color: #1a2312 !important; text-shadow: .07em .07em 0 rgb(20 30 10 / .2); background: linear-gradient(to bottom, #a3af90, #94a081 55%, #8a9677);
+    border: .28cqh solid #0a0b0c; border-radius: .35cqh; box-shadow: inset 0 .3cqh .5cqh rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .25), 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px #2c2f33; }
+  body[data-style="panel"] #mid > section .stat .k { margin-top: .45cqh; }
+  body[data-style="panel"].nav #mid > section .stat .v:not(#g):not(#gmax) { font-size: 2cqh; padding: .22cqh .3cqw .12cqh; border-width: .2cqh; }
+  body[data-style="panel"].nav #mid > section .stat .k { margin-top: .25cqh; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
