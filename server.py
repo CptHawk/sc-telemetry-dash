@@ -292,10 +292,11 @@ def make_handler(tel):
             if path == "/" and "layout=wide" in query:
                 path = "/wide"
             page = PAGES.get(path)
-            if path == "/textures/plate.jpg":  # painted metal for the cockpit panel style
-                body = (HERE / "textures" / "plate.jpg").read_bytes()
+            if path.startswith("/textures/") and (HERE / "textures" / Path(path).name).is_file() and Path(path).suffix in (".jpg", ".png"):
+                # artwork for the cockpit panel style: painted metal, nixie tubes, meter bezel, lamps, screws
+                body = (HERE / "textures" / Path(path).name).read_bytes()
                 self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Type", "image/png" if path.endswith(".png") else "image/jpeg")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "max-age=86400")
                 self.end_headers()

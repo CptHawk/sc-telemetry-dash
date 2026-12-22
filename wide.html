@@ -433,8 +433,8 @@
   body[data-style="panel"]::before { opacity: .28; }
   body[data-style="panel"] #top .cell, body[data-style="panel"] #mid > section:not(#mapbox):not(#travel), body[data-style="panel"] .stack section,
   body[data-style="panel"] #bottom section:not(#compass-box), body[data-style="panel"] #foot section:first-child {
-    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
-      var(--screw) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
+    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw2) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
+      var(--screw2) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
       linear-gradient(to bottom, rgb(24 27 31 / .42), rgb(10 11 13 / .62)), url(/textures/plate.jpg) var(--tp, 0 0) / 62cqh auto; }
   body[data-style="panel"] #top .cell:nth-child(2) { --tp: 20cqh 31cqh; } body[data-style="panel"] #top .cell:nth-child(3) { --tp: 44cqh 12cqh; } body[data-style="panel"] #top .cell:nth-child(4) { --tp: 9cqh 50cqh; }
   body[data-style="panel"] #mid > section:nth-child(2) { --tp: 37cqh 8cqh; } body[data-style="panel"] #altbox { --tp: 15cqh 44cqh; }
@@ -454,6 +454,27 @@
   body[data-style="crt-amber"] #brandcell img { filter: grayscale(1) sepia(1) hue-rotate(-12deg) saturate(4.5) brightness(1.15) drop-shadow(0 0 .5cqh rgb(var(--p) / .6)); }
   body[data-style="crt-green"] #brandcell img, body[data-style="crt-3278"] #brandcell img { filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(3.5) brightness(1.15) drop-shadow(0 0 .5cqh rgb(var(--p) / .6)); }
   body[data-style^="crt"] #brandcell span { font-size: 1.5cqh; letter-spacing: .04em; max-width: 6.2cqw; }
+  /* ---- photographed parts (textures/, made with a local image model): nixie tubes, meter bezels, jewel lamps, screws */
+  .nx { width: .625em; margin: 0 .01em; border-radius: .05em; color: transparent; text-shadow: none; box-shadow: none; overflow: hidden;
+    background: url(/textures/nixie.jpg) calc(var(--i, 0) * 10%) 0 / 1100% 100% no-repeat #050505; }
+  .nx::before, .nx::after { content: none; }
+  .nx.sep { width: .16em; background: none; position: relative; overflow: visible; }
+  .nx.sep::after { content: ""; position: absolute; left: 50%; bottom: .2em; width: .09em; height: .09em; margin-left: -.045em; border-radius: 50%; background: #ffb066; box-shadow: 0 0 .08em #ff8a2a, 0 0 .22em #ff5a00; opacity: 1; inset: auto auto .2em 50%; }
+  body[data-style="panel"] .big { padding: .06em .08em .05em; }
+  body[data-style="panel"] { --screw: url(/textures/screw-a.png); --screw2: url(/textures/screw-b.png); }
+  body[data-style="panel"] .chip { display: flex; align-items: center; justify-content: flex-start; gap: .4em; padding-left: .45em; padding-right: .2em; text-align: left; }
+  body[data-style="panel"] .chip::before { content: ""; flex: none; width: 1.5em; height: 1.5em; background: url(/textures/lamp-off.png) center / cover; border-radius: 50%; filter: brightness(.8); }
+  body[data-style="panel"] .chip.avail::before { filter: brightness(1.05); }
+  body[data-style="panel"] .chip.on { color: var(--ivory); text-shadow: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -.25cqh 0 rgb(0 0 0 / .45), 0 .2cqh .4cqh rgb(0 0 0 / .7); }
+  body[data-style="panel"] .chip.on::before { background-image: url(/textures/lamp-on.png); filter: hue-rotate(118deg) saturate(1.25) brightness(1.2) drop-shadow(0 0 .45em rgb(80 230 135 / .65)); }
+  .airlamp i { border: 0; box-shadow: none; background: url(/textures/lamp-off.png) center / cover; }
+  .airlamp.good i { background: url(/textures/lamp-on.png) center / cover; box-shadow: none; filter: hue-rotate(118deg) saturate(1.25) brightness(1.2) drop-shadow(0 0 1.4cqh rgb(80 230 135 / .7)); }
+  .airlamp.bad i { background: url(/textures/lamp-on.png) center / cover; box-shadow: none; filter: brightness(1.15) drop-shadow(0 0 1.6cqh rgb(255 75 62 / .8)); }
+  body[data-style="panel"] #top .cell { background: var(--screw) .3cqh 50% / 1.5cqh 1.5cqh no-repeat, var(--screw2) calc(100% - .3cqh) 50% / 1.5cqh 1.5cqh no-repeat,
+      linear-gradient(to bottom, rgb(24 27 31 / .42), rgb(10 11 13 / .62)), url(/textures/plate.jpg) var(--tp, 0 0) / 62cqh auto; }
+  body[data-style="panel"] #g, body[data-style="panel"] #gmax { font-size: 6.4cqh; }
+  body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { font-size: 3.6cqh; }
+  .airlamp i { width: 9.5cqh; height: 9.5cqh; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -662,12 +683,12 @@ function vuMeter(label, f, text, red, marks) {
   for (let i = 0; i <= 20; i++) { const [x1, y1] = at(100, i / 20), [x2, y2] = at(i % 5 ? 104 : 108, i / 20); ticks += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }
   const nums = marks.map((n, i) => { const [x, y] = at(116, i / (marks.length - 1)); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700">${n}</text>`; }).join('');
   const [nx, ny] = at(112, k), [bx, by] = at(34, k);
-  return `<svg class="vu" viewBox="0 0 200 132" role="img" aria-label="${esc(label)}">
+  return `<svg class="vu" viewBox="0 0 200 143" role="img" aria-label="${esc(label)}">
     <defs><radialGradient id="${id}" cx="50%" cy="112%" r="105%"><stop offset="0" stop-color="#fffef4"/><stop offset=".22" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ecd591"/><stop offset=".8" stop-color="#b9995a"/><stop offset="1" stop-color="#7d6435"/></radialGradient>
     <radialGradient id="${id}g" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff7d0" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".3" stop-color="#000" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}c"><rect x="7" y="7" width="186" height="118" rx="3"/></clipPath></defs>
-    <rect x="1" y="1" width="198" height="130" rx="6" fill="#111214" stroke="#000"/><rect x="3" y="3" width="194" height="126" rx="5" fill="none" stroke="#4a4f56" stroke-width=".8"/>
+    <image href="/textures/vu-bezel.jpg" width="200" height="143" preserveAspectRatio="none"/><g transform="translate(8.6 14) scale(.983 .955) translate(-7 -7)">
     <rect x="7" y="7" width="186" height="118" rx="3" fill="url(#${id})" stroke="#2a2416" stroke-width="1"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}g)"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}s)"/>
     <g clip-path="url(#${id}c)" fill="#231d10" stroke="none" font-family="Bahnschrift, 'Segoe UI', sans-serif">
       <path d="${arc(100, 0, 1)}" fill="none" stroke="#231d10" stroke-width="1.6"/><path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.1"/>
@@ -677,7 +698,7 @@ function vuMeter(label, f, text, red, marks) {
       <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#15110a" stroke-width="1.5" fill="none"/><ellipse cx="100" cy="130" rx="20" ry="13" fill="#17130b"/>
       <rect x="7" y="7" width="186" height="118" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="7"/>
     </g>
-    <circle cx="181" cy="19" r="5.5" fill="${alarm ? '#ff4b3e' : '#3a3229'}" stroke="#15110a"/>${alarm ? '<circle cx="181" cy="19" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="179.4" cy="17.4" r="1.6" fill="rgb(255 255 255 / .55)"/>
+    <circle cx="181" cy="19" r="5.5" fill="${alarm ? '#ff4b3e' : '#3a3229'}" stroke="#15110a"/>${alarm ? '<circle cx="181" cy="19" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="179.4" cy="17.4" r="1.6" fill="rgb(255 255 255 / .55)"/></g>
   </svg>`;
 }
 
@@ -710,7 +731,7 @@ function put(id, text) {
   if (look.name !== 'panel') { el.textContent = text; return; }
   if (el.dataset.nx === text && el.firstElementChild) return;
   el.dataset.nx = text;
-  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
+  el.innerHTML = [...text].map(ch => /\d/.test(ch) ? `<span class="nx" style="--i:${ch}">${ch}</span>` : /[-—−]/.test(ch) ? `<span class="nx" style="--i:10">${ch}</span>` : `<span class="nx sep">${esc(ch)}</span>`).join('');
 }
 function fitBig(id) {
   const el = $(id), key = el.textContent.length + look.name + innerWidth + document.body.className;
