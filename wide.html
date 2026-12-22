@@ -427,6 +427,33 @@
   body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { padding: 0 .06em; border: 0; }
   body[data-style="panel"].nav #mid section { padding-top: .6cqh; padding-bottom: .6cqh; } body[data-style="panel"].nav #mid h2 { margin-bottom: .45cqh; }
   body[data-style="panel"].nav #mid .row { margin-top: .7cqh; row-gap: .5cqh; }
+  /* the plates are a photograph-like texture of worn painted steel (textures/plate.jpg), darkened, and started at a
+     different point on each plate so that no two wear the same marks */
+  body[data-style="panel"] { --metal: linear-gradient(to bottom, rgb(24 27 31 / .42), rgb(10 11 13 / .62)), url(/textures/plate.jpg); }
+  body[data-style="panel"]::before { opacity: .28; }
+  body[data-style="panel"] #top .cell, body[data-style="panel"] #mid > section:not(#mapbox):not(#travel), body[data-style="panel"] .stack section,
+  body[data-style="panel"] #bottom section:not(#compass-box), body[data-style="panel"] #foot section:first-child {
+    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
+      var(--screw) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
+      linear-gradient(to bottom, rgb(24 27 31 / .42), rgb(10 11 13 / .62)), url(/textures/plate.jpg) var(--tp, 0 0) / 62cqh auto; }
+  body[data-style="panel"] #top .cell:nth-child(2) { --tp: 20cqh 31cqh; } body[data-style="panel"] #top .cell:nth-child(3) { --tp: 44cqh 12cqh; } body[data-style="panel"] #top .cell:nth-child(4) { --tp: 9cqh 50cqh; }
+  body[data-style="panel"] #mid > section:nth-child(2) { --tp: 37cqh 8cqh; } body[data-style="panel"] #altbox { --tp: 15cqh 44cqh; }
+  body[data-style="panel"] .stack section:first-child { --tp: 51cqh 27cqh; } body[data-style="panel"] .stack section:last-child { --tp: 28cqh 55cqh; }
+  body[data-style="panel"] #bottom section:first-child { --tp: 5cqh 19cqh; } body[data-style="panel"] #bottom section:last-child { --tp: 33cqh 40cqh; }
+  body[data-style="panel"] #foot section:first-child { --tp: 12cqh 6cqh; }
+  body[data-style="panel"].brand #brandbar { background: var(--screw) .35cqh 50% / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) 50% / 1.9cqh 1.9cqh no-repeat,
+      linear-gradient(to bottom, rgb(24 27 31 / .42), rgb(10 11 13 / .62)), url(/textures/plate.jpg) 40cqh 22cqh / 62cqh auto; }
+  #brandbar img { height: 4.1cqh; border-radius: 0; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .8)); }
+  /* the other styles carry the name and badge as one more cell at the end of the top strip, in the style's own colour */
+  #brandcell { display: none; }
+  body.brand:not([data-style="panel"]) #top { grid-template-columns: .7fr .77fr 1.83fr 1.5fr auto auto; }
+  body.brand:not([data-style="panel"]) #brandcell { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: .55cqw; padding: .4cqh .7cqw; }
+  #brandcell img { height: 5.3cqh; display: none; filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3.2) brightness(1.25) drop-shadow(0 0 .6cqh rgb(var(--p) / .55)); }
+  #brandcell.logo img { display: block; }
+  #brandcell span { max-width: 5.6cqw; font-size: 1.3cqh; line-height: 1.3; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); white-space: normal; }
+  body[data-style="crt-amber"] #brandcell img { filter: grayscale(1) sepia(1) hue-rotate(-12deg) saturate(4.5) brightness(1.15) drop-shadow(0 0 .5cqh rgb(var(--p) / .6)); }
+  body[data-style="crt-green"] #brandcell img, body[data-style="crt-3278"] #brandcell img { filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(3.5) brightness(1.15) drop-shadow(0 0 .5cqh rgb(var(--p) / .6)); }
+  body[data-style^="crt"] #brandcell span { font-size: 1.5cqh; letter-spacing: .04em; max-width: 6.2cqw; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -455,6 +482,7 @@
     <div class="cell"><div class="k">Quantum</div><div class="v na" id="qt">—</div><i id="qt-bar"></i></div>
     <div class="cell"><div class="k" id="con-k">Contract</div><div class="v na" id="con">—</div></div>
     <div id="status">waiting</div>
+    <div class="cell" id="brandcell"><img id="brand-logo2" alt=""><span id="brand-name2"></span></div>
   </div>
 
   <div id="mid">
@@ -1367,7 +1395,8 @@ document.fonts.addEventListener('loadingdone', () => delete $('ship').dataset.ke
 fetch('/brand').then(r => r.json()).then(b => {
   if (!b.name) return;
   $('brand-name').textContent = b.name; document.body.classList.add('brand');
-  if (b.logo) { $('brand-logo').src = '/brand-logo'; $('brandbar').classList.add('logo'); }
+  $('brand-name2').textContent = b.name;
+  if (b.logo) { $('brand-logo').src = $('brand-logo2').src = '/brand-logo'; $('brandbar').classList.add('logo'); $('brandcell').classList.add('logo'); }
 }).catch(() => {});
 
 function render(d) {

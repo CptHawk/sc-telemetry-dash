@@ -292,7 +292,15 @@ def make_handler(tel):
             if path == "/" and "layout=wide" in query:
                 path = "/wide"
             page = PAGES.get(path)
-            if path in FONTS:  # the CRT styles' terminal fonts
+            if path == "/textures/plate.jpg":  # painted metal for the cockpit panel style
+                body = (HERE / "textures" / "plate.jpg").read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "max-age=86400")
+                self.end_headers()
+                self.wfile.write(body)
+            elif path in FONTS:  # the CRT styles' terminal fonts
                 body = (HERE / "fonts" / path.rsplit("/", 1)[1]).read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "font/otf" if path.endswith(".otf") else "font/ttf")

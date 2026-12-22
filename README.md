@@ -165,15 +165,15 @@ The hologram and cockpit panel themes use amber for cautions and red for warning
 
 To change a theme's colour, edit its line in the `<style>` block of `wide.html`: `--p` is the colour as three numbers (red, green, blue), in `:root` for the hologram and in `body[data-style="crt-..."]` for each CRT theme. The CRT lines also set the strength of the glow (`--bloom`), scan lines (`--scan`), flicker (`--flicker`) and noise (`--noise`), each from 0 to 1.
 
-### Your own name on the cockpit panel
+### Your own name and badge
 
-The cockpit panel theme can carry a name strip along the bottom edge, with your name or your organisation's, a small badge, and the ship and link state. Put a file called `brand.json` beside `server.py`:
+The dashboard can carry your name or your organisation's, with a small badge. Put a file called `brand.json` beside `server.py`:
 
 ```json
 {"name": "My Org", "logo": "brand.png"}
 ```
 
-`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder, shown about 40 pixels high on a 1080-line screen. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
+`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder; a PNG with a transparent background looks best. The cockpit panel theme shows it on a name strip along the bottom edge, with the ship and link state. The other themes show it as one more cell at the end of the top strip, with the badge tinted to the theme's colour. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
 
 ## Fitting your screen
 
@@ -258,6 +258,7 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `passphrase.py` | Finds the game folder and the 5.0 passphrase |
 | `index.html`, `wide.html`, `panel.html` | The three pages |
 | `ships.json` | Ship display names and short names |
+| `textures/plate.jpg` | Worn painted steel for the cockpit panel theme |
 | `trade.py` | Trade suggestions from UEX's public price lists |
 | `starmap.py` | System maps for the NAV page, laid out from UEX's orbit distances |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
@@ -275,6 +276,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
 - Cockpit panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
+- The painted-metal texture of the cockpit panel theme (`textures/plate.jpg`) was generated with Google's Gemini image model.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
 - Trade prices and system map data: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
 - Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).
