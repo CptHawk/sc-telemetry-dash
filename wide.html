@@ -475,6 +475,42 @@
   body[data-style="panel"] #g, body[data-style="panel"] #gmax { font-size: 6.4cqh; }
   body[data-style="panel"].nav #g, body[data-style="panel"].nav #gmax { font-size: 3.6cqh; }
   .airlamp i { width: 9.5cqh; height: 9.5cqh; }
+  /* ---- derelict look: round gauges, rust, sunken tube window, framed and worn annunciators */
+  body[data-style="panel"] #bars-def { display: flex; justify-content: space-around; align-items: flex-start; gap: .4cqw; }
+  .dialbox { flex: 1 1 0; min-width: 0; max-width: 17cqh; text-align: center; }
+  svg.dial { width: 100%; height: auto; display: block; filter: drop-shadow(0 .4cqh .5cqh rgb(0 0 0 / .75)); }
+  .dialcap { margin-top: .3cqh; font-size: 1.4cqh; font-weight: 600; font-stretch: 85%; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body[data-style="panel"] #faces { display: none; }
+  /* nixie tubes sit in a sunken window: edges of each photograph fade into the dark, their glow spills on the floor, glass in front */
+  .nx { margin: 0 -.035em; background-color: transparent; filter: contrast(1.1) saturate(1.08);
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 52%, #000 58%, transparent 100%); }
+  body[data-style="panel"] .big, body[data-style="panel"] #g, body[data-style="panel"] #gmax { position: relative; overflow: hidden; padding: .05em .16em .04em;
+    background: radial-gradient(ellipse 85% 46% at 50% 104%, rgb(255 96 20 / .3), transparent 72%), radial-gradient(ellipse 70% 60% at 50% 45%, rgb(255 110 30 / .07), transparent 75%), linear-gradient(to bottom, #010101, #0a0908);
+    border: .55cqh solid; border-color: #0b0c0d #24272a #2e3135 #121315; border-radius: .9cqh;
+    box-shadow: inset 0 1cqh 1.8cqh #000, inset 0 0 0 1px #000, 0 1px 0 rgb(255 255 255 / .16), 0 0 0 1px rgb(0 0 0 / .6); }
+  body[data-style="panel"] .big::after, body[data-style="panel"] #g::after, body[data-style="panel"] #gmax::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(112deg, transparent 28%, rgb(255 255 255 / .075) 40%, rgb(255 255 255 / .02) 47%, transparent 56%), linear-gradient(to bottom, rgb(255 255 255 / .07), transparent 20%); }
+  body[data-style="panel"] #g, body[data-style="panel"] #gmax { border-width: .35cqh; border-radius: .6cqh; }
+  /* annunciators: each cap in its own raised, worn steel frame */
+  body[data-style="panel"] #ann { padding: .5cqh; background: #050506; }
+  body[data-style="panel"] .lamp { position: relative; overflow: hidden; margin: .28cqh; border: .62cqh solid #3a3e43; border-image: url(/textures/plate.jpg) 40 / .62cqh; border-radius: 0;
+    box-shadow: inset 0 0 0 .22cqh #040405, inset 0 .5cqh .9cqh rgb(0 0 0 / .85), 0 0 0 1px #000, -1px -1px 0 0 rgb(255 255 255 / .22), 1px 1px 0 0 rgb(0 0 0 / .9); }
+  body[data-style="panel"] .lamp::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+    background: linear-gradient(to bottom, rgb(255 255 255 / .0), rgb(60 40 20 / .25)), url(/textures/plate.jpg) 30% 60% / 46cqh auto; filter: contrast(1.5) brightness(1.5); }
+  body[data-style="panel"] .lamp:nth-child(3n)::after { background-position: 0 0, 70% 20%; } body[data-style="panel"] .lamp:nth-child(3n+1)::after { background-position: 0 0, 10% 85%; }
+  body[data-style="panel"] .lamp.minor, body[data-style="panel"] .lamp.move { box-shadow: inset 0 0 0 .22cqh rgb(60 25 0 / .8), inset 0 0 1.2cqh rgb(150 60 0 / .55), 0 0 2.4cqh rgb(255 160 40 / .5), 0 0 0 1px #000; }
+  body[data-style="panel"] .lamp.major { box-shadow: inset 0 0 0 .22cqh rgb(60 0 0 / .8), inset 0 0 1.2cqh rgb(120 0 0 / .55), 0 0 3cqh rgb(255 60 45 / .65), 0 0 0 1px #000; }
+  /* rust: streaks running down from the top screws, brown in the corners, lettering yellowed and a little faded */
+  body[data-style="panel"] #mid > section:not(#mapbox):not(#travel), body[data-style="panel"] .stack section, body[data-style="panel"] #bottom section:not(#compass-box), body[data-style="panel"] #foot section:first-child {
+    background: var(--screw) .35cqh .35cqh / 1.9cqh 1.9cqh no-repeat, var(--screw2) calc(100% - .35cqh) .35cqh / 1.9cqh 1.9cqh no-repeat,
+      var(--screw2) .35cqh calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.9cqh 1.9cqh no-repeat,
+      radial-gradient(ellipse 1cqh 7cqh at 1.3cqh 3.4cqh, rgb(140 68 22 / .5), transparent 100%), radial-gradient(ellipse .8cqh 5cqh at calc(100% - 1.3cqh) 3cqh, rgb(130 60 20 / .42), transparent 100%),
+      radial-gradient(ellipse 9cqh 6cqh at 0 100%, rgb(110 52 18 / .38), transparent 100%), radial-gradient(ellipse 7cqh 5cqh at 100% 100%, rgb(110 52 18 / .3), transparent 100%),
+      linear-gradient(to bottom, rgb(24 27 31 / .4), rgb(10 11 13 / .6)), url(/textures/plate.jpg) var(--tp, 0 0) / 62cqh auto; }
+  body[data-style="panel"] section, body[data-style="panel"] .cell { box-shadow: inset 1px 1px 0 rgb(200 205 210 / .14), inset -1px -1px 0 rgb(0 0 0 / .6), inset 0 0 3cqh rgb(40 22 8 / .5), 0 .3cqh .6cqh rgb(0 0 0 / .6); }
+  body[data-style="panel"]::before { opacity: .42; }
+  body[data-style="panel"] h2 { color: #d9d2b8; opacity: .92; box-shadow: inset 0 0 0 1px rgb(235 225 190 / .2), 0 1px 2px rgb(0 0 0 / .8); }
+  body[data-style="panel"] { --ivory: #e6e0cb; }
   /* name strip along the bottom edge, only when brand.json gives a name (see README) */
   #brandbar { display: none; }
   body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
@@ -603,6 +639,7 @@
   </div>
   <div id="brandbar"><div class="who"><img id="brand-logo" alt=""><span id="brand-name"></span></div><div class="mid" id="brand-mid"></div><div class="tag">SC · TELEMETRY · DASH</div></div>
 </div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="age" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .2  0 0 0 0 .07  0 0 0 -1.7 .8"/></filter></svg>
 <div id="crt-sweep"></div><div id="crt-noise"></div><div id="toast"></div>
 <div id="idle"><div><b id="idle-title">Waiting for Star Citizen</b><span id="idle-msg"></span></div></div>
 <script>
@@ -689,17 +726,56 @@ function vuMeter(label, f, text, red, marks) {
     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".3" stop-color="#000" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}c"><rect x="7" y="7" width="186" height="118" rx="3"/></clipPath></defs>
     <image href="/textures/vu-bezel.jpg" width="200" height="143" preserveAspectRatio="none"/><g transform="translate(8.6 14) scale(.983 .955) translate(-7 -7)">
-    <rect x="7" y="7" width="186" height="118" rx="3" fill="url(#${id})" stroke="#2a2416" stroke-width="1"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}g)"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}s)"/>
+    <rect x="7" y="7" width="186" height="118" rx="3" fill="url(#${id})" stroke="#2a2416" stroke-width="1"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}g)"/><rect x="7" y="7" width="186" height="118" fill="url(#${id}s)"/><rect x="7" y="7" width="186" height="118" filter="url(#age)" opacity=".55"/>
     <g clip-path="url(#${id}c)" fill="#231d10" stroke="none" font-family="Bahnschrift, 'Segoe UI', sans-serif">
       <path d="${arc(100, 0, 1)}" fill="none" stroke="#231d10" stroke-width="1.6"/><path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.1"/>
       ${red.map(([a, b]) => `<path d="${arc(96, a, b)}" fill="none" stroke="#c5382c" stroke-width="5.5"/>`).join('')}${nums}
       <text x="15" y="27" font-size="14" font-weight="700" letter-spacing=".5">${esc(label.toUpperCase())}</text>
       <text x="15" y="118" font-size="12" font-weight="700" fill="${alarm ? '#b3261b' : '#231d10'}">${f == null ? 'NO READING' : esc(text || Math.round(f * 100) + '%')}</text>
-      <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#15110a" stroke-width="1.5" fill="none"/><ellipse cx="100" cy="130" rx="20" ry="13" fill="#17130b"/>
+      <path d="M${bx.toFixed(1)} ${by.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#b8261b" stroke-width="1.9" stroke-linecap="round" fill="none"/><ellipse cx="100" cy="130" rx="20" ry="13" fill="#17130b"/>
       <rect x="7" y="7" width="186" height="118" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="7"/>
     </g>
     <circle cx="181" cy="19" r="5.5" fill="${alarm ? '#ff4b3e' : '#3a3229'}" stroke="#15110a"/>${alarm ? '<circle cx="181" cy="19" r="9" fill="rgb(255 75 62 / .35)"/>' : ''}<circle cx="179.4" cy="17.4" r="1.6" fill="rgb(255 255 255 / .55)"/></g>
   </svg>`;
+}
+
+// Round dashboard gauges for the cockpit panel style: a photographed chrome bezel around a drawn, aged cream face,
+// with a red needle and a small counter window. f is 0-1 or null; text replaces the percentage in the window.
+const DIAL_FACE = id => `<defs><radialGradient id="${id}" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#f3ebcb"/><stop offset=".6" stop-color="#ddd0a2"/><stop offset="1" stop-color="#a8996b"/></radialGradient>
+  <clipPath id="${id}c"><circle cx="100" cy="100" r="86"/></clipPath></defs>
+  <image href="/textures/dial-bezel.png" width="200" height="200"/><circle cx="100" cy="100" r="86" fill="url(#${id})"/>
+  <rect x="14" y="14" width="172" height="172" filter="url(#age)" opacity=".6" clip-path="url(#${id}c)"/>`;
+const DIAL_GLASS = `<circle cx="100" cy="100" r="84" fill="none" stroke="rgb(0 0 0 / .4)" stroke-width="7"/><ellipse cx="74" cy="58" rx="52" ry="26" fill="rgb(255 255 255 / .1)" transform="rotate(-28 74 58)"/>`;
+const polar = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+function roundDial(label, f, text, note) {
+  const id = 'rd' + label, at = (r, k) => polar(100, 100, r, -125 + 250 * k), k = f == null ? 0 : f, low = f != null && f < .25;
+  let ticks = '', nums = '';
+  for (let i = 0; i <= 20; i++) { const [x1, y1] = at(70, i / 20), [x2, y2] = at(i % 4 ? 64 : 59, i / 20); ticks += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }
+  for (let i = 0; i <= 5; i++) { const [x, y] = at(47, i / 5); nums += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5">${i * 20}</text>`; }
+  const [ax, ay] = at(70, 0), [bx, by] = at(70, .25), [ex, ey] = at(70, 1), [nx, ny] = at(62, k), [tx, ty] = polar(100, 100, 16, -125 + 250 * k + 180);
+  return `<div class="dialbox"><svg class="dial" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}">${DIAL_FACE(id)}
+    <g fill="#231d10" font-family="Georgia, 'Times New Roman', serif" font-weight="700">
+      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A70 70 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#231d10" stroke-width="1.6"/>
+      <path d="M${ax.toFixed(1)} ${ay.toFixed(1)}A70 70 0 0 1 ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#b8261b" stroke-width="5"/>
+      <path d="${ticks}" fill="none" stroke="#231d10" stroke-width="1.5"/>${nums}
+      <text x="100" y="80" text-anchor="middle" font-size="13.5" letter-spacing=".5">${esc(label.toUpperCase())}</text>
+      <rect x="72" y="126" width="56" height="18" rx="2" fill="#0c0b09" stroke="#5a5138" stroke-width="1"/>
+      <text x="100" y="139.5" text-anchor="middle" font-size="12" fill="${low ? '#ff6a5a' : '#f2eee0'}" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="600" letter-spacing="1">${f == null ? esc(text || '---') : Math.round(f * 100) + '%'}</text>
+    </g>
+    <path d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#c22a1e" stroke-width="3.4" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#c22a1e" stroke="#7a130c"/><circle cx="97.5" cy="97.5" r="2.6" fill="rgb(255 255 255 / .45)"/>
+    ${DIAL_GLASS}</svg><div class="dialcap">${note || '&nbsp;'}</div></div>`;
+}
+function quadDial(faces) {   // four small arcs on one face, like a combination gauge: one needle for each shield face
+  const names = ['Front', 'Back', 'Left', 'Right'], spots = [[66, 82], [134, 82], [66, 140], [134, 140]];
+  const part = spots.map(([cx, cy], i) => {
+    const k = faces && faces[i] != null ? faces[i] : 0, at = (r, t) => polar(cx, cy, r, -62 + 124 * t), [a1, b1] = at(25, 0), [a2, b2] = at(25, 1), [r1, r2] = at(25, .3), [nx, ny] = at(23, k);
+    return `<path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A25 25 0 0 1 ${a2.toFixed(1)} ${b2.toFixed(1)}" fill="none" stroke="#231d10" stroke-width="1.4"/>
+      <path d="M${a1.toFixed(1)} ${b1.toFixed(1)}A25 25 0 0 1 ${r1.toFixed(1)} ${r2.toFixed(1)}" fill="none" stroke="#b8261b" stroke-width="3.4"/>
+      <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="8.5" letter-spacing=".4">${names[i].toUpperCase()}</text>
+      <path d="M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#c22a1e" stroke-width="2.3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#c22a1e" stroke="#7a130c" stroke-width=".8"/>`;
+  }).join('');
+  return `<div class="dialbox"><svg class="dial" viewBox="0 0 200 200" role="img" aria-label="Shield faces">${DIAL_FACE('rdq')}
+    <g fill="#231d10" font-family="Georgia, 'Times New Roman', serif" font-weight="700">${part}</g>${DIAL_GLASS}</svg><div class="dialcap">${faces ? 'Shield faces' : 'Single shield'}</div></div>`;
 }
 
 const LAMPS = ['pwr','wpn','thr','shld','cool','qdrv','radr','prox','hit','misl'];
@@ -1556,6 +1632,12 @@ function render(d) {
   // ...and the same when the shield generators are simply switched off (seen on live 5.0: level 0 in SCM, parked)
   const down = sh && frac(sh.level) <= 0.001;
   const navOff = down && ((mm && mm.mode === 'VEHICLE_MASTER_MODE_NAVIGATION') || (pw && !pw.shield_generators));
+  if (look.name === 'panel') {   // three round gauges in place of the bars
+    const sl = sh ? clamp(frac(sh.level)) : null, hl = veh && veh.health != null ? clamp(frac(veh.health)) : null;
+    $('bars-def').innerHTML = roundDial('Shields', navOff ? null : sl, navOff ? (pw && !pw.shield_generators ? 'OFF' : 'NAV') : null, navOff ? 'Shields off' : sh ? shieldNote(sl) : '')
+      + roundDial('Hull', hl, null, hl != null ? hullNote(hl) : '') + quadDial(sh && sh.faces && sh.faces.length > 1 ? sh.faces.map(f => clamp(frac(f))) : null);
+    $('faces').innerHTML = '';
+  } else {
   bars($('bars-def'), [
     ['Shields', sh ? frac(sh.level) : null, navOff ? (pw && !pw.shield_generators ? 'OFF' : 'OFF (NAV)') : null, navOff, sh && !navOff ? shieldNote(clamp(frac(sh.level))) : ''],
     ['Hull', veh && veh.health != null ? frac(veh.health) : null, null, false, veh && veh.health != null ? hullNote(clamp(frac(veh.health))) : ''],
@@ -1565,6 +1647,7 @@ function render(d) {
     const v = clamp(frac(f));
     return `<div>${['Front', 'Back', 'Left', 'Right'][i] || 'F' + (i + 1)}<div class="track"><div class="fill" style="width:${v * 100}%;background:${grade(v)};color:${grade(v)}"></div></div></div>`;
   }).join('');
+  }
   // other projects report the hydrogen reading dropping to 0 for a single frame: the last good one is kept for 1.5 s
   let h2 = ins.hydrogen_fuel || 0;
   if (h2 > 0) { mem.h2Good = h2; mem.h2GoodT = secs(); } else if (mem.h2Good && secs() - mem.h2GoodT < 1.5) h2 = mem.h2Good;
