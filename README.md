@@ -2,6 +2,23 @@
 
 A second-screen ship dashboard and a phone button panel for Star Citizen, built on the game's own local telemetry feed (Alpha 4.10 and 5.0).
 
+## Features
+
+- **Flight instruments:** speed, altitude, g-load, heading compass, master mode, gear and lights.
+- **Ship status:** shields per face, hull, hydrogen, quantum fuel and boost, with estimates of time or jumps left.
+- **Warning lamps:** power, weapons, thrusters, shields, coolers, quantum drive, radar lock, proximity, hits and missiles.
+- **Landing profile:** a side-on view of ship and ground below 10 km, with spoken height callouts and SINK RATE, PULL UP and CHECK GEAR warnings.
+- **Spoken announcements:** shields falling, countermeasures low, quantum arrival, contract time left, atmosphere and armistice zones.
+- **NAV page with system map:** Stanton, Pyro and Nyx laid out from measured distances, your ship at the body you are at, and a marker that moves along the route during a quantum jump.
+- **On-foot page:** vitals, the tracked contract in full, wallet changes, and trade suggestions from UEX prices.
+- **Phone button panel:** power, engines, gear, lights and more from a phone or tablet on your network.
+- **Four themes:** a hologram look and three CRT terminal looks.
+- **Fits your screen:** drawn for 21:9 ultrawide, with options for 16:9, 32:9 and other shapes; a standard page covers ordinary monitors.
+- **Starts with the game:** an optional watcher opens the dashboard when the game starts and closes it when the game exits.
+- **Runs on your own PC:** reads the game's local telemetry feed; the only outside requests are downloads of UEX's public price and map lists.
+
+Shields, hull, master mode, location, the contract, the NAV and on-foot pages and the button panel need Alpha 5.0. See [In detail](#in-detail) for what each part shows and what the game does not send.
+
 This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 
 ![Wide layout, hologram look](previews/holo.jpg)
@@ -12,7 +29,7 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 The pictures show test data from `fake_game.py`, not a real flight.
 
-## What it does
+## In detail
 
 A small Python program reads the telemetry stream the game opens on your own PC (`127.0.0.1:2942`) and serves three web pages:
 
