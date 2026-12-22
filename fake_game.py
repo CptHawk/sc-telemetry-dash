@@ -25,7 +25,7 @@ TRIPS = [(("Stanton", "Crusader", "Orison"), "Orison", 9.0e7),
          (("Stanton", "Crusader", "Yela", "GrimHEX"), "GrimHEX", 5.8e10)]
 NYX_TRIPS = [(("Nyx", "Delamar", "Levski"), "Levski", 1.2e10),
              (("Nyx", "Nyx I", "Nam's Hub"), "Nyx I", 1.1e10),
-             (("Nyx", "Stanton Gateway"), "Stanton Gateway", 2.7e10),
+             (("Nyx", "QV Breaker Station BRK-548"), "QV Breaker Station BRK-548", 5.0e10),
              (("Nyx", "People's Service Station Alpha"), "People's Service Station Alpha", 5.0e10)]
 
 

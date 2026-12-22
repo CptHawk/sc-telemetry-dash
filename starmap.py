@@ -30,6 +30,11 @@ STEPS = 720   # angles tried per body: half a degree
 HINTS = {"stanton": ("hurston", 0, "microtech"), "nyx": ("pyrogateway", 119, "stantongateway")}
 # Read off the game's map for worlds UEX has no distances for: gigametres from the star, bearing in degrees.
 KNOWN = {"nyx": {"nyxi": (7.5, -30.39)}}
+# Places UEX does not list at all, measured off a screenshot of the game's map (good to a few degrees).
+EXTRA = {"nyx": [("QV Breaker Station BRK-127", 48, -10), ("QV Breaker Station BRK-204", 48, 160),
+                 ("QV Breaker Station BRK-320", 48, 125), ("QV Breaker Station BRK-425", 48, -55),
+                 ("QV Breaker Station BRK-548", 48, 70), ("Transit Point Glaciem Alpha", 15, 155),
+                 ("Transit Point Glaciem Bravo", 15, -50), ("Transit Point Glaciem Charlie", 15, 50)]}
 
 
 def short(o):
@@ -181,6 +186,12 @@ def build(data, live, pairs):
             for p in rows_here:
                 if key(p.get("orbit_name")) in stand_in:
                     p["id_orbit"] = stand_in[key(p.get("orbit_name"))]
+        for n, (name, r, deg) in enumerate(EXTRA.get(key(s["name"]), ())):
+            if key(name) not in index:
+                t = math.radians(deg)
+                bodies.append({"id": -1 - n, "name": name, "kind": "other", "r": r,
+                               "x": round(r * math.cos(t), 2), "y": round(r * math.sin(t), 2), "ring": []})
+                index[key(name)] = [-1 - n, None]
         planets = {b["id"] for b in bodies if b["kind"] == "planet"}
 
         def here(row):
