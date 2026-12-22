@@ -256,6 +256,94 @@
   body[data-style="crt-green"].nav .chip { font-size: 1.2cqh; padding: .45cqh 0; } body[data-style="crt-green"] #tv-eta { font-size: 9cqh; } body[data-style="crt-green"] #tv-dest { font-size: 3.5cqh; }
   body[data-style^="crt"].nav .big { font-size: 9cqh; line-height: .9; }
   body[data-style="crt-green"].nav #mid .stat .v { font-size: 2.6cqh; } body[data-style="crt-green"].nav #travel .stat .v { font-size: 3.2cqh; } body[data-style="crt-green"].nav .big { font-size: 7cqh; line-height: 1; }
+  /* ---- Cockpit panel style (?style=panel): painted metal plates with screws, engraved label plates, backlit
+     push-buttons, drum-counter numbers, and green phosphor glass for anything that is a screen (compass, landing
+     profile, system map, travel and the on-foot page). --p is the phosphor colour, used by the drawn screens. */
+  body[data-style="panel"] {
+    --p: 110 240 160; --bright: #d6ffe4; --bg: #0c0d0f; --plate: #2a2d32; --plate2: #212428; --ivory: #ece9df;
+    --glass: transparent; --line: #0b0c0e; --edge: transparent; --dim: #9aa0a7; --off: #585e66; --text: var(--ivory);
+    --cyan: #86f7ad; --amber: #ffab3d; --red: #ff4b3e; --green: #86f7ad;
+    --glow: none; --glow-soft: none;
+    --screw: radial-gradient(circle, #0b0c0d 0 16%, #70757c 19% 36%, #33363b 40% 56%, transparent 60%);
+    background: #0c0d0f; font-weight: 400; letter-spacing: .03em;
+  }
+  body[data-style="panel"]::after { background: none; }
+  body[data-style="panel"] #app { gap: .9cqh; }
+  body[data-style="panel"] section, body[data-style="panel"] .cell {
+    border: 1px solid #08090a; border-radius: .5cqh;
+    background: var(--screw) .35cqh .35cqh / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) .35cqh / 1.45cqh 1.45cqh no-repeat,
+      var(--screw) .35cqh calc(100% - .35cqh) / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) calc(100% - .35cqh) / 1.45cqh 1.45cqh no-repeat,
+      linear-gradient(175deg, rgb(255 255 255 / .035), transparent 40%), linear-gradient(to bottom, var(--plate), var(--plate2));
+    box-shadow: inset 1px 1px 0 rgb(255 255 255 / .09), inset -1px -1px 0 rgb(0 0 0 / .55), 0 .3cqh .6cqh rgb(0 0 0 / .6); }
+  body[data-style="panel"] section::before, body[data-style="panel"] section::after,
+  body[data-style="panel"] .cell::before, body[data-style="panel"] .cell::after { display: none; }
+  body[data-style="panel"] .cell { padding-left: 1.1cqw; padding-right: 1.1cqw; }
+  /* captions: light lettering on a raised label plate */
+  body[data-style="panel"] h2 { display: block; width: fit-content; margin: 0 0 1cqh .5cqw; padding: .25cqh .7cqw .15cqh; font-size: 1.5cqh; font-weight: 600; color: #e3e5e8; letter-spacing: .3em;
+    background: #3c4148; border-radius: .3cqh; box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .7); font-stretch: 85%; }
+  body[data-style="panel"] h2 span { letter-spacing: .12em; }
+  body[data-style="panel"] .cell .k, body[data-style="panel"] .stat .k { color: var(--dim); font-weight: 600; font-stretch: 85%; }
+  body[data-style="panel"] .cell .v { font-weight: 600; font-stretch: 85%; letter-spacing: .06em; }
+  body[data-style="panel"] #ship { color: var(--ivory); }
+  body[data-style="panel"] #status { border: 1px solid #08090a; border-radius: .4cqh; background: #1b1d20; color: var(--off); font-weight: 600; box-shadow: inset 0 0 .6cqh #000; }
+  body[data-style="panel"] #status.live { color: #062411; background: radial-gradient(#9dffc0, #3fbf74); border-color: #08090a; box-shadow: 0 0 1.2cqh rgb(110 240 160 / .5); text-shadow: none; }
+  body[data-style="panel"] #status.connected { color: #2a1400; background: radial-gradient(#ffc779, #d97f1c); border-color: #08090a; }
+  body[data-style="panel"] #qt-bar { background: var(--amber); box-shadow: 0 0 .8cqh var(--amber); }
+  /* the large numbers sit in a counter window, like the drums of a mechanical altimeter */
+  body[data-style="panel"] .big { display: inline-block; font-size: 20cqh; line-height: 1.02; font-weight: 500; color: #f4f1e8; text-shadow: none; padding: 0 .6cqw; margin-top: .4cqh;
+    background: linear-gradient(to bottom, #000 0, #17181a 22%, #1d1e20 50%, #17181a 78%, #000 100%); border: .35cqh solid #0a0a0b; border-radius: .6cqh;
+    box-shadow: inset 0 0 1.2cqh #000, 0 1px 0 rgb(255 255 255 / .12); font-stretch: 85%; }
+  body[data-style="panel"] .big.alt { font-size: 12.5cqh; }
+  body[data-style="panel"].nav .big { font-size: 6.6cqh; }
+  body[data-style="panel"] .unit { font-weight: 600; }
+  body[data-style="panel"] .stat .v { font-weight: 500; font-stretch: 85%; }
+  body[data-style="panel"] li { border-bottom-color: rgb(0 0 0 / .45); box-shadow: 0 1px 0 rgb(255 255 255 / .05); }
+  body[data-style="panel"] li span.ok { color: var(--green); text-shadow: 0 0 .8cqh rgb(110 240 160 / .5); }
+  /* push-buttons: a dark cap with an engraved legend; lit, the legend glows and a lamp bar shows along the top */
+  body[data-style="panel"] .chip, body[data-style="panel"] .lamp { border: 1px solid #060707; border-radius: .45cqh; color: #5d636b; font-weight: 600; font-stretch: 85%;
+    background: linear-gradient(to bottom, #34383e, #23262a); box-shadow: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -.25cqh 0 rgb(0 0 0 / .45), 0 .2cqh .4cqh rgb(0 0 0 / .7); text-shadow: 0 -1px 0 rgb(0 0 0 / .6); }
+  body[data-style="panel"] .chip.avail, body[data-style="panel"] .lamp.avail { color: #a3a9b0; border-color: #060707; }
+  body[data-style="panel"] .chip.on { color: var(--green); border-color: #060707; background: linear-gradient(to bottom, #34383e, #23262a);
+    box-shadow: inset 0 .4cqh 0 #58e08c, inset 0 .9cqh 1cqh rgb(110 240 160 / .22), inset 0 -.25cqh 0 rgb(0 0 0 / .45), 0 .2cqh .4cqh rgb(0 0 0 / .7); text-shadow: 0 0 .8cqh rgb(110 240 160 / .55); }
+  body[data-style="panel"] .lamp.nominal, body[data-style="panel"] .lamp.on { color: var(--ivory); border-color: #060707; background: linear-gradient(to bottom, #3b4047, #272a2f); text-shadow: 0 0 .9cqh rgb(236 233 223 / .35); }
+  body[data-style="panel"] .lamp.minor, body[data-style="panel"] .lamp.move { color: #2b1500; border-color: #060707; background: radial-gradient(120% 140% at 50% 40%, #ffd08a, #f09a2c 55%, #b9650f); text-shadow: none;
+    box-shadow: 0 0 2cqh rgb(255 171 61 / .55), inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -.25cqh 0 rgb(0 0 0 / .3); }
+  body[data-style="panel"] .lamp.major { color: #fff; border-color: #060707; background: radial-gradient(120% 140% at 50% 40%, #ff8f84, #e23a2c 55%, #9c1d12); text-shadow: 0 1px 0 rgb(0 0 0 / .5);
+    box-shadow: 0 0 2.6cqh rgb(255 75 62 / .7), inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -.25cqh 0 rgb(0 0 0 / .3); }
+  /* tape gauges: a dark window with the coloured tape behind it */
+  body[data-style="panel"] .bar .top { font-weight: 600; font-stretch: 85%; } body[data-style="panel"] .bar .top b { text-shadow: none; font-weight: 600; }
+  body[data-style="panel"] .track { background: #0a0a0b; border: 1px solid #000; border-radius: .3cqh; box-shadow: inset 0 .3cqh .6cqh #000, 0 1px 0 rgb(255 255 255 / .1); }
+  body[data-style="panel"] .fill { box-shadow: none; }
+  /* screens: phosphor glass in a dark bezel. Inside one, the text is phosphor green and the caption is plain. */
+  body[data-style="panel"] #compass-box, body[data-style="panel"] #mapbox, body[data-style="panel"] #travel, body[data-style="panel"] #foot section, body[data-style="panel"] #profile-box {
+    --text: #b9ffd1; --ivory: #b9ffd1; --dim: rgb(var(--p) / .6); --off: rgb(var(--p) / .28); --line: rgb(var(--p) / .2); --cyan: #86f7ad;
+    --glow: 0 0 1cqh rgb(var(--p) / .5); --glow-soft: 0 0 .7cqh rgb(var(--p) / .3);
+    color: var(--text); border: .55cqh solid #17191c; border-radius: 1.1cqh;
+    background: radial-gradient(120% 100% at 50% 40%, #12301f 0%, #0a1c12 60%, #06110b 100%);
+    box-shadow: inset 0 0 3cqh #000, inset 0 0 .4cqh rgb(0 0 0 / .9), 0 0 0 1px #000, 0 1px 0 1px rgb(255 255 255 / .1); }
+  body[data-style="panel"] #profile-box { margin-top: 1.2cqh; overflow: hidden; }
+  body[data-style="panel"] #travel h2, body[data-style="panel"] #foot h2 { width: auto; margin-left: 0; padding: 0; background: none; box-shadow: none; color: var(--dim); font-weight: 400; letter-spacing: .26em; }
+  body[data-style="panel"] #travel .stat .k, body[data-style="panel"] #foot .stat .k { color: var(--dim); font-weight: 400; }
+  body[data-style="panel"] #foot .track { background: rgb(0 0 0 / .35); border-color: rgb(var(--p) / .25); box-shadow: none; }
+  body[data-style="panel"] #foot .bar .top b { text-shadow: 0 0 1cqh currentColor; }
+  body[data-style="panel"] #c-time, body[data-style="panel"] #w-bal, body[data-style="panel"] #tv-eta { font-weight: 400; font-stretch: 85%; }
+  body[data-style="panel"] #c-steps i.done { background: var(--cyan); }
+  body[data-style="panel"] #idle { background: rgb(8 9 10 / .93); } body[data-style="panel"] #idle b { color: var(--ivory); font-weight: 600; font-stretch: 85%; }
+  /* name strip along the bottom edge, only when brand.json gives a name (see README) */
+  #brandbar { display: none; }
+  body[data-style="panel"].brand #app { grid-template-rows: 7cqh minmax(0, 1fr) 8.6cqh 26cqh 4.4cqh; }
+  body[data-style="panel"].brand.nav .big { font-size: 5.4cqh; } body[data-style="panel"].brand.nav .chip { padding: .3cqh 0; }
+  body[data-style="panel"].brand.nav #mid section { padding-top: .6cqh; padding-bottom: .6cqh; } body[data-style="panel"].brand.nav #mid h2 { margin-bottom: .45cqh; }
+  body[data-style="panel"].brand.nav #mid .row { margin-top: .7cqh; row-gap: .6cqh; }
+  body[data-style="panel"].brand #foot { grid-row: 2 / 5; }
+  body[data-style="panel"].brand #brandbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1cqw; padding: 0 1.6cqw; border: 1px solid #08090a; border-radius: .5cqh;
+    background: var(--screw) .35cqh 50% / 1.45cqh 1.45cqh no-repeat, var(--screw) calc(100% - .35cqh) 50% / 1.45cqh 1.45cqh no-repeat, linear-gradient(to bottom, var(--plate), var(--plate2));
+    box-shadow: inset 1px 1px 0 rgb(255 255 255 / .09), inset -1px -1px 0 rgb(0 0 0 / .55); font-size: 1.75cqh; font-weight: 600; font-stretch: 85%; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; }
+  #brandbar .who { display: flex; align-items: center; gap: .6cqw; color: #e3e5e8; min-width: 0; }
+  #brandbar img { height: 3.8cqh; border-radius: .3cqh; display: none; } #brandbar.logo img { display: block; }
+  #brandbar .mid { padding: .25cqh 1.2cqw .15cqh; background: #17191c; border-radius: .3cqh; box-shadow: inset 0 0 .5cqh #000, 0 1px 0 rgb(255 255 255 / .1); color: #c9ccd0; }
+  #brandbar .tag { text-align: right; color: var(--off); }
+  body[data-style="panel"] #toast { color: #fff; font-weight: 600; border-color: #000; border-radius: .4cqh; background: #454b53; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 .4cqh 1cqh #000; }
   #toast { position: fixed; left: 50%; top: 9cqh; transform: translateX(-50%); z-index: 7; padding: 1cqh 1.4cqw; font-size: 2.2cqh; text-transform: uppercase; letter-spacing: .14em;
     color: var(--cyan); background: rgb(0 0 0 / .8); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.show { opacity: 1; }
@@ -366,6 +454,7 @@
       <div id="bars-fuel"></div>
     </section>
   </div>
+  <div id="brandbar"><div class="who"><img id="brand-logo" alt=""><span id="brand-name"></span></div><div class="mid" id="brand-mid"></div><div class="tag">SC · TELEMETRY · DASH</div></div>
 </div></div>
 <div id="crt-sweep"></div><div id="crt-noise"></div><div id="toast"></div>
 <div id="idle"><div><b id="idle-title">Waiting for Star Citizen</b><span id="idle-msg"></span></div></div>
@@ -392,15 +481,16 @@ function weaponName(raw) {
   return parts.map(p => p.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ') || 'Weapon';
 }
 
-// ---- look: hologram, or one of three CRT phosphors. S cycles; ?style=crt-amber in the address sets it; the choice is remembered.
-const STYLES = {holo: 'Hologram', 'crt-amber': 'CRT amber', 'crt-green': 'CRT green', 'crt-3278': 'CRT IBM 3278'};
-const look = {name: 'holo', mono: false, p: '90 222 255'};
+// ---- look: hologram, one of three CRT phosphors, or a cockpit panel of metal plates and green screens. S cycles; ?style=crt-amber in the address sets it; the choice is remembered.
+const STYLES = {holo: 'Hologram', 'crt-amber': 'CRT amber', 'crt-green': 'CRT green', 'crt-3278': 'CRT IBM 3278', panel: 'Cockpit panel'};
+const look = {name: 'holo', mono: false, p: '90 222 255', bright: '#eafcff'};
 function setStyle(name, announce) {
   if (!STYLES[name]) name = 'holo';
   document.body.dataset.style = name;
-  look.name = name; look.mono = name !== 'holo';
+  look.name = name; look.mono = name.startsWith('crt');   // mono: one colour only, so no amber or red
   const cs = getComputedStyle(document.body);
   look.p = cs.getPropertyValue('--p').trim() || '90 222 255';
+  look.bright = cs.getPropertyValue('--bright').trim() || '#eafcff';
   look.amber = cs.getPropertyValue('--amber').trim(); look.red = cs.getPropertyValue('--red').trim();
   try { localStorage.setItem('wide-style', name); } catch (e) {}
   if (announce) { const el = $('toast'); el.textContent = STYLES[name] + ' — S changes the look'; el.classList.add('show'); clearTimeout(setStyle.t); setStyle.t = setTimeout(() => el.classList.remove('show'), 2200); }
@@ -422,7 +512,7 @@ addEventListener('keydown', e => {
 
 // Smooth grade: red when empty, amber around 40%, green around 70%, cyan (the normal colour) when full.
 // A CRT has one colour, so there the level shows as brightness and a low value blinks instead.
-const grade = f => { f = clamp(f); return look.mono ? ink(.55 + .45 * f) : `hsl(${Math.round(f < .5 ? f * 90 : 45 + (f - .5) * 290)} 95% 62%)`; };
+const grade = f => { f = clamp(f); return look.mono ? ink(.55 + .45 * f) : `hsl(${Math.round(f < .5 ? f * 90 : 45 + (f - .5) * (look.name === 'panel' ? 190 : 290))} 95% 62%)`; };
 
 // items: [label, fraction or null (not reported), text override, neutral colour, dim note after the label]
 function bars(el, items) {
@@ -504,7 +594,7 @@ function drawCompass() {
   c.fillStyle = 'rgba(2,10,16,.9)'; c.fillRect(mid - bw / 2, by, bw, bh);
   c.strokeStyle = on ? ink(1) : line; c.lineWidth = 2 * dpr; c.strokeRect(mid - bw / 2, by, bw, bh);
   c.beginPath(); c.moveTo(mid, by + bh); c.lineTo(mid, base); c.stroke();
-  c.fillStyle = on ? (look.mono ? ink(1) : '#eafcff') : ink(.22); c.font = `${thin} ${22 * u}px ${face}`;
+  c.fillStyle = on ? (look.mono ? ink(1) : look.bright) : ink(.22); c.font = `${thin} ${22 * u}px ${face}`;
   c.fillText(on ? String(Math.round(tape.shown) % 360).padStart(3, '0') : '---', mid, by + bh - 7 * u);
   c.shadowBlur = 0; c.fillStyle = dim; c.font = `400 ${6.2 * u}px ${face}`; c.textAlign = 'left';
   c.fillText(on ? 'HEADING' : 'HEADING — NO PLANET REFERENCE', 3 * u, 11 * u);
@@ -592,11 +682,11 @@ function drawProfile() {
   c.save(); c.translate(sx, sy - .6 * s); c.rotate(-Math.max(-1, Math.min(1, gamma)));
   c.beginPath(); c.moveTo(2.6 * s, .1 * s); c.lineTo(.9 * s, -.55 * s); c.lineTo(-1.1 * s, -.6 * s); c.lineTo(-1.9 * s, -1.5 * s);
   c.lineTo(-2.3 * s, -1.5 * s); c.lineTo(-2.1 * s, .35 * s); c.lineTo(.7 * s, .55 * s); c.closePath();
-  c.fillStyle = look.mono ? ink(1) : '#eafcff'; c.shadowColor = ink(.9); c.shadowBlur = 2.5 * u; c.fill(); c.shadowBlur = 0;
+  c.fillStyle = look.mono ? ink(1) : look.bright; c.shadowColor = ink(.9); c.shadowBlur = 2.5 * u; c.fill(); c.shadowBlur = 0;
   if (prof.gear) { c.strokeStyle = ink(1); c.lineWidth = 1.5 * dpr; c.beginPath(); c.moveTo(1.2 * s, .5 * s); c.lineTo(1.2 * s, 1.05 * s); c.moveTo(-1.4 * s, .4 * s); c.lineTo(-1.4 * s, 1.05 * s); c.stroke(); }
   c.restore();
   // figures
-  c.textAlign = 'left'; c.font = `400 ${9 * m * u}px ${face}`; c.fillStyle = look.mono ? ink(1) : '#eafcff';
+  c.textAlign = 'left'; c.font = `400 ${9 * m * u}px ${face}`; c.fillStyle = look.mono ? ink(1) : look.bright;
   if (gy - sy > 14 * u) c.fillText(num(prof.shown) + ' m', sx + 2 * u, (sy + gy) / 2 + 3 * u);
   c.font = `400 ${6.5 * m * u}px ${face}`; c.fillStyle = ink(.55);
   c.fillText(prof.sea ? 'ABOVE SEA LEVEL — NO GROUND READING' : (look.mono ? '' : 'ABOVE GROUND · ') + 'SCALE ' + num(want) + ' m', 1.5 * u, 8 * u);
@@ -871,7 +961,7 @@ function drawMap() {
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const c = cv.getContext('2d'), u = H / 100, m = look.mono ? 1.2 : 1, now = performance.now() / 1000;
   const face = look.mono ? getComputedStyle(document.body).fontFamily : 'Bahnschrift, "Segoe UI", sans-serif';
-  const bright = look.mono ? ink(1) : '#eafcff';
+  const bright = look.mono ? ink(1) : look.bright;
   c.clearRect(0, 0, W, H); c.setLineDash([]); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; c.lineWidth = dpr;
   const text = (t, x, y, size, colour, align) => { c.font = `400 ${size * m * u}px ${face}`; c.fillStyle = colour; c.textAlign = align || 'left'; c.fillText(t, x, y); };
   const sys = route.sys;
@@ -1121,8 +1211,16 @@ function setShip(names) {
 }
 document.fonts.addEventListener('loadingdone', () => delete $('ship').dataset.key);
 
+// Your own name and badge on the cockpit panel style: brand.json beside server.py, e.g. {"name": "My Org", "logo": "brand.png"}
+fetch('/brand').then(r => r.json()).then(b => {
+  if (!b.name) return;
+  $('brand-name').textContent = b.name; document.body.classList.add('brand');
+  if (b.logo) { $('brand-logo').src = '/brand-logo'; $('brandbar').classList.add('logo'); }
+}).catch(() => {});
+
 function render(d) {
   const st = $('status');
+  $('brand-mid').textContent = [$('ship').textContent, $('sub').textContent.replace(/^.*·\s*/, ''), d.status === 'live' ? 'LINK OK' : 'NO LINK'].filter((s, i, a) => s && s !== '—' && a.indexOf(s) === i).join(' · ');
   st.textContent = ({passphrase: 'passphrase refused', lockout: 'locked out', nopassphrase: 'no passphrase'})[d.status] || d.status; st.className = d.status;
   const veh = d.state.vehicle && d.state.vehicle.state, actor = d.state.actor, wpn = d.state.weapons;
   const idle = d.status !== 'live';

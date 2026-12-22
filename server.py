@@ -315,6 +315,28 @@ def make_handler(tel):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path in ("/brand", "/brand-logo"):  # your own name and badge for the cockpit panel style, from brand.json
+                try:
+                    brand = json.loads((HERE / "brand.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    brand = {}
+                logo = Path(str(brand.get("logo") or "")).name   # a file beside this one, never a path
+                kinds = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml"}
+                kind = kinds.get(Path(logo).suffix.lower())
+                has_logo = bool(kind) and (HERE / logo).is_file()
+                if path == "/brand":
+                    body, kind = json.dumps({"name": str(brand.get("name") or "")[:60], "logo": has_logo}).encode(), "application/json"
+                elif has_logo:
+                    body = (HERE / logo).read_bytes()
+                else:
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", kind)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
             elif path == "/map":  # system maps for the NAV page, worked out from UEX's orbit distances
                 edited = Path(starmap.__file__).stat().st_mtime
                 if edited != getattr(tel.starmap, "edited", edited):   # starmap.py was edited: take it up without a restart

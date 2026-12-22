@@ -9,7 +9,7 @@ set WIDE_Y=0
 rem WIDE_W / WIDE_H: that monitor's resolution.
 set WIDE_W=2560
 set WIDE_H=1080
-rem STYLE: holo, crt-amber, crt-green or crt-3278. Leave it empty to keep the look last chosen with the S key.
+rem STYLE: holo, crt-amber, crt-green, crt-3278 or panel. Leave it empty to keep the look last chosen with the S key.
 set STYLE=
 rem LAN: 1 lets a phone or tablet on your network open the button panel (its address is printed below); 0 keeps everything on this PC.
 set LAN=0

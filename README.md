@@ -12,7 +12,7 @@ A second-screen ship dashboard and a phone button panel for Star Citizen, built 
 - **NAV page with system map:** Stanton, Pyro and Nyx laid out from measured distances, your ship at the body you are at, and a marker that moves along the route during a quantum jump.
 - **On-foot page:** vitals, the tracked contract in full, wallet changes, and trade suggestions from UEX prices.
 - **Phone button panel:** power, engines, gear, lights and more from a phone or tablet on your network.
-- **Four themes:** a hologram look and three CRT terminal looks.
+- **Five themes:** a hologram look, three CRT terminal looks, and a cockpit panel of metal plates, lamp buttons and green screens.
 - **Fits your screen:** drawn for 21:9 ultrawide, with options for 16:9, 32:9 and other shapes; a standard page covers ordinary monitors.
 - **Starts with the game:** an optional watcher opens the dashboard when the game starts and closes it when the game exits.
 - **Runs on your own PC:** reads the game's local telemetry feed; the only outside requests are downloads of UEX's public price and map lists.
@@ -26,6 +26,10 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | Amber CRT | Green CRT | IBM 3278 |
 | --- | --- | --- |
 | ![](previews/crt-amber.jpg) | ![](previews/crt-green.jpg) | ![](previews/crt-3278.jpg) |
+
+The cockpit panel look, on the NAV page:
+
+![Cockpit panel look](previews/panel.jpg)
 
 The NAV page during a quantum jump, with the system map:
 
@@ -139,7 +143,7 @@ To try it without the game:
 
 ## Themes
 
-The wide dashboard has four themes. The standard page and the button panel have one look each.
+The wide dashboard has five themes. The standard page and the button panel have one look each.
 
 | Theme | Name to use | Look |
 | --- | --- | --- |
@@ -147,6 +151,7 @@ The wide dashboard has four themes. The standard page and the button panel have 
 | CRT amber | `crt-amber` | Amber phosphor with scan lines, flicker and a pixel font |
 | CRT green | `crt-green` | Green phosphor with scan lines, flicker and a pixel font |
 | CRT IBM 3278 | `crt-3278` | Steady green terminal with the 3270 font, no flicker |
+| Cockpit panel | `panel` | Painted metal plates with screws, lamp push-buttons, counter-window numbers, and green phosphor glass for the compass, landing profile, map and on-foot page |
 
 Three ways to choose one:
 
@@ -154,9 +159,19 @@ Three ways to choose one:
 - **Launcher.** Set `STYLE` in `Start-Dashboard-Wide.cmd` or `settings.local.cmd`, for example `set STYLE=crt-amber`. The dashboard then opens in that theme every time, whatever was chosen with S before. Leave it empty to keep the remembered one.
 - **Address.** Add `?style=` and the name to the page address, for example `http://127.0.0.1:8750/wide?style=crt-3278`.
 
-The hologram theme uses amber for cautions and red for warnings. The CRT themes have one colour, so they show cautions and warnings as filled or blinking blocks instead.
+The hologram and cockpit panel themes use amber for cautions and red for warnings. The CRT themes have one colour, so they show cautions and warnings as filled or blinking blocks instead.
 
 To change a theme's colour, edit its line in the `<style>` block of `wide.html`: `--p` is the colour as three numbers (red, green, blue), in `:root` for the hologram and in `body[data-style="crt-..."]` for each CRT theme. The CRT lines also set the strength of the glow (`--bloom`), scan lines (`--scan`), flicker (`--flicker`) and noise (`--noise`), each from 0 to 1.
+
+### Your own name on the cockpit panel
+
+The cockpit panel theme can carry a name strip along the bottom edge, with your name or your organisation's, a small badge, and the ship and link state. Put a file called `brand.json` beside `server.py`:
+
+```json
+{"name": "My Org", "logo": "brand.png"}
+```
+
+`logo` is optional: a PNG, JPG, WebP or SVG file in the same folder, shown about 40 pixels high on a 1080-line screen. Restart the server after adding the file. `brand.json` and `brand.*` pictures are ignored by git, so they stay on your PC.
 
 ## Fitting your screen
 
@@ -257,6 +272,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
+- Cockpit panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).
 - Trade prices and system map data: [UEX](https://uexcorp.space), fetched live from its public API and not stored in this repository.
 - Several warning-lamp readings and announcement thresholds follow findings published by other community telemetry projects, notably [SC-FFB](https://github.com/Subs-Curated-Bindings/SC-FFB).

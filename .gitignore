@@ -7,3 +7,8 @@ settings.local.cmd
 .watcher-opened
 .watcher.log
 .cache/
+brand.json
+brand.png
+brand.jpg
+brand.svg
+brand.webp
