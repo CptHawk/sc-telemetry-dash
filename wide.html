@@ -910,20 +910,34 @@ function drawMap() {
     }
   }
   // bodies. Lagrange points are only named when they are L3, L4 or L5 (L1 and L2 sit on top of their planet) or in use.
-  for (const b of sys.bodies) {
+  // Labels take the first free spot: beside the mark, the other side, then a line up or down. Planets and
+  // whatever the route touches are placed first, so the small print moves out of their way.
+  const boxes = [], rank = b => (involved(b) ? 0 : 3) + (b.kind === 'planet' ? 0 : b.kind === 'lagrange' ? 2 : 1);
+  const label = (t, x, y, gap, size, colour, side) => {
+    c.font = `400 ${size * m * u}px ${face}`;
+    const w = c.measureText(t).width, h = size * m * u; let best = null;
+    for (const [sd, v] of [[side, 0], [-side, 0], [side, -1], [side, 1], [-side, -1], [-side, 1]]) {
+      const x0 = sd > 0 ? x + gap : x - gap - w, yb = y + h * .37 + v * h * 1.1, box = [x0, yb - h, x0 + w, yb];
+      const clear = x0 >= 0 && x0 + w <= W && box[1] >= 0 && yb <= H && !boxes.some(k => box[0] < k[2] && box[2] > k[0] && box[1] < k[3] && box[3] > k[1]);
+      if (!best) best = box;
+      if (clear) { best = box; break; }
+    }
+    boxes.push(best); text(t, best[0], best[3], size, colour, 'left');
+  };
+  for (const b of [...sys.bodies].sort((a, b) => rank(a) - rank(b))) {
     const [x, y] = at(b), inv = involved(b), side = x > W * .82 ? -1 : 1, hide = focus && focus.ring.length && b !== focus && Math.hypot((x - at(focus)[0]) / 15, (y - at(focus)[1]) / 8.5) < u * 1.25;
     if (b.kind === 'planet') {
       c.fillStyle = ink(.95); c.shadowColor = ink(.9); c.shadowBlur = 2 * u; c.beginPath(); c.arc(x, y, 1.7 * u, 0, 7); c.fill(); c.shadowBlur = 0;
-      text(b.name.toUpperCase(), x + side * 2.8 * u, y + 1.6 * u, 4.4, inv ? bright : ink(.85), side < 0 ? 'right' : 'left');
+      label(b.name.toUpperCase(), x, y, 2.8 * u, 4.4, inv ? bright : ink(.85), side);
     } else if (b.kind === 'lagrange') {
       c.fillStyle = ink(inv ? .9 : .4); c.beginPath(); c.arc(x, y, (inv ? .8 : .5) * u, 0, 7); c.fill();
-      if (!hide && (inv || !/L[12]$/.test(b.name))) text(b.name, x + side * 1.3 * u, y + 1 * u, 2.7, ink(inv ? .9 : .38), side < 0 ? 'right' : 'left');
+      if (!hide && (inv || !/L[12]$/.test(b.name))) label(b.name, x, y, 1.3 * u, 2.7, ink(inv ? .9 : .38), side);
     } else {
       c.strokeStyle = ink(inv ? 1 : .7); c.lineWidth = 1.5 * dpr; c.beginPath();
       if (b.kind === 'gateway') { c.moveTo(x, y - 1.5 * u); c.lineTo(x + 1.5 * u, y); c.lineTo(x, y + 1.5 * u); c.lineTo(x - 1.5 * u, y); c.closePath(); }
       else c.rect(x - u, y - u, 2 * u, 2 * u);
       c.stroke(); c.lineWidth = dpr;
-      if (!hide) text(b.name.toUpperCase(), x + side * 2.4 * u, y + 1.2 * u, 3.2, ink(inv ? .95 : .6), side < 0 ? 'right' : 'left');
+      if (!hide) label(b.name.toUpperCase(), x, y, 2.4 * u, 3.2, ink(inv ? .95 : .6), side);
     }
   }
   // the route: dashed to the destination, solid where already flown
