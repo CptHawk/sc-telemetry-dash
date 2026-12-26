@@ -19,7 +19,7 @@ A second-screen ship dashboard and a phone button panel for Star Citizen, built 
 
 Shields, hull, master mode, location, the contract, the NAV and on-foot pages and the button panel need Alpha 5.0. See [In detail](#in-detail) for what each part shows and what the game does not send.
 
-This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Ship names, ship designs, ship data and all other game content shown by the dashboard are the property of Cloud Imperium Games and are used here under fair use, in a free, non-commercial fan project.
 
 ![Wide layout, hologram look](previews/holo.jpg)
 
@@ -172,7 +172,7 @@ The shield display draws the ship from above. Out of the box it uses one of five
 
 To show the real shape of a ship, put a top-down drawing of it, nose up, in a folder named `outlines` beside `server.py`. SVG or PNG; only the shape matters, the dashboard colours it by hull strength. The file is found by the ship's class (`drak_cutter.svg`), its model (`Cutter.svg`) or the start of it (`Cutlass.svg` for a Cutlass Black). An optional `outlines/outlines.json` can name them outright: `{"ships": [{"variant": "Cutlass Black", "outline": "Cutlass"}]}`.
 
-The folder is git-ignored and no ship art comes with this project: ship designs belong to Cloud Imperium Games, and drawings of them to whoever made them.
+The folder is git-ignored and no ship art comes with this project. Ship designs are the property of Cloud Imperium Games; showing them on your own dashboard is personal fair use, and a drawing of one may also carry the rights of whoever drew it.
 
 ## Your own name and badge
 
