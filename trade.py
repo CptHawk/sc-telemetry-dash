@@ -66,7 +66,7 @@ class Trade:
 
     def ship(self, names):
         """Cargo grid of a ship from UEX's ship list. names: what the ship may be called there, best guess first
-        (model name, maker + model, short name). Returns {'name', 'scu', 'boxes'} or None when it is not listed."""
+        (model name, maker + model, short name). Returns {'name', 'scu', 'boxes', 'length', 'width', 'ground'} or None when it is not listed."""
         self.ensure()
         rows = self.data.get("vehicles") or []
         by = {}
@@ -82,7 +82,8 @@ class Trade:
         if not v:
             return None
         boxes = [int(b) for b in str(v.get("container_sizes") or "").split(",") if b.strip().isdigit()]
-        return {"name": v.get("name"), "scu": int(v.get("scu") or 0), "boxes": boxes}
+        return {"name": v.get("name"), "scu": int(v.get("scu") or 0), "boxes": boxes,
+                "length": float(v.get("length") or 0), "width": float(v.get("width") or 0), "ground": bool(v.get("is_ground_vehicle"))}
 
     def suggest(self, names, limit=6, ship=None):
         """names: the player's location from widest to narrowest, e.g. ['Nyx System', 'Delamar', 'Levski'].

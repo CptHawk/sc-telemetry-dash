@@ -5,7 +5,7 @@ A second-screen ship dashboard and a phone button panel for Star Citizen, built 
 ## Features
 
 - **Flight instruments:** speed, altitude, g-load, heading compass, master mode, gear and lights.
-- **Ship status:** shields per face, hull, hydrogen, quantum fuel and boost, with estimates of time or jumps left.
+- **Ship status:** the ship from above with each shield face as an arc on its side and the hull as its colour, plus hydrogen, quantum fuel and boost, with estimates of time or jumps left.
 - **Warning lamps:** power, weapons, thrusters, shields, coolers, quantum drive, radar lock, proximity, hits and missiles.
 - **Landing profile:** a side-on view of ship and ground below 10 km, with spoken height callouts and SINK RATE, PULL UP and CHECK GEAR warnings.
 - **Spoken announcements:** shields falling, countermeasures low, quantum arrival, contract time left, atmosphere and armistice zones.
@@ -166,7 +166,15 @@ The hologram and Cold War panel themes use amber for cautions and red for warnin
 
 To change a theme's colour, edit its line in the `<style>` block of `wide.html`: `--p` is the colour as three numbers (red, green, blue), in `:root` for the hologram and in `body[data-style="crt-..."]` for each CRT theme. The CRT lines also set the strength of the glow (`--bloom`), scan lines (`--scan`), flicker (`--flicker`) and noise (`--noise`), each from 0 to 1.
 
-### Your own name and badge
+### Your own ship outlines
+
+The shield display draws the ship from above. Out of the box it uses one of five plain shapes (fighter, medium, large, capital, ground vehicle), picked by the ship's length and stretched to its real proportions from UEX's ship list.
+
+To show the real shape of a ship, put a top-down drawing of it, nose up, in a folder named `outlines` beside `server.py`. SVG or PNG; only the shape matters, the dashboard colours it by hull strength. The file is found by the ship's class (`drak_cutter.svg`), its model (`Cutter.svg`) or the start of it (`Cutlass.svg` for a Cutlass Black). An optional `outlines/outlines.json` can name them outright: `{"ships": [{"variant": "Cutlass Black", "outline": "Cutlass"}]}`.
+
+The folder is git-ignored and no ship art comes with this project: ship designs belong to Cloud Imperium Games, and drawings of them to whoever made them.
+
+## Your own name and badge
 
 The dashboard can carry your name or your organisation's, with a small badge. Put a file called `brand.json` beside `server.py`:
 

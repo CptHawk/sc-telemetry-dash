@@ -305,6 +305,39 @@ class Telemetry:
             found.update(shown=rec[0] if rec else found["name"], flying=bool(fresh))
         return found
 
+    def outline(self):
+        """A top-down drawing of the ship from the outlines folder, or None: the file named after the ship's class
+        (drak_cutter.svg), its model (Cutter.svg) or the start of it (Cutlass.svg for a Cutlass Black). Nose up."""
+        folder = HERE / "outlines"
+        cls = self.last_ship
+        if not cls or not folder.is_dir():
+            return None
+        try:
+            rec = json.loads((HERE / "ships.json").read_text(encoding="utf-8")).get(str(cls).lower())
+        except (OSError, ValueError):
+            rec = None
+        want = [trade.key(n) for n in ([cls] + ([rec[1], rec[0]] if rec else [str(cls).split("_", 1)[-1]]))]
+        try:   # an optional table in the folder: {"ships": [{"variant": "Cutlass Black", "outline": "Cutlass"}, ...]}
+            table = json.loads((folder / "outlines.json").read_text(encoding="utf-8")).get("ships", [])
+        except (OSError, ValueError):
+            table = []
+        named = {trade.key(r.get("variant")): r.get("outline") for r in table if r.get("variant") and r.get("outline")}
+        hit = next((named[w] for w in want if w in named), None) or \
+            next((named[v] for w in want[1:] for v in sorted(named, key=len, reverse=True) if len(v) >= 4 and (v in w or w in v)), None)
+        for ext in (".svg", ".png"):
+            if hit and (folder / (hit + ext)).is_file():
+                return folder / (hit + ext)
+        best = None
+        for f in folder.iterdir():
+            if f.suffix.lower() not in (".svg", ".png") or not f.is_file():
+                continue
+            stem = trade.key(f.stem)
+            if stem in want:
+                return f
+            if len(stem) >= 3 and any(w.startswith(stem) for w in want[1:]) and (best is None or len(stem) > len(trade.key(best.stem))):
+                best = f
+        return best
+
     def place(self):
         """Where the player is, widest first, as the game names it."""
         with self.lock:
@@ -352,6 +385,24 @@ def make_handler(tel):
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/ship":  # hold and size of the ship being flown (or last flown), from UEX's ship list
+                body = json.dumps(tel.ship()).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/outline":  # your own top-down drawing of the ship, from the outlines folder (see README)
+                file = tel.outline()
+                if not file:
+                    return self.send_error(404)
+                body = file.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/svg+xml" if file.suffix == ".svg" else "image/png")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/daylight.json":  # how each planet and moon turns and where its ground places are, see README credits

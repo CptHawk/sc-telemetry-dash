@@ -111,6 +111,9 @@
   .fill { height: 100%; width: 0; background: var(--cyan); box-shadow: 0 0 1.2cqh currentColor; transition: width .15s linear;
     -webkit-mask-image: repeating-linear-gradient(to right, #000 0 .5cqw, transparent .5cqw .62cqw); mask-image: repeating-linear-gradient(to right, #000 0 .5cqw, transparent .5cqw .62cqw); }
   #bars-def .track { height: 3cqh; }
+  #defrow { display: flex; gap: 1cqw; align-items: center; } #defcol { flex: 1; min-width: 0; }
+  #scope { flex: none; width: 18cqh; height: 18cqh; } #scope svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #scope:empty { display: none; } #scope text { font-family: inherit; letter-spacing: .12em; }
   #faces { display: flex; gap: .4cqw; }
   #faces div { flex: 1; text-align: center; font-size: 1.5cqh; color: var(--dim); letter-spacing: .1em; }
   #faces .track { height: 1.3cqh; padding: 1px; }
@@ -483,7 +486,7 @@
   .dialbox { flex: 1 1 0; min-width: 0; max-width: 17cqh; text-align: center; }
   svg.dial { width: 100%; height: auto; display: block; filter: drop-shadow(0 .4cqh .5cqh rgb(0 0 0 / .75)); }
   .dialcap { margin-top: .3cqh; font-size: 1.4cqh; font-weight: 600; font-stretch: 85%; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body[data-style="panel"] #faces { display: none; }
+  body[data-style="panel"] #faces, body[data-style="panel"] #scope { display: none; } body[data-style="panel"] #defrow { display: block; }
   /* nixie tubes sit in a sunken window: edges of each photograph fade into the dark, their glow spills on the floor, glass in front */
   .nx { margin: 0 -.035em; background-color: transparent; filter: contrast(1.1) saturate(1.08);
     -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 52%, #000 58%, transparent 100%); }
@@ -773,8 +776,7 @@
   <div id="bottom">
     <section>
       <h2>Shields &amp; hull</h2>
-      <div id="bars-def"></div>
-      <div id="faces"></div>
+      <div id="defrow"><div id="scope"></div><div id="defcol"><div id="bars-def"></div><div id="faces"></div></div></div>
     </section>
     <section id="compass-box"><canvas id="compass"></canvas></section>
     <section>
@@ -929,6 +931,49 @@ function roundDial(label, f, text, note) {
     <path d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#f1eedb" stroke-width="3" stroke-linecap="round"/><path d="M${at(44, k).map(v => v.toFixed(1)).join(' ')}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#d6382b" stroke-width="3" stroke-linecap="round"/>
     <circle cx="100" cy="100" r="8.5" fill="#0c0d0d" stroke="#3a3e43"/><circle cx="100" cy="100" r="2.6" fill="#70757c"/>
     ${DIAL_GLASS}</svg><div class="dialcap">${note || '&nbsp;'}</div></div>`;
+}
+// ---- the ship from above with its shields around it. Each shield face is an arc on its side of the ship (front is up),
+// bright and long when full, and the ship is filled in the colour of its hull. The shape is one of five plain
+// drawings picked by the ship's size, stretched to its real width and length, unless the outlines folder has a
+// drawing of this ship (see README).
+const HULLS = {   // nose up, drawn in a box 100 long; [path, width of the drawing]
+  fighter: ['M0-50L6-30L8-8L38 14L40 26L12 22L10 38L18 46L18 50L-18 50L-18 46L-10 38L-12 22L-40 26L-38 14L-8-8L-6-30Z', 80],
+  medium: ['M0-50L9-42L12-20L16-14L30-8L34 2L34 34L26 40L18 34L16 46L8 50L-8 50L-16 46L-18 34L-26 40L-34 34L-34 2L-30-8L-16-14L-12-20L-9-42Z', 68],
+  large: ['M0-50L10-44L13-30L20-26L22 30L30 36L30 46L14 50L-14 50L-30 46L-30 36L-22 30L-20-26L-13-30L-10-44Z', 60],
+  capital: ['M0-50L5-40L8-10L16-4L18 30L24 38L22 50L-22 50L-24 38L-18 30L-16-4L-8-10L-5-40Z', 48],
+  ground: ['M-16-44Q0-50 16-44L18 44L-18 44ZM-26-34h8v22h-8ZM18-34h8v22h-8ZM-26 16h8v22h-8ZM18 16h8v22h-8Z', 52],
+};
+const ship = {key: null, info: null, art: null};
+function loadShip(k) {
+  if (k === ship.key) return;
+  ship.key = k; ship.info = null; ship.art = null;
+  if (!k) return;
+  fetch('/ship').then(r => r.json()).then(j => { if (ship.key === k) ship.info = j; }).catch(() => {});
+  const img = new Image(); img.onload = () => { if (ship.key === k) ship.art = '/outline?c=' + encodeURIComponent(k); }; img.src = '/outline?c=' + encodeURIComponent(k);
+}
+function shipScope(faces, level, hull, off, o) {   // o: {r: radius of the shield ring, size: length of the ship, colour(v), dim, text}
+  const i = ship.info || {}, len = i.length || 0, kind = i.ground ? 'ground' : !len ? 'medium' : len < 28 ? 'fighter' : len < 75 ? 'medium' : len < 180 ? 'large' : 'capital';
+  const [d, w0] = HULLS[kind], sx = len && i.width ? Math.max(.75, Math.min(1.35, i.width / len * 100 / w0)) : 1, k = o.size / 100;
+  const hc = hull == null ? o.dim : o.colour(hull), arc = (mid, half, r) => { const [x1, y1] = polar(100, 100, r, mid - half), [x2, y2] = polar(100, 100, r, mid + half);
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${half > 90 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  let ring = '';
+  if (off || level == null) ring = `<circle cx="100" cy="100" r="${o.r}" fill="none" stroke="${o.dim}" stroke-width="2" stroke-dasharray="3 7" opacity=".7"/>`;
+  else if (faces) [0, 180, 270, 90].forEach((mid, n) => { const v = faces[n] == null ? 0 : faces[n];   // front, back, left, right
+    ring += `<path d="${arc(mid, 38, o.r)}" fill="none" stroke="${o.dim}" stroke-width="2.5" opacity=".45"/>` +
+      (v > .01 ? `<path d="${arc(mid, 38 * v, o.r)}" fill="none" stroke="${o.colour(v)}" stroke-width="7" stroke-linecap="round" opacity="${(.55 + .45 * v).toFixed(2)}"/>` : `<path d="${arc(mid, 38, o.r)}" fill="none" stroke="${o.colour(0)}" stroke-width="2.5" stroke-dasharray="2 5"/>`); });
+  else ring = `<circle cx="100" cy="100" r="${o.r}" fill="none" stroke="${o.dim}" stroke-width="2.5" opacity=".45"/>` +   // one bubble: a ring as full as the shield
+    `<circle cx="100" cy="100" r="${o.r}" fill="none" stroke="${o.colour(level)}" stroke-width="6" stroke-dasharray="${(2 * Math.PI * o.r * level).toFixed(1)} 999" transform="rotate(-90 100 100)" opacity="${(.55 + .45 * level).toFixed(2)}"/>`;
+  const body = ship.art
+    ? `<filter id="tint${o.id}" color-interpolation-filters="sRGB"><feFlood flood-color="${hc}"/><feComposite in2="SourceAlpha" operator="in"/></filter>` +
+      `<image href="${ship.art}" x="${100 - o.size / 2}" y="${100 - o.size / 2}" width="${o.size}" height="${o.size}" preserveAspectRatio="xMidYMid meet" filter="url(#tint${o.id})" opacity=".9"/>`
+    : `<path d="${d}" transform="translate(100 100) scale(${(k * sx).toFixed(3)} ${k.toFixed(3)})" fill="${hc}" fill-opacity=".3" stroke="${hc}" stroke-width="${(1.6 / k).toFixed(2)}" stroke-linejoin="round"/>`;
+  return ring + body + (off ? `<text x="100" y="${100 + o.r + 2}" text-anchor="middle" font-size="11" fill="${o.dim}">${esc(o.text || '')}</text>` : '');
+}
+function scopeDial(faces, level, hull, off, text) {   // the same picture on a round instrument face, for the Cold War panel
+  const lamp = v => v < .25 ? '#ff5a4d' : v < .5 ? '#ffb347' : '#7dffb0';
+  return `<div class="dialbox"><svg class="dial" viewBox="0 0 200 200" role="img" aria-label="Shield faces">${DIAL_FACE('rdq')}
+    <g style="filter: drop-shadow(0 0 2px rgb(125 255 176 / .45))">${shipScope(faces, level, hull, off, {id: 'p', r: 64, size: 84, colour: lamp, dim: '#56705f', text: ''})}</g>
+    ${DIAL_GLASS}</svg><div class="dialcap">${off ? 'Shields ' + esc(text || 'off').toLowerCase() : faces ? 'Shield faces' : 'Single shield'}</div></div>`;
 }
 function quadDial(faces) {   // four small arcs on one face, like a combination gauge: one needle for each shield face
   const names = ['Front', 'Back', 'Left', 'Right'], spots = [[68, 84], [132, 84], [68, 140], [132, 140]];
@@ -1807,6 +1852,7 @@ function render(d) {
   const sh = veh && veh.shields, mm = veh && veh.master_mode;
   const shipKey = veh ? veh.class_name || veh.name || 'vehicle' : null;
   if (shipKey !== mem.ship) resetMem(shipKey);
+  loadShip(shipKey);
 
   // ---- top strip
   setShip(veh ? shipNames(veh) : ['On foot']);
@@ -1929,18 +1975,19 @@ function render(d) {
   if (look.name === 'panel') {   // three round gauges in place of the bars
     const sl = sh ? clamp(frac(sh.level)) : null, hl = veh && veh.health != null ? clamp(frac(veh.health)) : null;
     $('bars-def').innerHTML = roundDial('Shields', navOff ? null : sl, navOff ? (pw && !pw.shield_generators ? 'OFF' : 'NAV') : null, navOff ? 'Shields off' : sh ? shieldNote(sl) : '')
-      + roundDial('Hull', hl, null, hl != null ? hullNote(hl) : '') + quadDial(sh && sh.faces && sh.faces.length > 1 ? sh.faces.map(f => clamp(frac(f))) : null);
-    $('faces').innerHTML = '';
+      + roundDial('Hull', hl, null, hl != null ? hullNote(hl) : '') + scopeDial(sh && sh.faces && sh.faces.length > 1 ? sh.faces.map(f => clamp(frac(f))) : null, sl, hl, navOff || !sh, navOff ? (pw && !pw.shield_generators ? 'off' : 'off in NAV') : 'n/a');
+    $('faces').innerHTML = ''; $('scope').innerHTML = '';
   } else {
   bars($('bars-def'), [
     ['Shields', sh ? frac(sh.level) : null, navOff ? (pw && !pw.shield_generators ? 'OFF' : 'OFF (NAV)') : null, navOff, sh && !navOff ? shieldNote(clamp(frac(sh.level))) : ''],
     ['Hull', veh && veh.health != null ? frac(veh.health) : null, null, false, veh && veh.health != null ? hullNote(clamp(frac(veh.health))) : ''],
   ]);
-  // single-bubble shields report one face, which just repeats the level
-  $('faces').innerHTML = (sh && sh.faces && sh.faces.length > 1 ? sh.faces : []).map((f, i) => {
-    const v = clamp(frac(f));
-    return `<div>${['Front', 'Back', 'Left', 'Right'][i] || 'F' + (i + 1)}<div class="track"><div class="fill" style="width:${v * 100}%;background:${grade(v)};color:${grade(v)}"></div></div></div>`;
-  }).join('');
+  // the ship from above, with each shield face on its side (single-bubble shields report one face, which just repeats the level)
+  const fs = sh && sh.faces && sh.faces.length > 1 ? sh.faces.map(f => clamp(frac(f))) : null;
+  const css = getComputedStyle(document.body), dim = css.getPropertyValue('--dim').trim() || '#888';
+  $('scope').innerHTML = veh ? `<svg viewBox="0 0 200 200" role="img" aria-label="Ship, shields and hull">${shipScope(fs, sh ? clamp(frac(sh.level)) : null,
+    veh.health != null ? clamp(frac(veh.health)) : null, navOff || !sh, {id: 'h', r: 90, size: 118, colour: grade, dim, text: ''})}</svg>` : '';
+  $('faces').innerHTML = '';
   }
   // other projects report the hydrogen reading dropping to 0 for a single frame: the last good one is kept for 1.5 s
   let h2 = ins.hydrogen_fuel || 0;
