@@ -74,15 +74,16 @@ When you are not in a vehicle seat the three ship bands give way to an **on-foot
 - **Vitals:** health, oxygen, hunger, thirst, body temperature, heart rate, and the air, gravity, pressure and radiation around you.
 - **Contract:** the tracked contract in full, with its objective text, steps done and time left.
 - **Wallet:** your aUEC balance, what you gained or lost this session and per hour, and each change with where it happened. The game sends only the balance, so a "transaction" is a change in it; what was bought or sold is not known.
-- **Trade:** the best things to buy where you are and where to sell them, by profit per SCU. If the place has nothing worth buying it shows the nearest terminals on the same moon, planet or system.
+- **Trade:** the best things to buy where you are and where to sell them, ranked by what one trip earns in the ship you are flying (or last flew): its cargo hold comes from UEX's ship list, cut down to what the seller has and the buyer takes. Without a known hold it ranks by profit per SCU. If the place has nothing worth buying it shows the nearest terminals on the same moon, planet or system.
 
-Trade prices come from [UEX](https://uexcorp.space)'s public price lists, which players report, so treat a route as something to check. The dashboard downloads three bulk lists from UEX (terminals, commodities, prices) the first time the on-foot page shows and every 30 minutes after; it sends nothing about you or your game. The lists are kept in `.cache`.
+Trade prices come from [UEX](https://uexcorp.space)'s public price lists, which players report, so treat a route as something to check. The dashboard downloads four bulk lists from UEX (terminals, commodities, prices, ships) the first time the on-foot page shows and every 30 minutes after; it sends nothing about you or your game. The lists are kept in `.cache`.
 
 In **NAV mode** the weapons and landing panels give way to a **NAV page**, and the speed, flight-system and power panels shrink into one narrow column:
 
 - **System map:** the planets, Lagrange points and jump gateways of the system you are in, with your ship at the body you are at. The moons and stations of that planet are drawn as a ring around it.
 - **Quantum jump marker:** the destination is bracketed as soon as the drive aligns, and during the jump the ship moves along the route line by the share of the distance covered.
 - **Travel panel:** destination, time to arrival, distance left, quantum fuel and jumps left. With no destination set it lists the nearest bodies and how far they are.
+- **Daylight:** at a planet or moon, or with one as the destination, whether it is day or night at the place you are at, at the place you are going to and at the body's landing zone, and how long until sunset or sunrise. It is worked out from how the body turns and this PC's clock; the heading says how far off it may be (30 minutes for most bodies).
 
 Press **N** to switch the NAV page between automatic (in NAV mode), always (whenever you are seated) and never; `?nav=on` in the address does the same.
 
@@ -261,6 +262,7 @@ Start the server with `--host 0.0.0.0` (or `LAN=1` in the wide launcher) and it 
 | `textures/` | Artwork for the Cold War panel theme: steel plate, unlit nixie tube, jewel lamps, screws |
 | `trade.py` | Trade suggestions from UEX's public price lists |
 | `starmap.py` | System maps for the NAV page, laid out from UEX's orbit distances |
+| `daylight.json` | How each planet and moon turns and where its ground places are, for the daylight lines |
 | `schema_5.0.desc`, `schema_5.0.txt` | The telemetry message definitions for 5.0, as data and as readable text |
 | `extract_schema.py` | Rebuilds the definitions from your own game install after a game update |
 | `Watch-Game.ps1` | Opens and closes the wide dashboard with the game |
@@ -275,6 +277,7 @@ The code is under the MIT licence (see `LICENSE`). The fonts and the telemetry m
 
 - Telemetry interface and message definitions: Cloud Imperium Games, shared under the [Star Citizen Developer Terms and Licence](https://github.com/cig-oss/starcitizen-sdk) for free, non-commercial Star Citizen projects.
 - CRT looks and fonts: modelled on [cool-retro-term](https://github.com/Swordfish90/cool-retro-term). The fonts in `fonts/` (Terminess, Departure Mono, 3270) keep their own licences, which sit beside them.
+- Daylight data (`daylight.json`): rotation periods, sun directions and place positions read from the game files by [starcitizen-moza-hotas](https://github.com/bshehram/starcitizen-moza-hotas) by Basit Shehram (MIT), trimmed for this dashboard; the start angles come from [VerseTime](https://github.com/dydrmr/VerseTime) by dydrmr.
 - Cold War panel look: inspired by the STAR·PIT panel by Red Falcon Syndicate, shown on [r/starcitizen](https://www.reddit.com/r/starcitizen/s/j98oaQPECS). No artwork or code from it is used.
 - Artwork of the Cold War panel theme in `textures/`: the painted-steel plate was generated with Google's Gemini image model; the unlit nixie tube, jewel lamps and screw heads were generated on a local PC with Z-Image Turbo in ComfyUI. Everything that lights or moves is drawn live over them: the glowing numerals, segment displays, lamp bars, scales and needles.
 - Ship names and short names: [Erkul Games](https://www.erkul.games/).

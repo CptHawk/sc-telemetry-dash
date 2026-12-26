@@ -251,6 +251,9 @@
   #tv-eta { font-size: 11cqh; line-height: .95; font-weight: 200; margin-top: 1.8cqh; text-shadow: var(--glow); white-space: nowrap; }
   #tv-eta small { display: block; font-size: 1.7cqh; color: var(--dim); letter-spacing: .2em; text-transform: uppercase; font-weight: 400; margin-top: .8cqh; text-shadow: none; }
   #tv-near { margin-top: 1cqh; } #tv-near td.n { width: 34%; }
+  #tv-sunhead { margin-top: 1.4cqh; font-size: 1.6cqh; color: var(--dim); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tv-sunhead:empty, #tv-sun:empty { display: none; } #tv-sun td { white-space: nowrap; } #tv-sun td:first-child { overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 38%; }
+  #tv-sun td.s { width: 20%; } #tv-sun td.n { width: 42%; } #tv-sun td.day { color: var(--amber); } #tv-sun td.dim { color: var(--dim); } #tv-sun tr.me td:first-child { color: var(--cyan); }
   #tv-stats { margin-top: auto !important; }
   body[data-style^="crt"] #tv-eta { font-weight: 400; }
   body[data-style^="crt"].nav .chip { font-size: 1.5cqh; }
@@ -721,6 +724,7 @@
       <div id="tv-state"></div><div id="tv-dest"></div><div id="tv-where"></div>
       <div id="tv-eta"></div>
       <table class="list" id="tv-near"></table>
+      <div id="tv-sunhead"></div><table class="list" id="tv-sun"></table>
       <div class="row" id="tv-stats">
         <div class="stat"><div class="v" id="tv-dist">—</div><div class="k">Distance left</div></div>
         <div class="stat"><div class="v" id="tv-trip">—</div><div class="k">Trip done</div></div>
@@ -1326,7 +1330,7 @@ const money = v => Math.round(v).toLocaleString('en-US');
 const gauge = g => g && g.max > 0 ? clamp(g.current / g.max) : null;
 const trade = {key: null, t: 0, data: null};
 function loadTrade(names) {
-  const key = names.join('>'), t = secs();
+  const key = names.join('>') + '|' + (mem.ship || ''), t = secs();   // the hold changes with the ship
   if (key === trade.key && t - trade.t < 120) return;
   if (key !== trade.key) trade.data = null;
   trade.key = key; trade.t = t;
@@ -1385,12 +1389,18 @@ function renderFoot(d, actor, as, names, con, left) {
   $('t-head').textContent = !t || !t.scope ? '' : '· ' + (t.level === 'here' ? 'from ' + t.scope : 'nearest, ' + (t.level === 'system' ? 'in ' : 'on ') + t.scope);
   // each route: what to buy and the gain, then where to take it (the line that matters once loaded), then the small print
   $('t-list').innerHTML = routes.slice(0, 5).map(r => `<div class="route ${r.illegal ? 'illegal' : ''}">` +
-    `<div class="r1"><span><b>${esc(r.commodity)}</b>${r.illegal ? ' <small>illegal</small>' : ''}</span><span class="fix gain">+${money(r.profit)} <small>per SCU</small></span></div>` +
+    `<div class="r1"><span><b>${esc(r.commodity)}</b>${r.illegal ? ' <small>illegal</small>' : ''}</span>` +
+      (r.load ? `<span class="fix gain">+${money(r.gain)} <small>${r.limit === 'hold' ? 'full hold' : r.load + ' SCU'}</small></span></div>`
+              : `<span class="fix gain">+${money(r.profit)} <small>per SCU</small></span></div>`) +
     `<div class="r2"><i>→</i><span>${esc(r.to)}</span>${r.to_where ? `<em class="${r.other_system ? 'far' : ''}">${esc(r.to_where)}</em>` : ''}</div>` +
-    `<div class="r3"><span>buy at ${esc(r.from)} for ${money(r.buy)} · ${money(r.stock)} SCU</span><span class="fix">sells for ${money(r.sell)} · +${r.margin}%</span></div></div>`).join('');
+    (r.load ? `<div class="r3"><span>buy ${r.load} SCU at ${esc(r.from)} · ${money(r.cost)} aUEC${r.limit === 'stock' ? ' · all they have' : r.limit === 'demand' ? ' · all the buyer takes' : ''}</span><span class="fix">+${money(r.profit)}/SCU · +${r.margin}%</span></div></div>`
+            : `<div class="r3"><span>buy at ${esc(r.from)} for ${money(r.buy)} · ${money(r.stock)} SCU</span><span class="fix">sells for ${money(r.sell)} · +${r.margin}%</span></div></div>`)).join('');
   $('t-none').style.display = routes.length ? 'none' : '';
   $('t-none').innerHTML = !t ? 'Looking up prices…' : t.status === 'loading' ? 'Downloading price list…' : t.status === 'unavailable' ? 'Price list not available' : 'No trade terminal found<br>for this location';
-  $('t-fine').textContent = t && t.updated ? 'Player-reported prices from UEX · list fetched ' + ago(d.now - t.updated) + ' ago' : '';
+  const sh = t && t.ship;   // the hold the figures are worked out for: the ship being flown, or the last one flown
+  if (sh && t.scope) $('t-head').textContent += sh.scu > 0 ? ` · ${sh.shown}, ${sh.scu} SCU` : ` · ${sh.shown}, no cargo grid`;
+  const boxes = sh && sh.scu > 0 && sh.boxes && sh.boxes.length ? `Boxes up to ${Math.max(...sh.boxes)} SCU fit${sh.flying ? '' : ' the ship last flown'} · ` : '';
+  $('t-fine').textContent = t && t.updated ? boxes + 'Player-reported prices from UEX · fetched ' + ago(d.now - t.updated) + ' ago' : '';
 }
 
 // ===================== NAV page: system map and travel panel =====================
@@ -1574,7 +1584,51 @@ addEventListener('keydown', e => {
   note(NAV_PREFS[navPref] + ' — N changes it');
 });
 const gm = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function renderTravel(q, qs, qWord, dest, f, ins) {
+// ---- daylight on the ground. /daylight.json has how long each planet and moon takes to turn, where its sun is, the
+// angle it started from on 1 Jan 2020 and where its landing zones and outposts stand. A body turns by the real clock,
+// the same on every server, so whether it is light at a place and when that changes is arithmetic on this PC's clock.
+// The start angles are good to some minutes only (err_min), and a patch can move them: the heading says by how much.
+let SUN = null;
+fetch('/daylight.json').then(r => r.json()).then(j => {
+  j.index = {};   // place name -> [body name, place]; a body's own name -> [body name, null]
+  for (const [bn, b] of Object.entries(j.bodies)) {
+    b.name = bn; j.index[key(bn)] = [bn, null];
+    for (const p of b.places) for (const n of [p[0], ...(p[4] || [])]) if (!j.index[key(n)]) j.index[key(n)] = [bn, p];
+  }
+  SUN = j;
+}).catch(() => {});
+const wrap180 = a => ((a + 180) % 360 + 360) % 360 - 180, rad = a => a * Math.PI / 180;
+function sunAt(b, p, now) {   // {state, cls, next} for place p = [name, lon, lat] on body b
+  const rate = 360 / (3600 * b.hours);   // degrees a second; the hour angle H falls with time: +90 morning, 0 noon, -90 evening
+  const H = wrap180(b.star_lon - b.start_deg - rate * (now - SUN.epoch) - p[1]);
+  const la = rad(p[2]), ls = rad(b.star_lat), flat = Math.cos(la) * Math.cos(ls);
+  const up = Math.asin(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(ls) + flat * Math.cos(rad(H))))) * 180 / Math.PI;
+  const c = flat > 1e-9 ? -Math.sin(la) * Math.sin(ls) / flat : 2, edge = c > -1 && c < 1 ? Math.acos(c) * 180 / Math.PI : null;
+  const until = A => ((H - A) % 360 + 360) % 360 / rate;   // seconds until the hour angle is A
+  const state = up > 0 ? 'Day' : up > -12 ? (H > 0 ? 'Dawn' : 'Dusk') : 'Night';
+  const next = edge == null ? (up > 0 ? 'sun never sets' : 'sun never rises') : up > 0 ? 'sunset ' + ago(until(-edge)) : 'sunrise ' + ago(until(edge));
+  return {state, cls: up > 0 ? 'day' : up > -12 ? '' : 'dim', next};
+}
+function renderSun(names, dest, set, now) {
+  const head = $('tv-sunhead'), box = $('tv-sun');
+  let rows = [], body = null;
+  if (SUN) {
+    const hit = n => SUN.index[key(n)], seen = new Set();
+    const add = (bn, p, me) => { if (p && !seen.has(bn + p[0]) && rows.length < 3) { seen.add(bn + p[0]); rows.push([SUN.bodies[bn], p, me]); } };
+    const at = [...names].reverse().map(hit).filter(Boolean);            // narrowest first: the place, then its body
+    const here = at.find(h => h[1]) || at[0], to = set && dest ? hit(dest) || (route.to && route.to.body ? hit(route.to.body.name) : null) : null;   // a station: the planet it is over
+    if (here) add(here[0], here[1], true);
+    if (to) add(to[0], to[1], false);
+    body = SUN.bodies[(to || here || [])[0]] || null;
+    if (body) for (const p of body.places) if (p[3]) add(body.name, p, false);   // then the body's landing zones
+    if (rows.length && !rows.some(r => r[0] === body)) body = rows[0][0];        // nothing known on the destination: head the lines by their own body
+  }
+  head.textContent = body && rows.length ? `Daylight · ${body.name} · ±${body.err_min} min` : '';
+  box.innerHTML = !body ? '' : rows.map(([b, p, me]) => { const s = sunAt(b, p, now);
+    return `<tr class="${me ? 'me' : ''}"><td>${esc(p[0])}${b !== body ? ' <small>' + esc(b.name) + '</small>' : ''}</td><td class="s ${s.cls}">${s.state}</td><td class="n">${s.next}</td></tr>`; }).join('');
+  return rows.length;
+}
+function renderTravel(q, qs, qWord, dest, f, ins, names, now) {
   const to = route.to, here = route.here, going = qs === 'TRAVELING', aligning = qs === 'ALIGNING', set = (going || aligning) && dest;
   $('tv-state').textContent = !qs || qs === 'UNSPECIFIED' ? 'Quantum drive' : qs === 'IDLE' ? 'Drive ready' : qs === 'OFF' ? 'Drive off' : qs === 'ALIGNING' ? 'Aligning' : qs === 'COOLDOWN' ? 'Cooling down' : qWord;
   $('tv-state').style.color = going ? 'var(--cyan)' : aligning || qs === 'COOLDOWN' ? 'var(--amber)' : '';
@@ -1587,6 +1641,8 @@ function renderTravel(q, qs, qWord, dest, f, ins) {
     : aligning ? Math.round(clamp(q.calibration_ratio) * 100) + '%<small>calibrated · spool ' + Math.round(clamp(q.spool_ratio) * 100) + '%' + (apart ? ' · ' + apart.toFixed(0) + ' Gm away' : '') + '</small>' : '';
   // nothing set: the bodies nearest to where the ship is
   const near = !set && here && here.body && !here.mid ? here.sys.bodies.filter(b => b !== here.body && b.kind !== 'lagrange').map(b => [b, gm(b, here.body)]).sort((a, b) => a[1] - b[1]).slice(0, 5) : [];
+  const sunRows = renderSun(names || [], dest, set, now);
+  if (sunRows) near.length = Math.min(near.length, 4 - sunRows);   // the daylight lines take the room of the farthest bodies
   $('tv-near').innerHTML = near.map(([b, d]) => `<tr><td>${esc(b.name)}</td><td class="n">${b.approx || here.body.approx ? '?' : (d < 1 ? '<1' : d.toFixed(0)) + ' Gm'}</td></tr>`).join('');
   $('tv-dist').textContent = going && q.remaining_distance_m != null ? dist(q.remaining_distance_m) : '—';
   $('tv-trip').textContent = going && f != null ? Math.round(f * 100) + '%' : '—';
@@ -1902,7 +1958,7 @@ function render(d) {
     })(),
     ['Boost reserve' + (b.critical ? ' · CRITICAL' : ''), veh ? b.reserves || 0 : null, null, false, veh ? boostNote(b.reserves || 0) : ''],
   ]);
-  if (veh) renderTravel(q || {}, qs, qWord, dest, trip, ins);
+  if (veh) renderTravel(q || {}, qs, qWord, dest, trip, ins, names, d.now);
   callouts({veh, as, ins, fst, pw, sh, shieldsOff: navOff, q, qs, wpn, con, left});
 }
 

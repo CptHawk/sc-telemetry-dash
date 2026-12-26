@@ -1,6 +1,6 @@
 """Trade suggestions for where the player is, from UEX's public price data (https://uexcorp.space).
 
-Three bulk lists are downloaded (terminals, commodities, all commodity prices) and kept in .cache; nothing
+Four bulk lists are downloaded (terminals, commodities, all commodity prices, ships with their cargo grids) and kept in .cache; nothing
 about the player or the game is sent. Prices are refreshed every 30 minutes while the dashboard is in use.
 The prices are reported by players, so a route is a suggestion to check, not a promise.
 """
@@ -13,6 +13,7 @@ from pathlib import Path
 
 API = "https://api.uexcorp.space/2.0/"
 LISTS = {"terminals": 24 * 3600, "commodities": 24 * 3600, "commodities_prices_all": 30 * 60}  # name: seconds kept
+EXTRA_LISTS = {"vehicles": 24 * 3600}   # nice to have: routes are still suggested without it
 PLACE_KEYS = ("city_name", "space_station_name", "outpost_name", "displayname", "nickname")
 WIDER = (("moon_name", "moon"), ("planet_name", "planet"), ("star_system_name", "system"))
 
@@ -38,7 +39,7 @@ class Trade:
     def _refresh(self):
         try:
             self.folder.mkdir(exist_ok=True)
-            for name, keep in LISTS.items():
+            for name, keep in {**LISTS, **EXTRA_LISTS}.items():
                 f = self.folder / f"uex_{name}.json"
                 age = time.time() - f.stat().st_mtime if f.exists() else 1e9
                 if age > keep:
@@ -63,8 +64,29 @@ class Trade:
             self.busy, self.tried = True, time.time()
         threading.Thread(target=self._refresh, daemon=True).start()
 
-    def suggest(self, names, limit=6):
-        """names: the player's location from widest to narrowest, e.g. ['Nyx System', 'Delamar', 'Levski']."""
+    def ship(self, names):
+        """Cargo grid of a ship from UEX's ship list. names: what the ship may be called there, best guess first
+        (model name, maker + model, short name). Returns {'name', 'scu', 'boxes'} or None when it is not listed."""
+        self.ensure()
+        rows = self.data.get("vehicles") or []
+        by = {}
+        for v in rows:
+            for n in (v.get("name_full"), v.get("name")):   # the plain name wins where both spell the same key
+                if key(n):
+                    by[key(n)] = v
+        want = [key(n) for n in names if key(n)]
+        v = next((by[w] for w in want if w in by), None)
+        if not v and want:   # a name that holds the other one whole, and only when a single ship fits: a wrong
+            near = {id(by[k]): by[k] for k in by if len(k) >= 5 and (k in want[0] or want[0] in k)}   # hold is worse than none
+            v = next(iter(near.values())) if len(near) == 1 else None
+        if not v:
+            return None
+        boxes = [int(b) for b in str(v.get("container_sizes") or "").split(",") if b.strip().isdigit()]
+        return {"name": v.get("name"), "scu": int(v.get("scu") or 0), "boxes": boxes}
+
+    def suggest(self, names, limit=6, ship=None):
+        """names: the player's location from widest to narrowest, e.g. ['Nyx System', 'Delamar', 'Levski'].
+        ship: the cargo grid from ship(); with one, each route says what a full hold of it costs and earns."""
         self.ensure()
         if not all(n in self.data for n in LISTS):
             return {"status": "loading" if self.busy else "unavailable", "routes": []}
@@ -90,8 +112,21 @@ class Trade:
             routes = self._routes(local, terms, system, illegal) if local else []
             if routes:   # a place with nothing worth buying (a gateway, say) falls through to the wider area
                 return {"status": "ok", "scope": scope, "level": level, "terminals": len(local),
-                        "routes": routes[:limit], "updated": updated}
-        return {"status": "ok", "scope": None, "routes": [], "updated": updated}
+                        "routes": self._loads(routes, ship)[:limit], "updated": updated, "ship": ship}
+        return {"status": "ok", "scope": None, "routes": [], "updated": updated, "ship": ship}
+
+    @staticmethod
+    def _loads(routes, ship):
+        """How much of each route fits the ship: the hold, cut down to what the seller has and the buyer takes
+        (when UEX knows those). Routes are then ranked by what one trip earns, not by the gain per SCU."""
+        hold = ship and ship.get("scu") or 0
+        if hold <= 0:
+            return routes
+        for r in routes:
+            caps = [(hold, "hold")] + [(r[k], k) for k in ("stock", "demand") if r[k] > 0]
+            load, why = min(caps, key=lambda c: c[0])
+            r.update(load=load, limit=why, cost=load * r["buy"], gain=load * r["profit"])
+        return sorted(routes, key=lambda r: r["gain"], reverse=True)
 
     def _routes(self, local, terms, system, illegal):
         local_ids = {t["id"] for t in local}

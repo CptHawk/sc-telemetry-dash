@@ -135,6 +135,8 @@ class Telemetry:
         self.wallet = Wallet(HERE / ".cache" / "wallet.json")
         self.trade = trade.Trade(HERE / ".cache")
         self.starmap = starmap.StarMap(HERE / ".cache")
+        self.ship_file = HERE / ".cache" / "ship.json"   # the ship last flown, so trade still knows the hold on foot
+        self.last_ship = None
         self.channel = None    # kept open for button presses, see rpc
         self.lock = threading.Lock()
         self.state = {}        # latest sub-frame per kind (vehicle, weapons, actor, ...)
@@ -275,6 +277,34 @@ class Telemetry:
             return {"status": status, "frames": self.frames, "now": now, "build": build,
                     "state": state, "events": list(self.events), "wallet": self.wallet.view()}
 
+    def ship(self):
+        """Cargo grid of the ship being flown, or of the one last flown when on foot; None when unknown."""
+        with self.lock:
+            cls = ((self.state.get("vehicle") or {}).get("state") or {}).get("class_name")
+            fresh = cls and time.time() - self.stamp.get("vehicle", 0) < 10
+        try:
+            if fresh:
+                if cls != self.last_ship:
+                    self.last_ship = cls
+                    self.ship_file.parent.mkdir(exist_ok=True)
+                    self.ship_file.write_text(json.dumps(cls), encoding="utf-8")
+            elif self.last_ship is None and self.ship_file.exists():
+                self.last_ship = json.loads(self.ship_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        cls = self.last_ship
+        if not cls:
+            return None
+        try:
+            rec = json.loads((HERE / "ships.json").read_text(encoding="utf-8")).get(str(cls).lower())
+        except (OSError, ValueError):
+            rec = None
+        plain = str(cls).split("_", 1)[-1].replace("_", " ")   # DRAK_Cutter -> Cutter, for ships the table lacks
+        found = self.trade.ship([rec[1], rec[2] + " " + rec[1], rec[0]] if rec else [plain])
+        if found:
+            found.update(shown=rec[0] if rec else found["name"], flying=bool(fresh))
+        return found
+
     def place(self):
         """Where the player is, widest first, as the game names it."""
         with self.lock:
@@ -324,6 +354,13 @@ def make_handler(tel):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path == "/daylight.json":  # how each planet and moon turns and where its ground places are, see README credits
+                body = (HERE / "daylight.json").read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
             elif path in ("/brand", "/brand-logo"):  # your own name and badge for the cockpit panel style, from brand.json
                 try:
                     brand = json.loads((HERE / "brand.json").read_text(encoding="utf-8"))
@@ -359,7 +396,7 @@ def make_handler(tel):
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/trade":  # trade suggestions for where the player is, from UEX's public prices
-                body = json.dumps(tel.trade.suggest(tel.place())).encode()
+                body = json.dumps(tel.trade.suggest(tel.place(), ship=tel.ship())).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
